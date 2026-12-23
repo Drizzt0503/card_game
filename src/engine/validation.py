@@ -47,7 +47,7 @@ def validate_action(state: GameState, action: Action) -> ActionValidation:
     return ActionValidation(True)
 
 
-def _check_target(state: GameState, target: TargetRef | None, rule: TargetRule) -> None:
+def _check_target(state: GameState, target: TargetRef | None, rule: TargetRule, source_kind: str | None = None) -> None:
     if rule == TargetRule.NO_TARGET:
         if target is not None:
             raise InvalidAction("此行動不需指定目標", "INVALID_TARGET")
@@ -61,7 +61,7 @@ def _check_target(state: GameState, target: TargetRef | None, rule: TargetRule) 
         or (target.kind == TargetKind.MINION and type(target.entity_id) is not int)
     ):
         raise InvalidAction("目標格式錯誤", "INVALID_TARGET")
-    if not TargetingService().is_legal_target(state, state.current_player_id, rule, target):
+    if not TargetingService().is_legal_target(state, state.current_player_id, rule, target, source_kind):
         raise InvalidAction("目標不合法", "INVALID_TARGET")
 
 
@@ -144,7 +144,7 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
                 and not TargetingService().legal_targets(state, player.player_id, rule)
             ) if modes else can_skip_battlecry_target(state, player.player_id, card)
             if action.target is not None or not skip_target:
-                _check_target(state, action.target, rule)
+                _check_target(state, action.target, rule, card.definition.card_type)
             return PreparedAction(effects=build_play_effects(
                 state, player.player_id, card, action.target, rng, action.position, action.choice_index,
             ))
@@ -179,7 +179,7 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
                 raise InvalidAction("Mana 不足", "INSUFFICIENT_MANA")
             if definition.power_id in ("reinforce", "totemic_call") and len(player.board) >= MAX_BOARD_SIZE:
                 raise InvalidAction("場上已經有 7 個手下", "BOARD_FULL")
-            _check_target(state, action.target, definition.target_rule)
+            _check_target(state, action.target, definition.target_rule, "HERO_POWER")
             return PreparedAction(effects=build_effects(
                 state, player.player_id, action.target, rng,
             ))

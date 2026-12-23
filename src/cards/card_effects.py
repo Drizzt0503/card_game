@@ -78,7 +78,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     definition = card.definition
     rule = effective_target_rule(state, player_id, card)
     if validate_target and rule != TargetRule.NO_TARGET:
-        if target is None or not TargetingService().is_legal_target(state, player_id, rule, target):
+        if target is None or not TargetingService().is_legal_target(state, player_id, rule, target, definition.card_type):
             raise ValueError("卡牌目標不合法")
 
     if definition.effect_id in {"mirror_image", "animal_companion", "feral_spirit"}:

@@ -52,6 +52,23 @@ class TargetingService:
         state: GameState,
         source_player_id: int,
         rule: TargetRule,
+        source_kind: str | None = None,
+    ) -> list[TargetRef]:
+        targets = self._rule_targets(state, source_player_id, rule)
+        # Untargetability applies to explicit selection, not AoE or combat.
+        prohibited = {"SPELL": "cant_be_targeted_by_spells",
+                      "HERO_POWER": "cant_be_targeted_by_hero_powers"}.get(source_kind)
+        if prohibited is None or rule in (TargetRule.ALL_CHARACTERS, TargetRule.ALL_ENEMY_MINIONS,
+                                         TargetRule.ALL_FRIENDLY_MINIONS):
+            return targets
+        return [t for t in targets if t.kind == TargetKind.HERO or not any(
+            m.instance_id == t.entity_id and prohibited in m.statuses for m in state.player(t.player_id).board)]
+
+    def _rule_targets(
+        self,
+        state: GameState,
+        source_player_id: int,
+        rule: TargetRule,
     ) -> list[TargetRef]:
         source = state.player(source_player_id)
         enemy = state.player(1 - source_player_id)
@@ -157,5 +174,6 @@ class TargetingService:
         source_player_id: int,
         rule: TargetRule,
         target: TargetRef,
+        source_kind: str | None = None,
     ) -> bool:
-        return target in self.legal_targets(state, source_player_id, rule)
+        return target in self.legal_targets(state, source_player_id, rule, source_kind)

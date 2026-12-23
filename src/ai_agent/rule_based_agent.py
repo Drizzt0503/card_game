@@ -133,7 +133,7 @@ class RuleBasedAgent(AIAgent):
     def _card_target(self, state, hand_index):
         card = state.current_player.hand.cards[hand_index]
         rule = effective_target_rule(state, state.current_player_id, card)
-        legal = self.targeting.legal_targets(state, state.current_player.player_id, rule)
+        legal = self.targeting.legal_targets(state, state.current_player.player_id, rule, card.definition.card_type)
         if card.definition.effect_id in {"healing_touch", "holy_light", "voodoo_doctor", "ancestral_healing", "earthen_ring_farseer", "lay_on_hands"}:
             player = state.current_player
             friendly = [target for target in legal if target.player_id == player.player_id]
@@ -184,7 +184,7 @@ class RuleBasedAgent(AIAgent):
         )
 
     def _hero_power_target(self, state, rule):
-        legal = self.targeting.legal_targets(state, state.current_player.player_id, rule)
+        legal = self.targeting.legal_targets(state, state.current_player.player_id, rule, "HERO_POWER")
         if state.current_player.player_class == "PRIEST":
             player = state.current_player
             friendly = [target for target in legal if target.player_id == player.player_id]

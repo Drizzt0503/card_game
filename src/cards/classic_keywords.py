@@ -73,4 +73,9 @@ CLASSIC_KEYWORD_CARDS = [
     CardDefinition("alakir_the_windlord", "『馭風者』奧拉基爾", 8, 3, 5, card_class="SHAMAN", rarity="LEGENDARY",
                    initial_statuses=("charge", "divine_shield", "taunt", "windfury"),
                    description_zh="衝鋒、聖盾、嘲諷、風怒。", description_en="Charge, Divine Shield, Taunt, Windfury."),
+    # VAN_NEW1_023
+    CardDefinition("faerie_dragon", "精靈龍", 2, 3, 2, tribe="DRAGON", rarity="COMMON",
+                   initial_statuses=("cant_be_targeted_by_spells", "cant_be_targeted_by_hero_powers"),
+                   description_zh="無法被法術或英雄技能指定。", description_en="Cannot be selected by spells or Hero Powers."),
+
 ]

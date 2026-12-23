@@ -94,7 +94,7 @@ def read_hero_power_target(state):
         return None
 
     player = state.current_player
-    choices = TargetingService().legal_targets(state, player.player_id, definition.target_rule)
+    choices = TargetingService().legal_targets(state, player.player_id, definition.target_rule, "HERO_POWER")
     if not choices:
         return None
     print(f"目標（{definition.name}）：")
@@ -123,7 +123,7 @@ def read_card_target(state, hand_index, target_rule=None):
     if rule == TargetRule.NO_TARGET:
         return None
     player = state.current_player
-    choices = TargetingService().legal_targets(state, player.player_id, rule)
+    choices = TargetingService().legal_targets(state, player.player_id, rule, card.definition.card_type)
     if not choices:
         return None
     print(f"目標（{card.name}）：")

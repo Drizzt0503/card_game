@@ -11,7 +11,7 @@ from pathlib import Path
 
 from src.cards.card_registry import CARD_REGISTRY
 
-KEYWORDS = frozenset({"charge", "taunt", "divine_shield", "windfury", "stealth", "cannot_attack"})
+KEYWORDS = frozenset({"charge", "taunt", "divine_shield", "windfury", "stealth", "cannot_attack", "cant_be_targeted_by_spells", "cant_be_targeted_by_hero_powers"})
 
 
 def normalized_id(name: str) -> str:

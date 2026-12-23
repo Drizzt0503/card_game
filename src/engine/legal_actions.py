@@ -51,7 +51,7 @@ class LegalActionGenerator:
             modes = card.definition.choice_modes
             choices = [(i, mode.target_rule) for i, mode in enumerate(modes)] if modes else [(None, effective_target_rule(state, player.player_id, card))]
             for choice, rule in choices:
-                targets = tuple(self._targets(state, rule))
+                targets = tuple(self._targets(state, rule, card.definition.card_type))
                 # Let the shared validator decide whether a no-target play is legal.
                 for target in targets or (None,):
                     yield PlayCardAction(index, target, choice_index=choice)
@@ -73,11 +73,11 @@ class LegalActionGenerator:
         except ValueError:
             pass
         else:
-            for target in self._targets(state, power.target_rule):
+            for target in self._targets(state, power.target_rule, "HERO_POWER"):
                 yield HeroPowerAction(target)
         yield EndTurnAction()
 
-    def _targets(self, state: GameState, rule: TargetRule | str) -> Iterator[TargetRef | None]:
+    def _targets(self, state: GameState, rule: TargetRule | str, source_kind=None) -> Iterator[TargetRef | None]:
         try:
             rule = TargetRule(rule)
         except ValueError:
@@ -85,4 +85,4 @@ class LegalActionGenerator:
         if rule == TargetRule.NO_TARGET:
             yield None
         else:
-            yield from self._targeting.legal_targets(state, state.current_player_id, rule)
+            yield from self._targeting.legal_targets(state, state.current_player_id, rule, source_kind)

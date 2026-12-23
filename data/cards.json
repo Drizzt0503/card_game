@@ -8224,5 +8224,32 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "faerie_dragon",
+    "name": "精靈龍",
+    "cost": 2,
+    "attack": 3,
+    "health": 2,
+    "tribe": "DRAGON",
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "無法被法術或英雄技能指定。",
+    "description_en": "Cannot be selected by spells or Hero Powers.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [
+      "cant_be_targeted_by_spells",
+      "cant_be_targeted_by_hero_powers"
+    ],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

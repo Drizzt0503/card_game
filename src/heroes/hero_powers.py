@@ -50,7 +50,7 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
     definition = hero_power_for(player.player_class)
     if definition.target_rule != TargetRule.NO_TARGET:
         if target is None or not TargetingService().is_legal_target(
-            state, player_id, definition.target_rule, target
+            state, player_id, definition.target_rule, target, "HERO_POWER"
         ):
             raise ValueError("Hero power target is illegal")
 
