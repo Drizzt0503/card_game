@@ -424,3 +424,7 @@ ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸
 `PlayCardAction(hand_index, target=None, position=None)`：position 是召喚前己方手下之間的零起算插入索引；None（或指定現有手下數量）表示最右。法術及武器不接受 position；滿場不能增加手下。指定目標仍使用原本 entity id，不受插入後的索引位移影響。
 
 `get_legal_actions()` 會枚舉所有合法站位，其中最右以 None 表示，避免重複動作；`ActionCodec` 追加 271–1290 讓 RL 可自行選擇位置。現有左右相鄰光環會立即依新位置重新計算。召喚 token 的位置仍採既有預設最右；這是待校正的獨立規則。
+
+### 秘密區
+
+CorePlayer.secrets 是完整可信狀態。玩家環境只顯示自己秘密的 CardInfo，敵方只公開 secret_count。secret_played 對對手隱藏 card_id、source_id；secret_revealed 對雙方公開卡牌。秘密以法術出牌 ID 進入區域，不能重複放同名秘密，總容量五張。攻擊前由 SecretEngine 依布置順序處理；目前實作寒冰護體（其他秘密仍待逐張實作）。

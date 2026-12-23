@@ -8,6 +8,7 @@ from .classic_destroy_spells import CLASSIC_DESTROY_SPELLS
 from .classic_freeze_spells import CLASSIC_FREEZE_SPELLS
 from .classic_heal_spells import CLASSIC_HEAL_SPELLS
 from .classic_adjacent_spells import CLASSIC_ADJACENT_SPELLS
+from .classic_secrets import CLASSIC_SECRET_CARDS
 
 
 CARD_DEFINITIONS = [
@@ -285,6 +286,7 @@ CARD_DEFINITIONS.extend(CLASSIC_DESTROY_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_FREEZE_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_HEAL_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_ADJACENT_SPELLS)
+CARD_DEFINITIONS.extend(CLASSIC_SECRET_CARDS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

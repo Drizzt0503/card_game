@@ -20,6 +20,7 @@ class PublicPlayer:
     overload_pending: int = 0
     overload_locked: int = 0
     cards_played_this_turn: int = 0
+    secret_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,7 @@ class PlayerObservation:
     winner_id: int | None
     choice_kind: str | None = None
     choice_options: tuple[CardInfo, ...] = ()
+    secrets: tuple[CardInfo, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -53,7 +55,7 @@ class VisibleEvent:
 # forwarded until their visibility is defined.
 _PUBLIC_EVENTS = frozenset({
     "attack_declared", "card_played", "minion_summoned", "minion_died",
-    "choice_opened", "choice_resolved",
+    "choice_opened", "choice_resolved", "secret_revealed",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
     "damage_dealt", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "damage_all_enemies", "fatigue_damage",
@@ -66,7 +68,7 @@ _PUBLIC_EVENTS = frozenset({
     "destroyed", "health_set", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
-_PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died", "coin_granted"})
+_PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died", "coin_granted", "secret_revealed"})
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
@@ -84,7 +86,7 @@ class ObservationBuilder:
             return PublicPlayer(
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
-                player.overload_pending, player.overload_locked, player.cards_played_this_turn,
+                player.overload_pending, player.overload_locked, player.cards_played_this_turn, len(player.secrets),
             )
 
         choice = state.pending_choice
@@ -93,6 +95,7 @@ class ObservationBuilder:
             public(own), public(opponent), own.hand, state.game_over, state.winner_id,
             choice.kind if choice is not None else None,
             choice.options if choice is not None and choice.player_id == player_id else (),
+            own.secrets,
         )
 
     @staticmethod
@@ -101,6 +104,14 @@ class ObservationBuilder:
             raise ValueError("player_id must be 0 or 1")
         visible = []
         for event in events:
+            if event.event_type == "secret_played":
+                own = event.source_player_id == player_id
+                visible.append(VisibleEvent(
+                    "secret_played", event.source_player_id, None,
+                    event.source_id if own else None, None, event.amount,
+                    event.card_id if own else None, (),
+                ))
+                continue
             private = event.event_type in _PRIVATE_CARD_EVENTS
             if not private and event.event_type not in _PUBLIC_EVENTS:
                 continue

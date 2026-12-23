@@ -43,6 +43,8 @@ def render(state: GameState) -> str:
         lines.append(f"     {card.definition.description_zh}")
     if not current.hand.cards:
         lines.append("  （沒有手牌）")
+    lines.append("你的秘密：" + ("、".join(card.name for card in current.secrets) or "無"))
+    lines.append(f"敵方秘密：{len(enemy.secrets)} 張")
     lines.extend(["", "你的場上："])
     for index, minion in enumerate(current.board, start=1):
         ready = "可攻擊" if minion.can_attack else "不可攻擊"

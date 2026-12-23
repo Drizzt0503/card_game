@@ -7,6 +7,7 @@ from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
 from ..effects.effect import DrawEffect, Effect, EndTurnEffect, ThawEffect, HealEffect
 from ..effects.combat import CombatDamageEffect
+from ..secrets.engine import SecretEngine, is_secret
 from ..targeting.target import TargetKind, TargetRef
 from ..triggers.trigger import TriggerEngine
 from ..domain.minion import Minion
@@ -29,6 +30,7 @@ class GameEngine:
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng or random.Random()
         self.effect_resolver = EffectResolver(TriggerEngine(self.rng))
+        self.secret_engine = SecretEngine()
 
     def prepare_opening(self, state: GameState) -> None:
         if state.phase != "ACTION" or state.game_over or state.turn_number != 1 or any(
@@ -122,8 +124,9 @@ class GameEngine:
         # The effect plan was prepared before incrementing this counter, so
         # a Combo card cannot enable its own Combo.
         player.cards_played_this_turn += 1
+        secret = is_secret(card.card_id)
         stream.append(Event(
-            "card_played", source_player_id=player.player_id, source_id=card.instance_id,
+            "secret_played" if secret else "card_played", source_player_id=player.player_id, source_id=card.instance_id,
             target_player_id=action.target.player_id if action.target else None,
             target_id=action.target.entity_id if action.target else None,
             card_id=card.card_id, amount=card.cost,
@@ -135,6 +138,8 @@ class GameEngine:
         effect_events = self._resolve(state, effects, stream)
         if card.definition.card_type == "MINION":
             result = f"{player.name} 打出 {card.name} ({card.definition.attack}/{card.definition.health})"
+        elif secret:
+            result = f"{player.name} 打出一張秘密"
         else:
             result = f"{player.name} 打出 {card.name}"
         return [result] + self._draw_logs(state, effect_events)
@@ -165,8 +170,9 @@ class GameEngine:
                                 target_id=attacker.instance_id))
         defender = TargetRef(TargetKind.HERO if target is None else TargetKind.MINION,
                              enemy.player_id, target.instance_id if target else None)
-        self._resolve(state, [CombatDamageEffect(
-            TargetRef(TargetKind.MINION, player.player_id, attacker.instance_id), defender)], stream)
+        attacker_ref = TargetRef(TargetKind.MINION, player.player_id, attacker.instance_id)
+        reaction_events = self._resolve(state, self.secret_engine.before_attack(state, attacker_ref, defender), stream)
+        self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
         if target is None:
             events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
         else:
@@ -174,7 +180,13 @@ class GameEngine:
         attacker.attacks_made += 1
         attacker.attacks_remaining = max(0, attacker.attack_limit - attacker.attacks_made)
         attacker.can_attack = attacker.attacks_remaining > 0 and "frozen" not in attacker.statuses
-        return events
+        return self._secret_logs(reaction_events) + events
+
+    @staticmethod
+    def _secret_logs(events: list[Event]) -> list[str]:
+        from ..cards.card_registry import CARD_REGISTRY
+        return [f"秘密觸發：{CARD_REGISTRY[e.card_id].name}" for e in events
+                if e.event_type == "secret_revealed"]
 
     def _end_turn(self, state: GameState, stream: list[Event]) -> list[str]:
         ending_player = state.current_player
@@ -216,8 +228,9 @@ class GameEngine:
                              enemy.player_id, target.instance_id if target else None)
         if hero.weapon is not None and hero.weapon.heal_on_attack:
             self._resolve(state, [HealEffect(player.player_id, hero.weapon.heal_on_attack, "hero")], stream)
-        self._resolve(state, [CombatDamageEffect(TargetRef(TargetKind.HERO, player.player_id),
-                                                defender)], stream)
+        attacker_ref = TargetRef(TargetKind.HERO, player.player_id)
+        reaction_events = self._resolve(state, self.secret_engine.before_attack(state, attacker_ref, defender), stream)
+        self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
         if target is None:
             events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
         else:
@@ -233,7 +246,7 @@ class GameEngine:
                 stream.append(Event("weapon_destroyed", target_player_id=player.player_id,
                                     data={"weapon_id": weapon.weapon_id}))
                 hero.weapon = None
-        return events
+        return self._secret_logs(reaction_events) + events
 
     def _start_turn(self, state: GameState, player_id: int, stream: list[Event]) -> list[str]:
         player = state.player(player_id)

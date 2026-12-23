@@ -49,6 +49,7 @@ def player_info(player: PlayerState) -> CorePlayer:
         tuple(card_info(card) for card in player.deck.cards),
         tuple(minion_info(minion) for minion in player.board),
         player.mana, player.max_mana, player.fatigue, player.overload_pending, player.overload_locked, player.cards_played_this_turn,
+        tuple(card_info(card) for card in player.secrets),
     )
 
 

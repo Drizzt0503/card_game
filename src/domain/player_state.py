@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 
+from .card import CardInstance
 from .deck import Deck
 from .hand import Hand
 from .hero import Hero
@@ -24,6 +25,7 @@ class PlayerState:
     overload_pending: int = 0
     overload_locked: int = 0
     cards_played_this_turn: int = 0
+    secrets: list[CardInstance] = field(default_factory=list)
 
     def draw(self) -> bool:
         card = self.deck.draw()

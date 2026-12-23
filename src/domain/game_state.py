@@ -26,7 +26,7 @@ class GameState:
     def _max_live_entity_id(self) -> int:
         return max(
             (entity.instance_id for player in self.players
-             for zone in (player.deck.cards, player.hand.cards, player.board)
+             for zone in (player.deck.cards, player.hand.cards, player.board, player.secrets)
              for entity in zone),
             default=0,
         )

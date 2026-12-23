@@ -242,3 +242,7 @@ Observation 應遵守玩家視角：
 ## 私有選牌（Tracking）
 
 打出 Tracking 後進入 `CHOICE`，只有當前玩家的 `observation.choice_options` 包含牌庫頂端至多三張卡；對手僅看見選牌階段與事件數量。透過 `ChoiceAction(option_index)` 或 action ID 268–270 選出一張，其餘移除，不算手牌棄牌。選牌後回到同一玩家的 ACTION phase；無牌可選不觸發疲勞。RL 事件不揭露對手選擇的卡 ID。
+
+### 秘密資訊
+
+PlayerObservation.secrets 只包含當前觀察玩家自己的未揭露秘密。self_player.secret_count 和 opponent.secret_count 均公開。secret_played 事件對他方隱藏卡 ID、instance ID；secret_revealed 才公開。秘密使用現有法術出牌 action ID，不擴充 Action 空間。
