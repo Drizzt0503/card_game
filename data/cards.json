@@ -2725,9 +2725,9 @@
     "rarity": "RARE",
     "card_type": "MINION",
     "collectible": true,
-    "description_zh": "白板手下。",
-    "description_en": "Vanilla minion.",
-    "effect_id": null,
+    "description_zh": "嘲諷。戰吼：摧毀你的一個法力水晶。",
+    "description_en": "Taunt. Battlecry: Destroy one of your Mana Crystals.",
+    "effect_id": "felguard",
     "target_rule": "no_target",
     "initial_statuses": [
       "taunt"

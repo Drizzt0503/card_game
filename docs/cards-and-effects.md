@@ -173,3 +173,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 連擊：PlayerState 追蹤當回合成功出的卡牌數，效果計畫使用出牌前的值。幸運幣會啟用 Combo；攻擊、英雄技能不會。剔骨 (VAN_EX1_124) 基礎 2、連擊 4 傷害，法傷另外計算；Core/RL 公開 cards_played_this_turn。
 
 - 古拉巴什狂暴者 (VAN_CS2_226)：每次實際受到傷害，透過 DamageAttackBuffTrigger 永久獲得 +3 攻擊力；治療、聖盾吸收及零傷害不觸發。
+
+- 惡魔守衛 (VAN_EX1_301)：3/3/5 嘲諷，戰吼摧毀自己一個永久水晶。ModifyManaEffect 的最大容量減少時也限制可用永久 Mana，不低於零。

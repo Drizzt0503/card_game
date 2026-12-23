@@ -63,6 +63,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [DrawEffect(player_id, 2)]
     if definition.effect_id == "the_coin":
         return [ModifyManaEffect(player_id, 1)]
+    if definition.effect_id == "felguard":
+        return [ModifyManaEffect(player_id, -1, maximum=True)]
     if definition.effect_id == "fireball":
         return [_damage_from_target(target, 6, player_id)]
     if definition.effect_id == "frostbolt":

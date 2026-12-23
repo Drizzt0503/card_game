@@ -760,6 +760,13 @@ class ModifyManaEffect(Effect):
             # Empty crystals increase capacity, not available mana this turn.
             player.max_mana = max(0, min(MAX_MANA, player.max_mana + self.amount))
             amount = player.max_mana - before
+            if amount < 0:
+                # Prefer losing an empty crystal. Preserve any temporary mana
+                # gained above permanent capacity (e.g. Innervate).
+                unlocked_before = before - player.overload_locked
+                temporary_excess = max(0, player.mana - unlocked_before)
+                player.overload_locked = min(player.overload_locked, player.max_mana)
+                player.mana = min(player.mana, player.max_mana - player.overload_locked + temporary_excess)
         else:
             before = player.mana
             player.mana = max(0, min(MAX_MANA - player.overload_locked, player.mana + self.amount))
