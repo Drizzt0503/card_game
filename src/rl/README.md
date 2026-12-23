@@ -368,3 +368,13 @@ config = GameConfig(seed=4, player_classes=classes, deck_lists=preset_decks(clas
 ```
 
 以 2014 Classic 常見 archetype 為靈感、自行組成九副 30 張的固定回歸牌組（參考 [Classic meta report](https://www.vicioussyndicate.com/classic-vs-data-reaper-report-1/)），不是保證最強或特定賽事原始牌表。九職業兩兩有序配對 81 場，雙方使用 heuristic、各場逐步核對 Action Mask/codec：81 場正常結束，7,134 個動作，零截斷。
+
+## 配對策略評估
+
+```sh
+python -B -m tools.evaluate_policies --policy-a heuristic --policy-b random --pairs 81 --seed 7 > evaluation.json
+```
+
+每個 seed 與職業配對執行兩場，第二場交換 A、B 策略所在座位（牌組及隨機 Seed 不變），減少座位與職業分配造成的偏差。預設採固定牌組，可用 `--random-decks`。JSON 保留逐場 seed、職業、策略 A 座位、動作／回合數及結果，提供總計與策略 A 各職業的 wins、losses、draws、truncations；完成場勝率分母為包含平局的正常終局場數，不將截斷視為失敗或平局。沒有模型訓練與 GPU 依賴。
+
+固定牌組、seed 7–87、有序職業組合及交換座位的 sanity check：162 場、10,362 個動作，heuristic 勝 155 場、random 勝 7 場，零截斷。此結果只代表兩個 baseline 的測試，不代表真人勝率。
