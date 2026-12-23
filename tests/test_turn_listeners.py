@@ -1,0 +1,64 @@
+import random
+import unittest
+
+from src.actions.action import EndTurnAction
+from src.cards.card_registry import CARD_REGISTRY
+from src.domain.card import CardInstance
+from src.domain.deck import Deck
+from src.domain.game_state import GameState
+from src.domain.hero import Hero
+from src.domain.player_state import PlayerState
+from src.effects.effect import SummonEffect
+from src.engine.game_engine import GameEngine
+from src.engine.resolver import EffectResolver
+
+
+def card(name, entity_id):
+    return CardInstance(entity_id, CARD_REGISTRY[name])
+
+
+def fixture():
+    return GameState([
+        PlayerState(0, "A", Hero(), Deck([card("wisp", i) for i in range(50, 55)]), "SHAMAN"),
+        PlayerState(1, "B", Hero(), Deck([card("wisp", i) for i in range(60, 65)]), "MAGE"),
+    ])
+
+
+class TurnListenerTests(unittest.TestCase):
+    def test_mana_tide_draws_on_owners_end_turn_only(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("mana_tide_totem", 1)),
+                                         SummonEffect(1, card("mana_tide_totem", 2))])
+        GameEngine().apply_action(state, EndTurnAction())
+        self.assertEqual([len(p.hand) for p in state.players], [1, 1])  # other player normal turn draw
+
+    def test_gruul_grows_on_both_turn_ends(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("gruul", 1))])
+        engine = GameEngine()
+        for expected in (8, 9):
+            engine.apply_action(state, EndTurnAction())
+            minion = state.player(0).board[0]
+            self.assertEqual((minion.attack, minion.hp), (expected, expected))
+
+    def test_hogger_summons_taunt_only_when_room(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("hogger", 1))])
+        GameEngine().apply_action(state, EndTurnAction())
+        gnoll = state.player(0).board[1]
+        self.assertEqual((gnoll.card_id, gnoll.attack, gnoll.hp), ("gnoll", 2, 2))
+        self.assertIn("taunt", gnoll.statuses)
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("hogger", 1))] +
+                                 [SummonEffect(0, card("wisp", i)) for i in range(10, 16)])
+        GameEngine().apply_action(state, EndTurnAction())
+        self.assertEqual(len(state.player(0).board), 7)
+        self.assertNotIn("gnoll", [m.card_id for m in state.player(0).board])
+
+    def test_priestess_and_swordsmith_never_buff_themselves(self):
+        for name, stats in (("young_priestess", (1, 2)), ("master_swordsmith", (2, 1))):
+            state = fixture()
+            EffectResolver().resolve(state, [SummonEffect(0, card(name, 1)),
+                                             SummonEffect(0, card("wisp", 2))])
+            GameEngine(random.Random(1)).apply_action(state, EndTurnAction())
+            self.assertEqual((state.player(0).board[1].attack, state.player(0).board[1].hp), stats)

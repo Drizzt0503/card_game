@@ -800,11 +800,12 @@ class BuffFriendlyBoardEffect(Effect):
 
 
 class RandomOtherFriendlyHealthBuffEffect(Effect):
-    def __init__(self, player_id: int, source_id: int, amount: int, rng):
+    def __init__(self, player_id: int, source_id: int, amount: int, rng, attack: bool = False):
         self.player_id = player_id
         self.source_id = source_id
         self.amount = amount
         self.rng = rng
+        self.attack = attack
 
     def apply(self, state: GameState) -> list[Event]:
         board = state.player(self.player_id).board
@@ -815,7 +816,8 @@ class RandomOtherFriendlyHealthBuffEffect(Effect):
             return []
         target = self.rng.choice(candidates)
         events = BuffEffect(self.player_id, "minion", target.instance_id,
-                            health=self.amount).apply(state)
+                            health=0 if self.attack else self.amount,
+                            attack=self.amount if self.attack else 0).apply(state)
         return [Event("buffed", source_player_id=self.player_id, source_id=self.source_id,
                       target_player_id=self.player_id, target_id=target.instance_id,
                       amount=self.amount, data={"temporary": False})] if events else []

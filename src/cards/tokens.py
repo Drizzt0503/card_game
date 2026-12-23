@@ -75,6 +75,7 @@ TOKEN_DEFINITIONS = {
     "snake": CardDefinition("snake", "蛇", 0, 1, 1, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False),
     "panther": CardDefinition("panther", "獵豹", 2, 3, 2, tribe="BEAST", card_class="DRUID", rarity="TOKEN", collectible=False),
     "violet_apprentice": CardDefinition("violet_apprentice", "紫羅蘭學徒", 0, 1, 1, rarity="TOKEN", collectible=False),
+    "gnoll": CardDefinition("gnoll", "豺狼人", 2, 2, 2, rarity="TOKEN", collectible=False, initial_statuses=("taunt",)),
 
 }
 

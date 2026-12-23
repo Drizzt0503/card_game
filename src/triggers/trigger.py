@@ -3,13 +3,14 @@ import random
 
 from ..domain.game_state import GameState
 from ..domain.weapon import Weapon
-from ..effects.effect import (BuffEffect, DamageEffect, DamageAllCharactersEffect, DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
-                              RandomOtherFriendlyHealthBuffEffect, SummonTokenEffect, EquipWeaponEffect, RandomEnemyControlEffect)
+from ..effects.effect import (BuffEffect, DamageEffect, DamageAllCharactersEffect, DrawEffect, Effect, GrantChargeEffect,
+                              SummonTokenEffect, EquipWeaponEffect, RandomEnemyControlEffect)
 from ..events.event import Event
 from .weapon_triggers import weapon_reactions
 from .health_reactions import health_reactions
 from .death_listeners import death_reactions
 from .play_reactions import play_reactions
+from .turn_reactions import end_turn_reactions
 
 
 class Trigger(ABC):
@@ -35,14 +36,12 @@ class TriggerEngine:
             triggers.append(NorthshireClericTrigger())
         if event.event_type == "damage_dealt":
             triggers.append(DamageAttackBuffTrigger())
-        if event.event_type == "turn_ended":
-            triggers.append(EndTurnHealthBuffTrigger(self.rng))
         if event.event_type == "minion_died":
             triggers.append(DeathrattleTrigger(self.rng))
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
-        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + play_reactions(state, event)
+        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + play_reactions(state, event) + end_turn_reactions(state, event, self.rng)
 
 
 class BeastSummonedTrigger(Trigger):
@@ -83,28 +82,6 @@ class NorthshireClericTrigger(Trigger):
             for minion in player.board
             if minion.alive and "draw_on_minion_healed" in minion.trigger_ids
         ]
-
-
-class EndTurnHealthBuffTrigger(Trigger):
-    def __init__(self, rng: random.Random):
-        self.rng = rng
-
-    def matches(self, state: GameState, event: Event) -> bool:
-        return event.event_type == "turn_ended"
-
-    def create_effects(self, state: GameState, event: Event) -> list[Effect]:
-        player = state.player(event.source_player_id)
-        effects = []
-        for minion in player.board:
-            if not minion.alive:
-                continue
-            if "end_turn_buff_random_other_health" in minion.trigger_ids:
-                effects.append(RandomOtherFriendlyHealthBuffEffect(
-                    player.player_id, minion.instance_id, 1, self.rng))
-            if "end_turn_heal_friendly_minions" in minion.trigger_ids:
-                effects.append(HealAllFriendlyMinionsEffect(
-                    player.player_id, 1, source_id=minion.instance_id))
-        return effects
 
 
 class DamageAttackBuffTrigger(Trigger):
