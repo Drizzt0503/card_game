@@ -35,10 +35,7 @@ class SummonEffect(Effect):
         if len(player.board) >= 7:
             return []
         minion = Minion.from_card(self.card)
-        has_tundra_rhino = any("grant_beast_charge" in m.aura_ids for m in player.board)
-        minion.can_attack = "charge" in minion.statuses or (
-            has_tundra_rhino and minion.tribe == "BEAST"
-        )
+        minion.can_attack = "charge" in minion.statuses
         minion.summoning_sick = not minion.can_attack
         minion.attacks_remaining = minion.attack_limit
         player.board.append(minion)
@@ -384,7 +381,7 @@ class GrantWindfuryEffect(Effect):
                        if m.instance_id == self.target_id), None)
         if minion is None or not minion.alive or "windfury" in minion.statuses:
             return []
-        was_ready = not minion.summoning_sick
+        was_ready = not minion.summoning_sick or minion.charge_from_aura
         minion.statuses.add("windfury")
         minion.attacks_remaining = max(0, minion.attack_limit - minion.attacks_made)
         if self.player_id == state.current_player_id:
@@ -684,7 +681,8 @@ class ThawEffect(Effect):
             hero.statuses.remove("frozen")
             events.append(Event("thawed", target_player_id=self.player_id))
         for minion in player.board:
-            if (minion.alive and "frozen" in minion.statuses and not minion.summoning_sick
+            if (minion.alive and "frozen" in minion.statuses
+                    and (not minion.summoning_sick or minion.charge_from_aura)
                     and minion.attacks_made < minion.attack_limit):
                 minion.statuses.remove("frozen")
                 events.append(Event("thawed", target_player_id=self.player_id,

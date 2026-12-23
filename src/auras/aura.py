@@ -11,6 +11,7 @@ class AuraStateCheck:
             for minion in player.board:
                 minion.aura_attack = 0
                 minion.aura_health = 0
+                minion.charge_from_aura = False
 
         for player in state.players:
             for source in player.board:
@@ -37,6 +38,10 @@ class AuraStateCheck:
                     for target_index in (index - 1, index + 1):
                         if 0 <= target_index < len(player.board):
                             player.board[target_index].aura_attack += 2
+                elif "grant_beast_charge" in source.aura_ids:
+                    for target in player.board:
+                        if target.tribe == "BEAST":
+                            target.charge_from_aura = True
                 elif "buff_other_minions_health" in source.aura_ids:
                     for target in player.board:
                         if target is not source:
@@ -45,6 +50,11 @@ class AuraStateCheck:
         for player in state.players:
             for minion in player.board:
                 old_max = minion.max_hp
+                if minion.summoning_sick:
+                    # Charge from a continuous aura does not permanently
+                    # remove summoning sickness when the aura disappears.
+                    minion.can_attack = (minion.charge_from_aura and minion.attacks_remaining > 0
+                                         and "frozen" not in minion.statuses and minion.alive)
                 minion.attack = minion._base_attack + minion.buff_attack + minion.aura_attack + minion.temporary_attack
                 minion.max_hp = minion._base_max_hp + minion.buff_health + minion.aura_health
                 if minion.max_hp > old_max and minion.alive:

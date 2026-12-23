@@ -45,13 +45,13 @@ def render(state: GameState) -> str:
     lines.extend(["", "你的場上："])
     for index, minion in enumerate(current.board, start=1):
         ready = "可攻擊" if minion.can_attack else "不可攻擊"
-        status = format_statuses(minion.statuses)
+        status = format_statuses(minion.statuses | ({"charge"} if minion.charge_from_aura else set()))
         lines.append(f"  {index}. {minion.name} | {minion.attack}/{minion.hp} | {ready} | 狀態: {status}")
     if not current.board:
         lines.append("  （空）")
     lines.extend(["", "敵方場上："])
     for index, minion in enumerate(enemy.board, start=1):
-        status = format_statuses(minion.statuses)
+        status = format_statuses(minion.statuses | ({"charge"} if minion.charge_from_aura else set()))
         lines.append(f"  {index}. {minion.name} | {minion.attack}/{minion.hp} | 狀態: {status}")
     if not enemy.board:
         lines.append("  （空）")

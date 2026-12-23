@@ -25,6 +25,7 @@ class Minion:
     corrupted_by: set[int] = field(default_factory=set)
     attacks_made: int = 0
     summoning_sick: bool = True
+    charge_from_aura: bool = False
 
     def __post_init__(self) -> None:
         self._base_attack = self.attack
