@@ -26,6 +26,7 @@ class PublicPlayer:
     spells_free_turn: int | None = None
     minions_played_this_turn: int = 0
     damage_floor_turn: int | None = None
+    pending_spell_returns: tuple[CardInfo, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ class VisibleEvent:
 # forwarded until their visibility is defined.
 _PUBLIC_EVENTS = frozenset({
     "attack_declared", "attack_cancelled", "attack_redirected", "card_played", "card_countered", "spell_redirected", "minion_summoned", "minion_died",
-    "choice_opened", "choice_resolved", "secret_revealed",
+    "choice_opened", "choice_resolved", "secret_revealed", "secret_destroyed", "spell_return_queued", "spell_returned",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
     "damage_floor_granted", "damage_floor_expired", "damage_dealt", "damage_prevented", "immune_granted", "immune_expired", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "damage_all_enemies", "fatigue_damage",
@@ -73,7 +74,7 @@ _PUBLIC_EVENTS = frozenset({
     "destroyed", "deathrattle_granted", "health_set", "spell_power_granted", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
-_PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed"})
+_PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed", "spell_return_queued", "spell_returned"})
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
@@ -92,7 +93,7 @@ class ObservationBuilder:
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
                 player.overload_pending, player.overload_locked, player.cards_played_this_turn, len(player.secrets),
-                player.next_spell_discount, player.next_secret_free, player.spells_free_turn, player.minions_played_this_turn, player.damage_floor_turn,
+                player.next_spell_discount, player.next_secret_free, player.spells_free_turn, player.minions_played_this_turn, player.damage_floor_turn, player.pending_spell_returns,
             )
 
         choice = state.pending_choice

@@ -55,6 +55,7 @@ def player_info(player: PlayerState, state: GameState) -> CorePlayer:
         player.mana, player.max_mana, player.fatigue, player.overload_pending, player.overload_locked, player.cards_played_this_turn,
         tuple(card_info(card) for card in player.secrets),
         player.next_spell_discount, player.next_secret_free, player.spells_free_turn, player.minions_played_this_turn, player.damage_floor_turn,
+        tuple(card_info(card) for card in player.pending_spell_returns),
     )
 
 

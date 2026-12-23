@@ -31,6 +31,7 @@ class PlayerState:
     spells_free_turn: int | None = None
     minions_played_this_turn: int = 0
     damage_floor_turn: int | None = None
+    pending_spell_returns: list[CardInstance] = field(default_factory=list)
 
     def draw(self) -> bool:
         card = self.deck.draw()

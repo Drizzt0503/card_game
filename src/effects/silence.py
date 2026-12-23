@@ -2,6 +2,7 @@
 from ..domain.game_state import GameState
 from ..events.event import Event
 from .effect import Effect
+from .control import temporary_owner, return_control
 
 
 class SilenceEffect(Effect):
@@ -14,6 +15,7 @@ class SilenceEffect(Effect):
                        if m.instance_id == self.minion_id and m.alive), None)
         if minion is None:
             return []
+        original_owner = temporary_owner(minion)
         old_max = minion.max_hp
         minion._base_attack = minion._printed_attack
         minion._base_max_hp = minion._printed_max_hp
@@ -36,7 +38,10 @@ class SilenceEffect(Effect):
         minion.attacks_remaining = max(0, minion.attack_limit - minion.attacks_made)
         minion.can_attack = ((not minion.summoning_sick or minion.charge_from_aura)
                              and minion.attacks_remaining > 0)
-        return [Event("minion_silenced", target_player_id=self.player_id, target_id=self.minion_id)]
+        events = [Event("minion_silenced", target_player_id=self.player_id, target_id=self.minion_id)]
+        if original_owner is not None and minion.alive:
+            events.extend(return_control(state,minion,self.player_id,original_owner))
+        return events
 
 
 class SilenceAllEnemyMinionsEffect(Effect):
@@ -46,6 +51,6 @@ class SilenceAllEnemyMinionsEffect(Effect):
     def apply(self, state: GameState) -> list[Event]:
         enemy = state.player(1 - self.source_player_id)
         events = []
-        for minion in enemy.board:
+        for minion in list(enemy.board):
             events.extend(SilenceEffect(enemy.player_id, minion.instance_id).apply(state))
         return events

@@ -82,3 +82,19 @@ class ExpireTurnEffects(Effect):
                 if m.alive and "destroy_at_turn_end" in m.statuses:
                     events.extend(DestroyEffect(p.player_id,m.instance_id).apply(state))
         return events
+
+
+class ReturnQueuedSpellsEffect(Effect):
+    def __init__(self,owner):
+        self.owner=owner
+
+    def apply(self,state):
+        p=state.player(self.owner)
+        events=[]
+        for card in p.pending_spell_returns:
+            if p.hand.add(card):
+                events.append(Event("spell_returned",target_player_id=self.owner,target_id=card.instance_id,card_id=card.card_id))
+            else:
+                events.append(Event("card_burned",target_player_id=self.owner,card_id=card.card_id))
+        p.pending_spell_returns.clear()
+        return events

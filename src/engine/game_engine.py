@@ -1,4 +1,5 @@
-from ..effects.timed import ExpireConcealEffect, ExpireTurnEffects
+from ..effects.timed import ExpireConcealEffect, ExpireTurnEffects, ReturnQueuedSpellsEffect
+from ..effects.control import ReturnTemporaryControlEffect
 import random
 from dataclasses import dataclass
 
@@ -284,7 +285,8 @@ class GameEngine:
                     minion.temporary_attack = 0
         ending_player.overload_locked = 0
         end_events = self._resolve(state, [EndTurnEffect(ending_player.player_id)], stream)
-        end_events.extend(self._resolve(state, [ExpireTurnEffects()], stream))
+        for effect in (ExpireTurnEffects(), ReturnTemporaryControlEffect(), ReturnQueuedSpellsEffect(ending_player.player_id)):
+            end_events.extend(self._resolve(state, [effect], stream))
         end_logs = self._secret_logs(end_events) + self._draw_logs(state, end_events)
         # End-of-turn triggers can produce fatigue; do not begin another turn
         # if a hero has already died. The outer action finalizes the outcome.

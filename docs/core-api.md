@@ -459,3 +459,5 @@ PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不
 手下公開欄位 `trigger_ids` 為目前生效的觸發能力 ID（含可重複的死亡之聲附魔），不含手牌或牌庫資訊。
 
 `damage_floor_turn` 為公開玩家欄位，代表命令之吼保護的遊戲回合；沒有保護時為 None。手下 statuses 包含尚未結束的回合效果。
+
+`pending_spell_returns` 暴露已公開打出的待回手法術；保留原 instance ID，結束回合後回手。被照明彈移除的秘密僅公開數量，不公開卡牌身份。
