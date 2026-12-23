@@ -77,56 +77,24 @@ def read_hero_power_target(state):
         return None
 
     player = state.current_player
-    enemy = state.opponent
+    choices = TargetingService().legal_targets(state, player.player_id, definition.target_rule)
+    if not choices:
+        return None
     print(f"目標（{definition.name}）：")
-    if definition.target_rule == TargetRule.ANY_CHARACTER:
-        choices = [TargetRef(TargetKind.HERO, player.player_id)]
-        choices.extend(TargetRef(TargetKind.MINION, player.player_id, minion.instance_id)
-                       for minion in player.board)
-        choices.append(TargetRef(TargetKind.HERO, enemy.player_id))
-        choices.extend(TargetRef(TargetKind.MINION, enemy.player_id, minion.instance_id)
-                       for minion in enemy.board)
-        for index, target in enumerate(choices):
-            if target.kind == TargetKind.HERO:
-                label = "自己的 Hero" if target.player_id == player.player_id else "敵方 Hero"
-            else:
-                minion = next(m for owner in state.players for m in owner.board
-                              if m.instance_id == target.entity_id)
-                label = f"{'自己的' if target.player_id == player.player_id else '敵方'} {minion.name}"
-            print(f"  {index}. {label}")
-        while True:
-            try:
-                choice = int(input("目標編號："))
-                if 0 <= choice < len(choices):
-                    return choices[choice]
-            except ValueError:
-                pass
-            print("目標編號無效。")
-    if definition.target_rule == TargetRule.FRIENDLY_CHARACTER:
-        print("  0. 自己的 Hero")
-        for index, minion in enumerate(player.board, start=1):
-            print(f"  {index}. 自己的 {minion.name}")
-        while True:
-            try:
-                choice = int(input("目標編號："))
-                if choice == 0:
-                    return TargetRef(TargetKind.HERO, player.player_id)
-                if 1 <= choice <= len(player.board):
-                    return TargetRef(TargetKind.MINION, player.player_id, player.board[choice - 1].instance_id)
-            except ValueError:
-                pass
-            print("目標編號無效。")
-
-    print("  0. 敵方 Hero")
-    for index, minion in enumerate(enemy.board, start=1):
-        print(f"  {index}. 敵方 {minion.name}")
+    for index, target in enumerate(choices):
+        owner = "自己的" if target.player_id == player.player_id else "敵方"
+        if target.kind == TargetKind.HERO:
+            label = f"{owner} Hero"
+        else:
+            minion = next(m for m in state.player(target.player_id).board
+                          if m.instance_id == target.entity_id)
+            label = f"{owner} {minion.name}"
+        print(f"  {index}. {label}")
     while True:
         try:
             choice = int(input("目標編號："))
-            if choice == 0:
-                return TargetRef(TargetKind.HERO, enemy.player_id)
-            if 1 <= choice <= len(enemy.board):
-                return TargetRef(TargetKind.MINION, enemy.player_id, enemy.board[choice - 1].instance_id)
+            if 0 <= choice < len(choices):
+                return choices[choice]
         except ValueError:
             pass
         print("目標編號無效。")

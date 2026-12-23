@@ -41,7 +41,7 @@ class RuleBasedAgent(AIAgent):
 
         taunts = [
             index for index, minion in enumerate(state.opponent.board)
-            if "taunt" in minion.statuses
+            if minion.targetable_by_enemy and "taunt" in minion.statuses
         ]
         for index, minion in enumerate(player.board):
             if minion.attack > 0 and minion.can_attack and "frozen" not in minion.statuses:
@@ -69,20 +69,22 @@ class RuleBasedAgent(AIAgent):
         if taunts:
             return f"minion:{self._best_minion_target(state, attack, taunts)}"
 
-        attacker = state.current_player.board[attacker_index]
-        killable = [index for index, target in enumerate(state.opponent.board)
-                    if attack >= target.hp]
+        candidates = [index for index, target in enumerate(state.opponent.board)
+                      if target.targetable_by_enemy]
+        killable = [index for index in candidates if attack >= state.opponent.board[index].hp]
         if killable:
             return f"minion:{self._highest_threat(state, killable)}"
-        if state.opponent.board:
-            return f"minion:{self._highest_threat(state, list(range(len(state.opponent.board))))}"
+        if candidates:
+            return f"minion:{self._highest_threat(state, candidates)}"
         return "hero"
 
     def _hero_attack_target(self, state, taunts: list[int]) -> str:
         if taunts:
             return f"minion:{self._best_minion_target(state, state.current_player.hero.attack, taunts)}"
-        if state.opponent.board:
-            return f"minion:{self._highest_threat(state, list(range(len(state.opponent.board))))}"
+        candidates = [index for index, target in enumerate(state.opponent.board)
+                      if target.targetable_by_enemy]
+        if candidates:
+            return f"minion:{self._highest_threat(state, candidates)}"
         return "hero"
 
     @staticmethod
@@ -100,7 +102,8 @@ class RuleBasedAgent(AIAgent):
 
     def _removal_priority(self, state, card, target) -> int:
         card_id = card.definition.card_id
-        if card_id in DAMAGE_BY_CARD and target is not None and target.kind.value == "minion":
+        if (card_id in DAMAGE_BY_CARD and target is not None and target.kind.value == "minion"
+                and target.player_id != state.current_player.player_id):
             target_minion = next(m for m in state.opponent.board
                                  if m.instance_id == target.entity_id)
             return 300 if DAMAGE_BY_CARD[card_id] >= target_minion.hp else 180

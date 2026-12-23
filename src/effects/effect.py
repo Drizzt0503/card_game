@@ -105,7 +105,7 @@ class DamageEffect(Effect):
                           target_id=self.target_id, amount=0,
                           data={"target_kind": self.target_kind, "prevented": amount})]
         target.take_damage(amount)
-        return [Event(
+        events = [Event(
             event_type="damage_dealt",
             source_player_id=self.source_player_id,
             target_player_id=self.target_player_id,
@@ -114,6 +114,16 @@ class DamageEffect(Effect):
             amount=amount,
             data={"target_kind": self.target_kind},
         )]
+        # Before the 2018 keyword change, damage from a minion's own
+        # triggered ability also broke its Stealth.
+        if self.source_id is not None and self.source_player_id is not None:
+            source = next((m for m in state.player(self.source_player_id).board
+                           if m.instance_id == self.source_id), None)
+            if source is not None and "stealth" in source.statuses:
+                source.statuses.remove("stealth")
+                events.append(Event("stealth_lost", target_player_id=self.source_player_id,
+                                    target_id=self.source_id))
+        return events
 
 
 class DrawEffect(Effect):

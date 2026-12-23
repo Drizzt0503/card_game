@@ -42,5 +42,9 @@ class Minion:
     def alive(self) -> bool:
         return self.hp > 0
 
+    @property
+    def targetable_by_enemy(self) -> bool:
+        return self.alive and "stealth" not in self.statuses
+
     def take_damage(self, amount: int) -> None:
         self.hp = max(0, self.hp - amount)

@@ -50,11 +50,11 @@ class TargetingService:
         enemy_hero = TargetRef(TargetKind.HERO, enemy.player_id)
         friendly_minions = [
             TargetRef(TargetKind.MINION, source_player_id, minion.instance_id)
-            for minion in source.board
+            for minion in source.board if minion.alive
         ]
         enemy_minions = [
             TargetRef(TargetKind.MINION, enemy.player_id, minion.instance_id)
-            for minion in enemy.board
+            for minion in enemy.board if minion.targetable_by_enemy
         ]
 
         if rule == TargetRule.NO_TARGET:
@@ -82,10 +82,12 @@ class TargetingService:
             return [friendly_hero, enemy_hero] + friendly_minions + enemy_minions
         if rule == TargetRule.ALL_FRIENDLY_MINIONS:
             return friendly_minions
-        if rule == TargetRule.ALL_ENEMY_MINIONS:
-            return enemy_minions
-        if rule == TargetRule.ALL_CHARACTERS:
-            return [friendly_hero, enemy_hero] + friendly_minions + enemy_minions
+        if rule in (TargetRule.ALL_ENEMY_MINIONS, TargetRule.ALL_CHARACTERS):
+            all_enemy_minions = [TargetRef(TargetKind.MINION, enemy.player_id, minion.instance_id)
+                                 for minion in enemy.board if minion.alive]
+            if rule == TargetRule.ALL_ENEMY_MINIONS:
+                return all_enemy_minions
+            return [friendly_hero, enemy_hero] + friendly_minions + all_enemy_minions
         if rule == TargetRule.DAMAGED_ENEMY_MINION:
             return [
                 target for target in enemy_minions

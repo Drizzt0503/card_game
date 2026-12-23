@@ -73,9 +73,11 @@ def _attack_target(enemy: PlayerState, target: str) -> Minion | None:
         if not 0 <= index < len(enemy.board) or not enemy.board[index].alive:
             raise InvalidAction("目標手下不存在", "INVALID_TARGET")
         minion = enemy.board[index]
+        if not minion.targetable_by_enemy:
+            raise InvalidAction("不能攻擊潛行手下", "INVALID_TARGET")
     else:
         raise InvalidAction("攻擊目標格式錯誤", "INVALID_TARGET")
-    if any(m.alive and "taunt" in m.statuses for m in enemy.board):
+    if any(m.targetable_by_enemy and "taunt" in m.statuses for m in enemy.board):
         if minion is None or "taunt" not in minion.statuses:
             raise InvalidAction("敵方有嘲諷手下，只能攻擊嘲諷手下", "INVALID_TARGET")
     return minion

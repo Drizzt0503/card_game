@@ -149,3 +149,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 腐蝕術：記住施法者，敵方有完整一個回合可使用受腐蝕手下；施法者下一回合開始時才摧毀，並跟隨手下換邊。Core/RL 公開 `CoreMinion.corrupted_by` 為施法者 ID tuple，離場或變形會移除標記。
 
 - 馴犬者：戰吼目標必須是己方存活野獸，無合法目標可直接召喚但不發動戰吼；CLI、Action Generator 與 Engine 共用同一 TargetRule。參考 [Houndmaster](https://hearthstone.blizzard.com/en-gb/cards/1003-houndmaster/)。
+
+- 潛行：對手無法指定為單體法術、戰吼、英雄技能或攻擊目標；潛行嘲諷不阻擋攻擊，範圍與隨機效果仍可命中。攻擊時解除潛行，初代中手下自身能力造成傷害也會解除（[2018 更新](https://hearthstone.blizzard.com/en-us/news/21694420) 才取消後者）。共用目標判定、RL 合法行動、AI 及 CLI 已支援。

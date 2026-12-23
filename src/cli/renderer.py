@@ -7,6 +7,7 @@ STATUS_NAMES_ZH = {
     "divine_shield": "聖盾",
     "taunt": "嘲諷",
     "windfury": "風怒",
+    "stealth": "潛行",
 }
 
 

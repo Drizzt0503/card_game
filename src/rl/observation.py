@@ -51,7 +51,7 @@ class VisibleEvent:
 _PUBLIC_EVENTS = frozenset({
     "attack_declared", "card_played", "minion_summoned", "minion_died",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
-    "damage_dealt", "divine_shield_lost", "damage_all_characters", "damage_all_other_characters",
+    "damage_dealt", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "damage_all_enemies", "fatigue_damage",
     "hero_died", "game_over", "healed", "heal_all_friendly_characters",
     "armor_gained", "temporary_attack_gained", "temporary_attack_expired", "weapon_equipped",

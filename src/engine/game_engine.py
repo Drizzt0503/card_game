@@ -152,6 +152,10 @@ class GameEngine:
                             source_id=attacker.instance_id, target_player_id=enemy.player_id,
                             target_id=target.instance_id if target else None,
                             data={"source_kind": "minion", "target_kind": "minion" if target else "hero"}))
+        if "stealth" in attacker.statuses:
+            attacker.statuses.remove("stealth")
+            stream.append(Event("stealth_lost", target_player_id=player.player_id,
+                                target_id=attacker.instance_id))
         if target is None:
             damage_events = self._resolve(state, [DamageEffect(
                 enemy.player_id,
