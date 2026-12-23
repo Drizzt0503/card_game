@@ -18,6 +18,14 @@ class HeroPowerDefinition:
     target_rule: TargetRule
 
 
+BASIC_TOTEMS = (
+    "healing_totem",
+    "stoneclaw_totem",
+    "searing_totem",
+    "wrath_of_air_totem",
+)
+
+
 HERO_POWERS = {
     "DRUID": HeroPowerDefinition("shapeshift", "Shapeshift", 2, TargetRule.NO_TARGET),
     "HUNTER": HeroPowerDefinition("steady_shot", "Steady Shot", 2, TargetRule.NO_TARGET),
@@ -61,14 +69,15 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
     if definition.power_id == "dagger_mastery":
         return [EquipWeaponEffect(player_id, Weapon("basic_dagger", "Dagger", 1, 2))]
     if definition.power_id == "totemic_call":
+        present = {minion.card_id for minion in player.board if minion.alive}
+        available = [card_id for card_id in BASIC_TOTEMS if card_id not in present]
+        if not available:
+            raise ValueError("All four basic totems are already on the board")
         base_id = _next_entity_id(state)
-        tokens = [
-            make_token("healing_totem", base_id),
-            make_token("stoneclaw_totem", base_id + 1),
-            make_token("searing_totem", base_id + 2),
-            make_token("wrath_of_air_totem", base_id + 3),
-        ]
-        return [RandomChoiceEffect([SummonEffect(player_id, token) for token in tokens], rng)]
+        return [RandomChoiceEffect([
+            SummonEffect(player_id, make_token(card_id, base_id + index))
+            for index, card_id in enumerate(available)
+        ], rng)]
     if definition.power_id == "life_tap":
         return [DrawEffect(player_id), DamageEffect(player_id, 2, target_kind="hero", source_player_id=player_id)]
     if definition.power_id == "armor_up":

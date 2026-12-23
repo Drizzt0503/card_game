@@ -85,7 +85,7 @@ Trigger 位於 `src/triggers/trigger.py`，目前支援：
 | Paladin | Reinforce | 召喚 1/1 Silver Hand Recruit |
 | Priest | Lesser Heal | 恢復任意角色 2 生命 |
 | Rogue | Dagger Mastery | 裝備 1/2 匕首 |
-| Shaman | Totemic Call | 隨機召喚四種圖騰之一 |
+| Shaman | Totemic Call | 隨機召喚未在場的基礎圖騰；四種均在場時不可使用 |
 | Warlock | Life Tap | 抽牌並讓自己 Hero 受到 2 傷害 |
 | Warrior | Armor Up! | 獲得 2 護甲 |
 

@@ -10,7 +10,7 @@
 | Paladin | Reinforce | 召喚 1/1 Silver Hand Recruit | 無 |
 | Priest | Lesser Heal | 恢復任一角色 2 生命 | 任意角色 |
 | Rogue | Dagger Mastery | 裝備 1/2 Dagger | 無 |
-| Shaman | Totemic Call | 從四種圖騰中隨機召喚一種 | 無 |
+| Shaman | Totemic Call | 從未在場的基礎圖騰中隨機召喚一種；四種都在場時不可使用 | 無 |
 | Warlock | Life Tap | 抽 1 張牌，自己的英雄受到 2 傷害 | 無 |
 | Warrior | Armor Up! | 獲得 2 護甲 | 無 |
 
