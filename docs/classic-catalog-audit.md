@@ -180,3 +180,11 @@ python -m tools.audit_classic_catalog /tmp/classic-77662.json
 功能 134：新增諾茲多姆，382/382 張參考卡全數收錄且靜態欄位零差異。這是卡池完整，不代表所有罕見觸發順序已完全驗證。
 
 完整卡池後回歸（seed 7）：81 場、8,130 個 Action，完賽 81、失敗 0、截斷 0。比較合法列表、Mask 和 decode。
+
+## 逐卡執行稽核
+
+```sh
+python -B -m tools.audit_playability --seed 7
+```
+
+440 個 runtime 定義（383 registry 含幸運幣 + 57 Token），每個抉擇模式各取代表性的合法行動，以隔離合成牌局測試，全部可執行。包括同名的法術與召喚 Token 分開測試。驗證 Mana、手牌/場地/秘密區容量、生命、武器耐久與 entity ID 唯一性；這不是完整卡牌交互組合的數學證明。
