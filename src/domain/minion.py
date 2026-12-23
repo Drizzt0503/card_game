@@ -26,6 +26,7 @@ class Minion:
     attacks_made: int = 0
     summoning_sick: bool = True
     charge_from_aura: bool = False
+    summon_order: int = 0
 
     def __post_init__(self) -> None:
         self._base_attack = self.attack

@@ -39,6 +39,7 @@ class CoreMinion:
     attacks_made: int = 0
     summoning_sick: bool = True
     charge_from_aura: bool = False
+    summon_order: int = 0
 
     @property
     def instance_id(self) -> int:

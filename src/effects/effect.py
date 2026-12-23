@@ -38,6 +38,7 @@ class SummonEffect(Effect):
         minion.can_attack = "charge" in minion.statuses
         minion.summoning_sick = not minion.can_attack
         minion.attacks_remaining = minion.attack_limit
+        minion.summon_order = state.allocate_summon_order()
         player.board.append(minion)
         state.note_entity_id(minion.instance_id)
         return [Event(
@@ -273,18 +274,22 @@ def _minion_targets(player) -> list[TargetRef]:
 
 
 class DamageAllCharactersEffect(Effect):
-    def __init__(self, source_player_id: int, amount: int):
+    def __init__(self, source_player_id: int, amount: int, *, spell_damage: bool = True,
+                 source_id: int | None = None):
         self.source_player_id = source_player_id
         self.amount = amount
+        self.spell_damage = spell_damage
+        self.source_id = source_id
 
     def apply(self, state: GameState) -> list[Event]:
         targets = []
         for player in state.players:
             targets.append(TargetRef(TargetKind.HERO, player.player_id))
             targets.extend(_minion_targets(player))
-        events = _damage_batch(state, targets, self.amount, self.source_player_id, spell_damage=True)
+        events = _damage_batch(state, targets, self.amount, self.source_player_id,
+                               spell_damage=self.spell_damage, source_id=self.source_id)
         return events + [Event("damage_all_characters", source_player_id=self.source_player_id,
-                               amount=self.amount)]
+                               source_id=self.source_id, amount=self.amount)]
 
 
 class DamageAllOtherCharactersEffect(Effect):
@@ -638,9 +643,9 @@ class TransformMinionEffect(Effect):
         player = state.player(self.target_player_id)
         for index, minion in enumerate(player.board):
             if minion.instance_id == self.target_id:
-                player.board[index] = Minion.from_card(
-                    CardInstance(minion.instance_id, self.card)
-                )
+                transformed = Minion.from_card(CardInstance(minion.instance_id, self.card))
+                transformed.summon_order = minion.summon_order
+                player.board[index] = transformed
                 return [Event("minion_transformed", target_player_id=self.target_player_id,
                               target_id=self.target_id)]
         return []

@@ -3678,5 +3678,103 @@
     "trigger_ids": [],
     "attack_trigger_ids": [],
     "overload": 0
+  },
+  {
+    "card_id": "bloodmage_thalnos",
+    "name": "血法師薩爾諾斯",
+    "cost": 2,
+    "attack": 1,
+    "health": 1,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "法術傷害 +1。死亡之聲：抽一張牌。",
+    "description_en": "Spell Damage +1. Deathrattle: Draw a card.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 1,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_draw"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "leper_gnome",
+    "name": "麻瘋地精",
+    "cost": 1,
+    "attack": 2,
+    "health": 1,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：對敵方英雄造成 2 點傷害。",
+    "description_en": "Deathrattle: Deal 2 damage to the enemy hero.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_damage_enemy_hero_2"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "loot_hoarder",
+    "name": "掠寶囤積者",
+    "cost": 2,
+    "attack": 2,
+    "health": 1,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：抽一張牌。",
+    "description_en": "Deathrattle: Draw a card.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_draw"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "abomination",
+    "name": "憎惡體",
+    "cost": 5,
+    "attack": 4,
+    "health": 4,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "嘲諷。死亡之聲：對所有角色造成 2 點傷害。",
+    "description_en": "Taunt. Deathrattle: Deal 2 damage to all characters.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [
+      "taunt"
+    ],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_damage_all_2"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
   }
 ]

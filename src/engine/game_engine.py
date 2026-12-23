@@ -1,6 +1,5 @@
 import random
 from dataclasses import dataclass
-from copy import deepcopy
 
 from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
@@ -15,7 +14,7 @@ from ..events.event import Event
 from ..auras.aura import recalculate_auras
 from ..heroes.hero_powers import hero_power_for
 from . import rules
-from .resolver import EffectResolver, remove_dead_minions_with_events
+from .resolver import EffectResolver
 from .opening import deal_opening_hands, grant_coin, replace_opening_cards
 from .validation import ActionValidation, InvalidAction, prepare_action, validate_action
 
@@ -108,11 +107,11 @@ class GameEngine:
         stream.extend(events)
         return events
 
-    @staticmethod
-    def _remove_dead_minions(state: GameState, stream: list[Event]) -> list[str]:
-        events = remove_dead_minions_with_events(state)
-        stream.extend(deepcopy(events))
-        return [f"{event.data['minion'].name} dies" for event in events]
+    def _remove_dead_minions(self, state: GameState, stream: list[Event]) -> list[str]:
+        events = self.effect_resolver.resolve_deaths(state)
+        stream.extend(events)
+        return ([f"{event.data['minion'].name} dies" for event in events
+                 if event.event_type == "minion_died"] + self._draw_logs(state, events))
 
     def _play_card(self, state: GameState, action: PlayCardAction, effects: list[Effect], stream: list[Event]) -> list[str]:
         player = state.current_player
@@ -246,6 +245,8 @@ class GameEngine:
                 if player_id in minion.corrupted_by:
                     minion.hp = 0
         death_logs = self._remove_dead_minions(state, stream)
+        if not all(p.alive for p in state.players):
+            return death_logs
         player.max_mana = min(rules.MAX_MANA, player.max_mana + 1)
         player.overload_locked = min(player.max_mana, player.overload_pending)
         player.overload_pending = 0

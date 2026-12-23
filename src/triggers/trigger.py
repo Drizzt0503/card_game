@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 import random
 
 from ..domain.game_state import GameState
-from ..effects.effect import (BuffEffect, DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
+from ..effects.effect import (BuffEffect, DamageEffect, DamageAllCharactersEffect, DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
                               RandomOtherFriendlyHealthBuffEffect)
 from ..events.event import Event
 
@@ -32,6 +32,8 @@ class TriggerEngine:
             triggers.append(DamageAttackBuffTrigger())
         if event.event_type == "turn_ended":
             triggers.append(EndTurnHealthBuffTrigger(self.rng))
+        if event.event_type == "minion_died":
+            triggers.append(DeathrattleTrigger())
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
@@ -111,3 +113,22 @@ class DamageAttackBuffTrigger(Trigger):
         if minion is None or not minion.alive or "gain_3_attack_on_damage" not in minion.trigger_ids:
             return []
         return [BuffEffect(player.player_id, "minion", minion.instance_id, attack=3)]
+
+
+class DeathrattleTrigger(Trigger):
+    def matches(self, state: GameState, event: Event) -> bool:
+        return event.event_type == "minion_died" and event.data.get("minion") is not None
+
+    def create_effects(self, state: GameState, event: Event) -> list[Effect]:
+        minion = event.data["minion"]
+        owner = event.source_player_id
+        effects = []
+        if "deathrattle_draw" in minion.trigger_ids:
+            effects.append(DrawEffect(owner))
+        if "deathrattle_damage_enemy_hero_2" in minion.trigger_ids:
+            effects.append(DamageEffect(1-owner, 2, target_kind="hero",
+                                        source_player_id=owner, source_id=minion.instance_id))
+        if "deathrattle_damage_all_2" in minion.trigger_ids:
+            effects.append(DamageAllCharactersEffect(owner, 2, spell_damage=False,
+                                                     source_id=minion.instance_id))
+        return effects
