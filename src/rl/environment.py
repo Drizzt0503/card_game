@@ -6,6 +6,7 @@ state, or define an action space yet.  An agent receives the complete
 """
 
 from dataclasses import dataclass
+from collections.abc import Sequence
 import random
 from typing import Any
 
@@ -44,11 +45,14 @@ class CardGameEnv:
         seed: int | None = None,
         player_classes: tuple[str, str] = ("MAGE", "MAGE"),
         reward_player_id: int = 0,
+        *,
+        deck_lists: tuple[Sequence[str], Sequence[str]] | None = None,
     ) -> None:
         if reward_player_id not in (0, 1):
             raise ValueError("reward_player_id must be 0 or 1")
         self.seed = seed
         self.player_classes = player_classes
+        self.deck_lists = tuple(tuple(cards) for cards in deck_lists) if deck_lists is not None else None
         self.reward_player_id = reward_player_id
         self.state: GameState | None = None
         self.engine: GameEngine | None = None
@@ -76,6 +80,7 @@ class CardGameEnv:
             self.state, self.engine = new_game(
                 seed=episode_seed,
                 player_classes=self.player_classes,
+                deck_lists=self.deck_lists,
             )
 
         self.done = self.state.game_over

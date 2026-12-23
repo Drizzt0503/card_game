@@ -34,6 +34,7 @@ result = env.step(EndTurnAction())
 - `step(action)`：接收現有的 `Action` 並交給 `GameEngine` 執行。
 - `result.state`：更新後的完整遊戲狀態。
 - `result.reward`：指定玩家勝利 +1、失敗 -1、平局與未結束 0。平局時 `done=True`、`info["winner_id"]=None`。
+- `CardGameEnv(seed=7, deck_lists=(deck_a, deck_b))`：指定兩副合法的 30 張 card ID 列表；相同 seed、職業與牌組可重現開局。不指定時仍使用隨機牌組。
 - `result.done`：遊戲是否結束。
 - `result.info["logs"]`：這次 Action 產生的公開 Log。
 

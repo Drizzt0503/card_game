@@ -54,11 +54,17 @@ and definition.card_class in ("NEUTRAL", player_class)
 
 非傳說卡最多兩張；傳說卡最多一張。牌組產生器會一直抽到 30 張，並使用同一個 RNG 讓測試可以透過 seed 重現。
 
+### 指定牌組
+
+`build_fixed_deck(player_id, player_class, card_ids, rng)` 接受 30 張 card ID，驗證可收集、職業限制與同名卡數量後，建立新的 CardInstance 並洗牌。相同牌組與 seed 可重現開局，原本隨機牌組功能亦保留。
+
+`new_game(seed=7, deck_lists=(deck_a, deck_b))` 或 `CardGameEnv(seed=7, deck_lists=(deck_a, deck_b))` 可指定對戰雙方牌組。重設牌局會重新建立卡牌，不沿用上一局手牌或牌庫。
+
 ## 手牌
 
 `Hand` 目前是 `CardInstance` 的列表，支援加入、依索引移除與取得數量。CLI 使用手牌索引建立 `PlayCardAction`。
 
-目前最大手牌規則常數是 10，但抽牌時尚未實作滿手牌燃燒/拒絕規則。
+手牌最多 10 張，抽牌溢出時燒牌；牌庫空了則累計疲勞傷害。
 
 ## 先後手與幸運幣
 
