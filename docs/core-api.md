@@ -255,6 +255,8 @@ CoreEvent(
 
 Event 是機器可讀的遊戲事實，不負責 UI 顯示、RL reward、RL observation 或 Action encoding。
 
+目前 Engine 新增 `apply_action_with_events(state, action) -> EngineActionResult`，一次執行並回傳 `logs`、有序 `events`。既有 `apply_action()` 仍回傳 CLI 文字列表。事件直接由 Effect/Resolver 與遊戲行為產生，非解析 Log；包含出牌、攻擊、技能、換牌、回合、傷害、疲勞及勝負等已實作事件。事件資料與內部可變物件分離。此為完整資訊的內部事件流，玩家可見事件遮罩以及對外 CoreEvent schema 尚待實作。
+
 ## 內部責任分工
 
 ### GameEngine

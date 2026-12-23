@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 from ..domain.game_state import GameState
 from ..effects.effect import Effect
 from ..events.event import Event
@@ -38,11 +40,11 @@ class EffectResolver:
         while queue:
             effect = queue.pop(0)
             emitted = effect.apply(state)
-            events.extend(emitted)
+            events.extend(deepcopy(emitted))
             for event in emitted:
                 queue.extend(self.trigger_engine.process(state, event))
             death_events = remove_dead_minions_with_events(state)
-            events.extend(death_events)
+            events.extend(deepcopy(death_events))
             for event in death_events:
                 queue.extend(self.trigger_engine.process(state, event))
         return events
