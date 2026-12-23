@@ -27,6 +27,7 @@ class CardInfo:
     durability: int = 0
     choice_modes: tuple[ChoiceMode, ...] = ()
     spell_power: int = 0
+    cost_delta: int = 0
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,14 @@ class CoreMinion:
     spell_power: int = 0
 
     trigger_ids: tuple[str, ...] = ()
+    aura_ids: tuple[str, ...] = ()
+    attack_trigger_ids: tuple[str, ...] = ()
+    base_attack: int = 0
+    base_max_hp: int = 0
+    buff_attack: int = 0
+    buff_health: int = 0
+    aura_attack: int = 0
+    aura_health: int = 0
 
     @property
     def instance_id(self) -> int:

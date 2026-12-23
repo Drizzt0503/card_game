@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from ..core import CoreAction, CoreError, CoreEvent, GameConfig, GameCore
 from .observation import ObservationBuilder, PlayerObservation, VisibleEvent
 from .action_codec import ActionCodec
+from .observation_codec import ObservationCodec, EncodedObservation
 
 
 class InvalidPlayerAction(ValueError):
@@ -72,6 +73,9 @@ class PlayerGameEnv:
 
     def get_action_mask(self, player_id: int) -> tuple[bool, ...]:
         return ActionCodec().action_mask(self.get_legal_actions(player_id), self.observe(player_id))
+
+    def encode_observation(self, player_id: int) -> EncodedObservation:
+        return ObservationCodec().encode(self.observe(player_id), self.get_action_mask(player_id))
 
     def step_id(self, player_id: int, action_id: int) -> PlayerStep:
         state = self._core.get_state()

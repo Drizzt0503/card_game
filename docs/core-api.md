@@ -467,3 +467,5 @@ PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不
 英雄的 `hero_id`、`hero_power_id` 為公開替換資訊；None 代表原職業英雄或技能。ActionCodec 的英雄技能 ID 不變，合法目標依當前技能判斷。
 
 `turn_time_limit_seconds` 為公開規則值：諾茲多姆存活且未沉默時為 15，否則為 None。Core/RL 不依賴系統時計，Terminal 的真人輸入 adapter 負責倒數，RL 可依需要自行限制時間。
+
+固定形狀的 RL 特徵透過 `PlayerGameEnv.encode_observation(player_id)` 取得，schema v1，ActionCodec v4 不變；詳細欄位與維度見 `src/rl/README.md`。

@@ -127,7 +127,7 @@ ids = env.get_legal_action_ids(obs.player_id)
 result = env.step_id(obs.player_id, ids[0])
 ```
 
-`ActionCodec.encode(action, observation)` 與 `decode(action_id, observation)` 使用公開 observation 轉換目標實體。decode 僅解碼，不代表行動合法；step_id 仍由 GameCore 重新驗證。固定長度 observation tensor 與特定 RL 框架 adapter 尚未實作。
+`ActionCodec.encode(action, observation)` 與 `decode(action_id, observation)` 使用公開 observation 轉換目標實體。decode 僅解碼，不代表行動合法；step_id 仍由 GameCore 重新驗證。固定長度 observation v1 已提供；特定 RL 框架 adapter 可基於此介面實作。
 
 ## Terminal 自我對戰
 
@@ -231,8 +231,7 @@ Observation 應遵守玩家視角：
 ## 第一版暫不處理
 
 - 公開行動歷史與對手行為推測。
-- 固定長度 observation tensor。
-- Action encoding 與 action mask。
+- 依卡面文字建立語意 embedding（目前使用固定類別 ID、數值與機制計數）。
 - BERT 或其他 Language Model 的實際串接。
 - 完整自然語言卡牌解析器。
 - 特定 RL 演算法與訓練流程。
@@ -255,3 +254,31 @@ python -B -m tools.smoke_classic --games 36 --seed 1 --max-steps 500
 ```
 
 每場以不同 seed、輪替職業執行合法 Action ID，預設逐步核對 legal list、bool mask 與 decode round-trip。輸出 JSON 各別統計完賽、步數截斷及異常；有截斷或異常時 exit code 為 1。重現單場可使用 `python -B -m src.rl.self_play --seed N --classes CLASS1 CLASS2 --verify-codec --verbose`。這是快速規則/API regression，不是學習品質或勝率評估。
+
+## 固定形狀 Observation（v1）
+
+```python
+from dataclasses import asdict
+from src.core import GameConfig
+from src.rl import PlayerGameEnv, OBSERVATION_VERSION, SHAPES
+
+env = PlayerGameEnv(GameConfig(seed=7), max_steps=500)
+obs = env.reset()
+encoded = env.encode_observation(obs.player_id)
+print(OBSERVATION_VERSION, SHAPES)
+# 若搭配 NumPy，可使用 np.asarray(value, dtype=np.int32)
+# action_mask 使用 bool dtype；真正訓練的模型自行決定數值正規化。
+batch_item = asdict(encoded)
+```
+
+| 欄位 | Shape | 說明 |
+|---|---|---|
+| global_features | (8,) | 回合、phase、是否行動中、勝負、計時規則與私有選牌數 |
+| players | (2, 57) | 我方、敵方英雄與武器、技能、Mana、手牌/牌庫/秘密數量、限時效果 |
+| board | (2, 7, 137) | 雙方固定七個站位；卡種、攻血、附魔、光環、觸發次數 |
+| hand | (10, 11) | 僅我方手牌 |
+| secrets | (5, 11) | 僅我方已設置的秘密 |
+| choices | (3, 11) | 僅我方可見的選牌 |
+| action_mask | (3671,) | ActionCodec v4 合法動作 |
+
+所有資料為 immutable tuple，空槽全零；卡牌／武器 ID 取自固定 `vocabulary_v1.py`（0 padding、1 unknown），是類別索引，應用於 embedding 而非當作有大小的實數。每一欄名稱由 `CARD_FIELDS`、`MINION_FIELDS`、`PLAYER_FIELDS`、`GLOBAL_FIELDS` 提供；保持欄位順序與 ID 不變。玩家相關附魔標籤轉成 self/opponent，手下召喚順序則是場上相對排名。無需額外套件，無對手私有手牌、牌庫和秘密 ID，亦無 Engine 或 RNG 狀態。這是玩家視角 POMDP 編碼而非完整全知狀態。未知／未收錄的效果欄位需透過新版 schema 擴充，不應默認為已驗證的規則。

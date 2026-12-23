@@ -16,3 +16,7 @@ __all__ += ["PlayerGameEnv", "PlayerStep", "InvalidPlayerAction"]
 from .action_codec import ActionCodec, ACTION_SPACE_SIZE, ACTION_SPACE_VERSION
 
 __all__ += ["ActionCodec", "ACTION_SPACE_SIZE", "ACTION_SPACE_VERSION"]
+
+from .observation_codec import ObservationCodec, EncodedObservation, OBSERVATION_VERSION, SHAPES
+
+__all__ += ["ObservationCodec", "EncodedObservation", "OBSERVATION_VERSION", "SHAPES"]
