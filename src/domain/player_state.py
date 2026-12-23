@@ -22,8 +22,7 @@ class PlayerState:
         card = self.deck.draw()
         if card is None:
             return False
-        self.hand.add(card)
-        return True
+        return self.hand.add(card)
 
     @property
     def alive(self) -> bool:

@@ -79,6 +79,8 @@ class GameEngine:
         for event in effect_events:
             if event.event_type == "card_drawn":
                 logs.append(f"{state.player(event.target_player_id).name} 抽了一張牌")
+            elif event.event_type == "card_burned":
+                logs.append(f"{state.player(event.target_player_id).name} 手牌已滿，失去一張牌")
         return logs
 
     def _attack(self, state: GameState, action: AttackAction) -> list[str]:

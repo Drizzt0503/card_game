@@ -111,11 +111,12 @@ class DrawEffect(Effect):
             card = player.deck.draw()
             if card is None:
                 break
-            player.hand.add(card)
+            received = player.hand.add(card)
             events.append(Event(
-                event_type="card_drawn",
+                event_type="card_drawn" if received else "card_burned",
                 target_player_id=self.player_id,
                 card_id=card.card_id,
+                data={"reason": "draw"} if not received else {},
             ))
         return events
 
@@ -387,9 +388,10 @@ class CopyRandomHandCardEffect(Effect):
             return []
         card = self.rng.choice(enemy_hand)
         source = state.player(self.source_player_id)
-        source.hand.add(CardInstance(card.instance_id + 100000, card.definition))
-        return [Event("card_copied", target_player_id=self.source_player_id,
-                      card_id=card.card_id)]
+        received = source.hand.add(CardInstance(card.instance_id + 100000, card.definition))
+        return [Event("card_copied" if received else "card_burned",
+                      target_player_id=self.source_player_id, card_id=card.card_id,
+                      data={"reason": "copy"} if not received else {})]
 
 
 class ReturnToHandEffect(Effect):
@@ -407,8 +409,14 @@ class ReturnToHandEffect(Effect):
                 definition = CARD_REGISTRY.get(minion.card_id) or TOKEN_DEFINITIONS.get(minion.card_id)
                 if definition is None:
                     return []
+                if not player.hand.add(CardInstance(minion.instance_id, definition)):
+                    # An attempted bounce into a full hand destroys the minion.
+                    # Leave death processing to the normal effect resolver.
+                    minion.hp = 0
+                    return [Event("minion_return_failed", source_player_id=self.source_player_id,
+                                  target_player_id=self.target_player_id, target_id=self.target_id,
+                                  data={"reason": "hand_full"})]
                 player.board.pop(index)
-                player.hand.add(CardInstance(minion.instance_id, definition))
                 return [Event("minion_returned", source_player_id=self.source_player_id,
                               target_player_id=self.target_player_id, target_id=self.target_id)]
         return []

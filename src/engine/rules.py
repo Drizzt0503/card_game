@@ -1,4 +1,4 @@
-MAX_HAND_SIZE = 10
+from ..domain.hand import MAX_HAND_SIZE
 MAX_BOARD_SIZE = 7
 MAX_MANA = 10
 STARTING_HAND_SIZE = 3
