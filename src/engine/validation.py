@@ -7,6 +7,7 @@ from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects, can_skip_battlecry_target
 from ..domain.game_state import GameState
+from ..auras.card_cost import effective_card_cost
 from ..domain.minion import Minion
 from ..domain.player_state import PlayerState
 from ..effects.effect import Effect
@@ -118,7 +119,7 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
         if type(action.hand_index) is not int or not 0 <= action.hand_index < len(player.hand):
             raise InvalidAction("手牌編號不存在", "INVALID_HAND_INDEX")
         card = player.hand.cards[action.hand_index]
-        if card.cost > player.mana:
+        if effective_card_cost(state, player.player_id, card) > player.mana:
             raise InvalidAction("Mana 不足", "INSUFFICIENT_MANA")
         if card.definition.card_type == "MINION" and len(player.board) >= MAX_BOARD_SIZE:
             raise InvalidAction("場上已經有 7 個手下", "BOARD_FULL")

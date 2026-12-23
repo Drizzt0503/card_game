@@ -18,6 +18,7 @@ from .classic_death_listeners import CLASSIC_DEATH_LISTENERS
 from .classic_play_listeners import CLASSIC_PLAY_LISTENERS
 from .classic_turn_minions import CLASSIC_TURN_MINIONS
 from .classic_aura_minions import CLASSIC_AURA_MINIONS
+from .classic_cost_auras import CLASSIC_COST_AURAS
 
 
 CARD_DEFINITIONS = [
@@ -305,6 +306,7 @@ CARD_DEFINITIONS.extend(CLASSIC_DEATH_LISTENERS)
 CARD_DEFINITIONS.extend(CLASSIC_PLAY_LISTENERS)
 CARD_DEFINITIONS.extend(CLASSIC_TURN_MINIONS)
 CARD_DEFINITIONS.extend(CLASSIC_AURA_MINIONS)
+CARD_DEFINITIONS.extend(CLASSIC_COST_AURAS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

@@ -6,6 +6,7 @@ from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects
 from ..heroes.hero_powers import hero_power_for
 from ..engine.validation import validate_action
+from ..auras.card_cost import effective_card_cost
 from ..engine.legal_actions import LegalActionGenerator
 from ..targeting.target import TargetRule, TargetingService
 from .base import AIAgent
@@ -26,7 +27,8 @@ class RuleBasedAgent(AIAgent):
 
         affordable_cards = []
         for index, card in enumerate(player.hand.cards):
-            if card.cost > player.mana:
+            cost = effective_card_cost(state, player.player_id, card)
+            if cost > player.mana:
                 continue
             if card.definition.card_type == "MINION" and len(player.board) >= 7:
                 continue
@@ -35,13 +37,13 @@ class RuleBasedAgent(AIAgent):
                            if isinstance(a, PlayCardAction) and a.hand_index == index]
                 if choices:
                     chosen = self.rng.choice(choices)
-                    affordable_cards.append((0, card.cost, chosen))
+                    affordable_cards.append((0, cost, chosen))
                 continue
             target = self._card_target(state, index)
             try:
                 build_play_effects(state, player.player_id, card, target, self.rng)
                 removal_priority = self._removal_priority(state, card, target)
-                affordable_cards.append((removal_priority, card.cost, PlayCardAction(index, target)))
+                affordable_cards.append((removal_priority, cost, PlayCardAction(index, target)))
             except ValueError:
                 continue
         if affordable_cards:

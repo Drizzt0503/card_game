@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from ..cards.card_registry import CARD_REGISTRY
+from ..auras.card_cost import effective_card_cost
 from ..cards.tokens import TOKEN_DEFINITIONS
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
@@ -12,11 +13,11 @@ from ..events.event import Event
 from .models import CardInfo, CoreChoice, CoreEvent, CoreHero, CoreMinion, CorePlayer, CoreState, CoreWeapon
 
 
-def card_info(card: CardInstance) -> CardInfo:
+def card_info(card: CardInstance, cost: int | None = None) -> CardInfo:
     definition = card.definition
     return CardInfo(
         card.instance_id, card.card_id, card.name, definition.card_type,
-        card.cost, definition.attack, definition.health,
+        card.cost if cost is None else cost, definition.attack, definition.health,
         definition.description_zh, definition.tribe, definition.rarity, definition.overload, definition.durability, definition.choice_modes,
     )
 
@@ -45,10 +46,10 @@ def hero_info(hero: Hero) -> CoreHero:
                     max(hero.attacks_made, int(hero.hero_attack_used)), hero.attacks_remaining)
 
 
-def player_info(player: PlayerState) -> CorePlayer:
+def player_info(player: PlayerState, state: GameState) -> CorePlayer:
     return CorePlayer(
         player.player_id, player.name, player.player_class, hero_info(player.hero),
-        tuple(card_info(card) for card in player.hand.cards),
+        tuple(card_info(card, effective_card_cost(state, player.player_id, card)) for card in player.hand.cards),
         tuple(card_info(card) for card in player.deck.cards),
         tuple(minion_info(minion) for minion in player.board),
         player.mana, player.max_mana, player.fatigue, player.overload_pending, player.overload_locked, player.cards_played_this_turn,
@@ -61,7 +62,7 @@ def state_snapshot(state: GameState) -> CoreState:
     choice = (CoreChoice(pending.player_id, pending.kind, tuple(card_info(c) for c in pending.options))
               if pending is not None else None)
     return CoreState(state.turn_number, state.current_player_id, state.phase,
-                     tuple(player_info(player) for player in state.players),
+                     tuple(player_info(player, state) for player in state.players),
                      state.winner_id, state.game_over, state.opening_first_player_id, choice)
 
 

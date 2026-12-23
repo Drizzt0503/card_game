@@ -14,6 +14,7 @@ from ..triggers.trigger import TriggerEngine
 from ..domain.minion import Minion
 from ..events.event import Event
 from ..auras.aura import recalculate_auras
+from ..auras.card_cost import effective_card_cost
 from ..heroes.hero_powers import hero_power_for
 from . import rules
 from .resolver import EffectResolver
@@ -125,8 +126,9 @@ class GameEngine:
         player = state.current_player
         card = player.hand.cards[action.hand_index]
         state.note_entity_id(card.instance_id)
+        paid_cost = effective_card_cost(state, player.player_id, card)
         player.hand.remove(action.hand_index)
-        player.mana -= card.cost
+        player.mana -= paid_cost
         # The effect plan and any redirected spell use the prior card count,
         # so a Combo card cannot enable its own Combo.
         secret = is_secret(card.card_id)
@@ -140,7 +142,7 @@ class GameEngine:
             "secret_played" if secret else "card_played", source_player_id=player.player_id, source_id=card.instance_id,
             target_player_id=action.target.player_id if action.target else None,
             target_id=action.target.entity_id if action.target else None,
-            card_id=card.card_id, amount=card.cost,
+            card_id=card.card_id, amount=paid_cost,
             data=play_data,
         )
         stream.append(play_event)

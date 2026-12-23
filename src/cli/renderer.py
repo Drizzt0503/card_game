@@ -1,4 +1,5 @@
 from ..domain.game_state import GameState
+from ..auras.card_cost import effective_card_cost
 from ..heroes.hero_powers import hero_power_for
 
 
@@ -43,7 +44,7 @@ def render(state: GameState) -> str:
         stats = (f"{card.definition.attack} 攻擊/{card.definition.durability} 耐久"
                  if card.definition.card_type == "WEAPON"
                  else f"{card.definition.attack}/{card.definition.health}")
-        lines.append(f"  {index}. {card.name} | Cost {card.cost} | {stats}")
+        lines.append(f"  {index}. {card.name} | Cost {effective_card_cost(state, current.player_id, card)} | {stats}")
         lines.append(f"     {card.definition.description_zh}")
     if not current.hand.cards:
         lines.append("  （沒有手牌）")
