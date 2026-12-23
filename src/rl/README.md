@@ -247,3 +247,11 @@ Observation 應遵守玩家視角：
 ### 秘密資訊
 
 PlayerObservation.secrets 只包含當前觀察玩家自己的未揭露秘密。self_player.secret_count 和 opponent.secret_count 均公開。secret_played 事件對他方隱藏卡 ID、instance ID；secret_revealed 才公開。秘密使用現有法術出牌 action ID，不擴充 Action 空間。
+
+### 跨職業快速回歸（無訓練）
+
+```bash
+python -B -m tools.smoke_classic --games 36 --seed 1 --max-steps 500
+```
+
+每場以不同 seed、輪替職業執行合法 Action ID，預設逐步核對 legal list、bool mask 與 decode round-trip。輸出 JSON 各別統計完賽、步數截斷及異常；有截斷或異常時 exit code 為 1。重現單場可使用 `python -B -m src.rl.self_play --seed N --classes CLASS1 CLASS2 --verify-codec --verbose`。這是快速規則/API regression，不是學習品質或勝率評估。

@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from ..cards.starter_decks import CLASSES
 from ..core import GameConfig
 from .player_environment import PlayerGameEnv
+from .action_codec import ActionCodec
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,7 @@ def run_random_match(
     max_steps: int = 500,
     *,
     trace: Callable[[str], None] | None = None,
+    verify_codec: bool = False,
 ) -> MatchSummary:
     env = PlayerGameEnv(GameConfig(seed=seed, player_classes=player_classes), max_steps=max_steps)
     policy_rng = [random.Random(seed * 2 + player_id) for player_id in (0, 1)]
@@ -39,6 +41,14 @@ def run_random_match(
         action_ids = env.get_legal_action_ids(player_id)
         if not action_ids:
             raise RuntimeError("No legal action in a non-terminal episode")
+        if verify_codec:
+            actions = env.get_legal_actions(player_id)
+            codec = ActionCodec()
+            mask = env.get_action_mask(player_id)
+            if (len(actions) != len(action_ids)
+                    or tuple(i for i, allowed in enumerate(mask) if allowed) != action_ids
+                    or {codec.decode(i, observation) for i in action_ids} != set(actions)):
+                raise RuntimeError(f"Action mask or round-trip mismatch at step {steps}")
         # Baseline only: no access to the full state or opponent's hidden cards.
         action_id = policy_rng[player_id].choice(action_ids)
         result = env.step_id(player_id, action_id)
@@ -60,6 +70,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--classes", nargs=2, choices=CLASSES, default=("MAGE", "WARRIOR"))
     parser.add_argument("--max-steps", type=int, default=500)
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--verify-codec", action="store_true")
     parser.add_argument("--json", action="store_true", help="Print one JSON match summary")
     args = parser.parse_args(argv)
     if args.max_steps <= 0:
@@ -69,7 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     result = run_random_match(
         args.seed, tuple(args.classes), args.max_steps,
-        trace=print if args.verbose else None,
+        trace=print if args.verbose else None, verify_codec=args.verify_codec,
     )
     if args.json:
         print(json.dumps(asdict(result), ensure_ascii=False, sort_keys=True))
