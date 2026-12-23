@@ -103,3 +103,36 @@ class TimedCostTests(unittest.TestCase):
         engine.apply_action(state, EndTurnAction())
         self.assertIsNone(state.player(1).spells_free_turn)
         self.assertEqual(state_snapshot(state).players[1].hand[0].cost, 10)
+
+class ConditionalCostTests(unittest.TestCase):
+    def test_mountain_giant_discounts_other_cards_not_itself(self):
+        state = fixture()
+        state.current_player.hand.cards.extend([card("mountain_giant", 1), card("wisp", 2), card("wisp", 3)])
+        self.assertEqual(state_snapshot(state).players[0].hand[0].cost, 10)
+        state.current_player.hand.remove(2)
+        self.assertEqual(state_snapshot(state).players[0].hand[0].cost, 11)
+
+    def test_sea_giant_counts_both_boards_and_molten_uses_missing_hp_not_armor(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("wisp", 1)), SummonEffect(1, card("worgen_infiltrator", 2))])
+        self.assertEqual(effective_card_cost(state, 0, card("sea_giant", 3)), 8)
+        state.current_player.hero.hp = 12
+        state.current_player.hero.armor = 10
+        self.assertEqual(effective_card_cost(state, 0, card("molten_giant", 4)), 2)
+
+    def test_dread_corsair_uses_current_weapon_attack(self):
+        from src.domain.weapon import Weapon
+        state = fixture()
+        state.current_player.hero.weapon = Weapon("test", "Test", 3, 1)
+        self.assertEqual(effective_card_cost(state, 0, card("dread_corsair", 1)), 1)
+        state.current_player.hero.weapon = None
+        self.assertEqual(effective_card_cost(state, 0, card("dread_corsair", 1)), 4)
+
+    def test_pint_sized_summoner_discounts_first_actual_minion_play_only(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("pint_sized_summoner", 1))])
+        state.current_player.hand.cards.extend([card("chillwind_yeti", 2), card("chillwind_yeti", 3)])
+        self.assertEqual(state_snapshot(state).players[0].hand[0].cost, 3)
+        GameEngine().apply_action(state, PlayCardAction(0))
+        self.assertEqual(state.current_player.mana, 7)
+        self.assertEqual(state_snapshot(state).players[0].hand[0].cost, 4)

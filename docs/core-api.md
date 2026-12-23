@@ -453,3 +453,5 @@ spell_redirected 公開新的法術目標 entity ID；原動作在驗證時合�
 PublicPlayer.next_spell_discount / next_secret_free / spells_free_turn 公開剩餘限時費用修正，CLI、合法行動與觀察皆依實際成本。
 
 CardInfo.spell_power 為原始牌面值；CoreMinion.spell_power 為目前值（含戰吼附魔，受沉默影響）。
+
+PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不含 Token），第一張手下減費使用此欄位。

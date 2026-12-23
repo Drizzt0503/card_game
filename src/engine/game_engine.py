@@ -129,6 +129,8 @@ class GameEngine:
         paid_cost = effective_card_cost(state, player.player_id, card)
         player.hand.remove(action.hand_index)
         player.mana -= paid_cost
+        if card.definition.card_type == "MINION":
+            player.minions_played_this_turn += 1
         if card.definition.card_type == "SPELL":
             player.next_spell_discount = 0
             if is_secret(card.card_id):
@@ -292,6 +294,7 @@ class GameEngine:
                 player.hero.ice_block_active = False
                 stream.append(Event("immune_expired", target_player_id=player.player_id, data={"reason": "ice_block"}))
         ending_player.cards_played_this_turn = 0
+        ending_player.minions_played_this_turn = 0
         ending_player.next_spell_discount = 0
         ending_player.next_secret_free = False
         if ending_player.spells_free_turn == state.turn_number:
@@ -354,6 +357,7 @@ class GameEngine:
     def _start_turn(self, state: GameState, player_id: int, stream: list[Event]) -> list[str]:
         player = state.player(player_id)
         player.cards_played_this_turn = 0
+        player.minions_played_this_turn = 0
         # Corruption follows the target, even if its controller changes.
         # Resolve at the spell caster's next turn, not the target owner's.
         for owner in state.players:

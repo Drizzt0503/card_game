@@ -102,6 +102,7 @@ class CorePlayer:
     next_spell_discount: int = 0
     next_secret_free: bool = False
     spells_free_turn: int | None = None
+    minions_played_this_turn: int = 0
 
     @property
     def hand_count(self) -> int:

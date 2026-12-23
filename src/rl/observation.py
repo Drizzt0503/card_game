@@ -24,6 +24,7 @@ class PublicPlayer:
     next_spell_discount: int = 0
     next_secret_free: bool = False
     spells_free_turn: int | None = None
+    minions_played_this_turn: int = 0
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,7 @@ class ObservationBuilder:
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
                 player.overload_pending, player.overload_locked, player.cards_played_this_turn, len(player.secrets),
-                player.next_spell_discount, player.next_secret_free, player.spells_free_turn,
+                player.next_spell_discount, player.next_secret_free, player.spells_free_turn, player.minions_played_this_turn,
             )
 
         choice = state.pending_choice
