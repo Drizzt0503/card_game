@@ -48,4 +48,9 @@ CLASSIC_PLAY_LISTENERS = [
                    trigger_ids=("summon_apprentice_on_spell",),
                    description_zh="每當你施放法術，召喚 1/1 學徒。",
                    description_en="Whenever you cast a spell, summon a 1/1 Apprentice."),
+    # VAN_NEW1_020
+    CardDefinition("wild_pyromancer", "狂野火占師", 2, 3, 2, rarity="RARE",
+                   trigger_ids=("after_spell_damage_minions_1",),
+                   description_zh="你施法完成後，對全部手下造成 1 點傷害。",
+                   description_en="After you cast a spell, deal 1 damage to all minions."),
 ]

@@ -5844,5 +5844,31 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "wild_pyromancer",
+    "name": "狂野火占師",
+    "cost": 2,
+    "attack": 3,
+    "health": 2,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "你施法完成後，對全部手下造成 1 點傷害。",
+    "description_en": "After you cast a spell, deal 1 damage to all minions.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "after_spell_damage_minions_1"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

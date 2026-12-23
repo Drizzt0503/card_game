@@ -86,7 +86,12 @@ class GameEngine:
             logs = self._mulligan(state, action, stream)
         else:
             if isinstance(action, ChoiceAction):
-                logs = self._draw_logs(state, self._resolve(state, prepared.effects, stream))
+                events = self._resolve(state, prepared.effects, stream)
+                if state.phase == "ACTION" and state.pending_spell_resolution is not None:
+                    caster = state.pending_spell_resolution
+                    state.pending_spell_resolution = None
+                    events.extend(self._finish_spell(state, caster, stream))
+                logs = self._draw_logs(state, events)
             elif isinstance(action, PlayCardAction):
                 logs = self._play_card(state, action, prepared.effects, stream)
             elif isinstance(action, AttackAction):
@@ -154,6 +159,11 @@ class GameEngine:
         pre_effects = self.effect_resolver.trigger_engine.process(state, play_event)
         effect_events = self._resolve(state, pre_effects, stream)
         effect_events.extend(self._resolve(state, effects, stream))
+        if card.definition.card_type == "SPELL":
+            if state.phase == "CHOICE":
+                state.pending_spell_resolution = player.player_id
+            else:
+                effect_events.extend(self._finish_spell(state, player.player_id, stream))
         if card.definition.card_type == "MINION":
             played = TargetRef(TargetKind.MINION, player.player_id, card.instance_id)
             for reaction in self.secret_engine.after_minion_play(state, played):
@@ -164,6 +174,11 @@ class GameEngine:
         else:
             result = f"{player.name} 打出 {card.name}"
         return [result] + self._secret_logs(effect_events) + self._draw_logs(state, effect_events)
+
+    def _finish_spell(self, state: GameState, caster_id: int, stream: list[Event]) -> list[Event]:
+        # Dispatch internally: a secret's identity is not exposed by this phase.
+        event = Event("spell_resolved", source_player_id=caster_id)
+        return self._resolve(state, self.effect_resolver.trigger_engine.process(state, event), stream)
 
     @staticmethod
     def _draw_logs(state: GameState, effect_events: list[Event]) -> list[str]:

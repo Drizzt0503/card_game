@@ -1,6 +1,6 @@
 """Pre-resolution card-play listeners; never infer casts from summoned tokens."""
 from ..domain.game_state import GameState
-from ..effects.effect import BuffEffect, DrawEffect, Effect, GenerateCardEffect, SummonTokenEffect
+from ..effects.effect import BuffEffect, DamageAllMinionsEffect, DrawEffect, Effect, GenerateCardEffect, SummonTokenEffect
 from ..events.event import Event
 
 
@@ -46,3 +46,23 @@ def play_reactions(state: GameState, event: Event) -> list[Effect]:
             if is_spell and "summon_apprentice_on_spell" in triggers:
                 effects.append(SummonTokenEffect(player.player_id, "violet_apprentice"))
     return effects
+
+
+class PyromancerEffect(Effect):
+    def __init__(self, owner_id, source_id):
+        self.owner_id, self.source_id = owner_id, source_id
+
+    def apply(self, state):
+        if not any(m.alive and m.instance_id == self.source_id and
+                   "after_spell_damage_minions_1" in m.trigger_ids for m in state.player(self.owner_id).board):
+            return []
+        return DamageAllMinionsEffect(self.owner_id, 1, spell_damage=False, source_id=self.source_id).apply(state)
+
+
+def spell_resolved_reactions(state: GameState, event: Event) -> list[Effect]:
+    if event.event_type != "spell_resolved":
+        return []
+    owner_id = event.source_player_id
+    return [PyromancerEffect(owner_id, m.instance_id)
+            for m in sorted(state.player(owner_id).board, key=lambda m: m.summon_order)
+            if m.alive and "after_spell_damage_minions_1" in m.trigger_ids]

@@ -112,3 +112,42 @@ class SpellResourceReactionTests(unittest.TestCase):
         GameEngine().apply_action(state, PlayCardAction(0, choice_index=0))
         self.assertEqual([(m.card_id, m.attack, m.hp) for m in state.current_player.board],
                          [("violet_teacher", 4, 6), ("violet_apprentice", 2, 2)])
+
+class AfterSpellReactionTests(unittest.TestCase):
+    def test_pyromancer_damage_is_after_spell_and_not_spell_damage(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("wild_pyromancer", 1)),
+                                         SummonEffect(0, card("kobold_geomancer", 2)),
+                                         SummonEffect(1, card("chillwind_yeti", 3))])
+        state.current_player.hand.add(card("the_coin", 4))
+        GameEngine().apply_action(state, PlayCardAction(0))
+        self.assertEqual([m.hp for m in state.current_player.board], [1, 1])
+        self.assertEqual(state.opponent.board[0].hp, 4)
+
+    def test_tracking_defers_pyromancer_until_choice_resolved(self):
+        from src.actions.action import ChoiceAction
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("wild_pyromancer", 1))])
+        state.current_player.deck.cards.extend([card("wisp", 10), card("wisp", 11)])
+        state.current_player.hand.add(card("tracking", 2))
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(state.phase, "CHOICE")
+        self.assertEqual(state.current_player.board[0].hp, 2)
+        engine.apply_action(state, ChoiceAction(0))
+        self.assertEqual(state.current_player.board[0].hp, 1)
+        self.assertIsNone(state.pending_spell_resolution)
+        self.assertEqual(state.phase, "ACTION")
+
+    def test_countered_spell_never_triggers_pyromancer(self):
+        from src.targeting.target import TargetKind, TargetRef
+        state = fixture()
+        engine = GameEngine()
+        state.current_player_id = 1
+        state.current_player.hand.add(card("counterspell", 2))
+        engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 0
+        EffectResolver().resolve(state, [SummonEffect(0, card("wild_pyromancer", 1))])
+        state.current_player.hand.add(card("fireball", 3))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 1)))
+        self.assertEqual(state.current_player.board[0].hp, 2)

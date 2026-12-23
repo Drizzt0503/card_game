@@ -15,6 +15,7 @@ class GameState:
     triggers: list[Any] = None
     opening_first_player_id: int | None = None
     pending_choice: PendingChoice | None = None
+    pending_spell_resolution: int | None = None
     _entity_highwater: int = field(default=10000, init=False, repr=False)
     _summon_highwater: int = field(default=0, init=False, repr=False)
 

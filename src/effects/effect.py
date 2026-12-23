@@ -329,15 +329,18 @@ class DamageAllOtherCharactersEffect(Effect):
 
 
 class DamageAllMinionsEffect(Effect):
-    def __init__(self, source_player_id: int, amount: int):
+    def __init__(self, source_player_id: int, amount: int, spell_damage: bool = True, source_id: int | None = None):
         self.source_player_id = source_player_id
         self.amount = amount
+        self.spell_damage = spell_damage
+        self.source_id = source_id
 
     def apply(self, state: GameState) -> list[Event]:
         targets = [target for player in state.players for target in _minion_targets(player)]
-        events = _damage_batch(state, targets, self.amount, self.source_player_id, spell_damage=True)
+        events = _damage_batch(state, targets, self.amount, self.source_player_id,
+                               spell_damage=self.spell_damage, source_id=self.source_id)
         return events + [Event("damage_all_minions", source_player_id=self.source_player_id,
-                               amount=self.amount)]
+                               source_id=self.source_id, amount=self.amount)]
 
 
 class DamageOtherEnemyCharactersEffect(Effect):
