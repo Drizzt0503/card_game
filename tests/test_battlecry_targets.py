@@ -67,6 +67,38 @@ class BattlecryTargetTests(unittest.TestCase):
         with patch("builtins.input", return_value="0"), patch("builtins.print"):
             self.assertEqual(read_card_target(state, 0), TargetRef(TargetKind.MINION, 0, 3))
 
+    def test_houndmaster_targets_only_friendly_beasts(self):
+        state = fixture()
+        own = state.current_player
+        own.hand.cards[:] = [card("houndmaster", 1)]
+        beast = Minion.from_card(card("bloodfen_raptor", 3))
+        other = Minion.from_card(card("chillwind_yeti", 4))
+        enemy = Minion.from_card(card("bloodfen_raptor", 5))
+        own.board.extend([beast, other])
+        state.opponent.board.append(enemy)
+        target = TargetRef(TargetKind.MINION, 0, 3)
+        choices = [a for a in LegalActionGenerator().get_legal_actions(state, 0)
+                   if isinstance(a, PlayCardAction)]
+        self.assertEqual(choices, [PlayCardAction(0, target)])
+        engine = GameEngine()
+        for invalid in (TargetRef(TargetKind.MINION, 0, 4), TargetRef(TargetKind.MINION, 1, 5)):
+            with self.assertRaises(InvalidAction):
+                engine.apply_action(state, PlayCardAction(0, invalid))
+        engine.apply_action(state, PlayCardAction(0, target))
+        self.assertEqual((beast.attack, beast.hp), (5, 4))
+        self.assertIn("taunt", beast.statuses)
+
+    def test_houndmaster_without_friendly_beast_can_still_be_summoned(self):
+        state = fixture()
+        own = state.current_player
+        own.hand.cards[:] = [card("houndmaster", 1)]
+        own.board.append(Minion.from_card(card("chillwind_yeti", 4)))
+        state.opponent.board.append(Minion.from_card(card("bloodfen_raptor", 5)))
+        self.assertIn(PlayCardAction(0), LegalActionGenerator().get_legal_actions(state, 0))
+        GameEngine().apply_action(state, PlayCardAction(0))
+        self.assertEqual(own.board[-1].card_id, "houndmaster")
+        self.assertEqual(own.board[0].hp, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

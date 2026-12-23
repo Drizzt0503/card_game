@@ -1960,7 +1960,7 @@
     "description_zh": "戰吼：使一個友方野獸獲得 +2/+2 和嘲諷。",
     "description_en": "Battlecry: Give a friendly Beast +2/+2 and Taunt.",
     "effect_id": "houndmaster",
-    "target_rule": "friendly_minion",
+    "target_rule": "friendly_beast",
     "initial_statuses": [],
     "spell_power": 0,
     "aura_ids": [],

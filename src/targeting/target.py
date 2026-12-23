@@ -14,6 +14,7 @@ class TargetRule(str, Enum):
     SELF_HERO = "self_hero"
     ENEMY_HERO = "enemy_hero"
     FRIENDLY_MINION = "friendly_minion"
+    FRIENDLY_BEAST = "friendly_beast"
     ENEMY_MINION = "enemy_minion"
     ANY_MINION = "any_minion"
     FRIENDLY_CHARACTER = "friendly_character"
@@ -64,6 +65,11 @@ class TargetingService:
             return [enemy_hero]
         if rule == TargetRule.FRIENDLY_MINION:
             return friendly_minions
+        if rule == TargetRule.FRIENDLY_BEAST:
+            return [
+                TargetRef(TargetKind.MINION, source_player_id, minion.instance_id)
+                for minion in source.board if minion.alive and minion.tribe == "BEAST"
+            ]
         if rule == TargetRule.ENEMY_MINION:
             return enemy_minions
         if rule == TargetRule.ANY_MINION:

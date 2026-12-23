@@ -147,3 +147,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 殺戮命令：基礎 3 傷害，只有自己控制存活野獸才提升為 5 點，另套用法術傷害。參考 [Kill Command](https://hearthstone.blizzard.com/en-us/cards/296-kill-command)。
 
 - 腐蝕術：記住施法者，敵方有完整一個回合可使用受腐蝕手下；施法者下一回合開始時才摧毀，並跟隨手下換邊。Core/RL 公開 `CoreMinion.corrupted_by` 為施法者 ID tuple，離場或變形會移除標記。
+
+- 馴犬者：戰吼目標必須是己方存活野獸，無合法目標可直接召喚但不發動戰吼；CLI、Action Generator 與 Engine 共用同一 TargetRule。參考 [Houndmaster](https://hearthstone.blizzard.com/en-gb/cards/1003-houndmaster/)。

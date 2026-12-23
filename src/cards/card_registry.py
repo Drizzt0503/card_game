@@ -175,7 +175,7 @@ CARD_DEFINITIONS = [
     CardDefinition("starving_buzzard", "餓狼", 2, 2, 1, card_class="HUNTER", tribe="BEAST", trigger_ids=("draw_on_friendly_beast_summoned",)),
     CardDefinition("multi_shot", "多重射擊", 4, 0, 0, card_class="HUNTER", card_type="SPELL",
                    effect_id="multi_shot", description_zh="隨機對兩個敵方手下造成 3 點傷害。", description_en="Deal 3 damage to two random enemy minions."),
-    CardDefinition("houndmaster", "馴犬者", 4, 4, 3, card_class="HUNTER", effect_id="houndmaster", target_rule="friendly_minion",
+    CardDefinition("houndmaster", "馴犬者", 4, 4, 3, card_class="HUNTER", effect_id="houndmaster", target_rule="friendly_beast",
                    description_zh="戰吼：使一個友方野獸獲得 +2/+2 和嘲諷。", description_en="Battlecry: Give a friendly Beast +2/+2 and Taunt."),
     CardDefinition("tundra_rhino", "苔原犀牛", 5, 2, 5, card_class="HUNTER", aura_ids=("grant_beast_charge",),
                    description_zh="你的野獸具有衝鋒。", description_en="Your Beasts have Charge."),
