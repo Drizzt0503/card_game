@@ -61,6 +61,19 @@ result = env.step(actions[0])
 
 `get_legal_actions(player_id=None)` 根據目前玩家與遊戲階段回傳固定順序的合法 Action 列表，包含換牌、出牌、各種攻擊、英雄技能及結束回合。明確指定非當前玩家、或牌局已結束時回傳空列表。每次執行 Action 後應重新取得列表。候選產生與規則驗證分離，沿用 Engine 的共用驗證，不消耗 RNG，也不修改 State；固定長度 Action ID / mask 仍是後續功能。
 
+## 玩家視角（已實作）
+
+```python
+from src.core import GameCore, GameConfig
+from src.rl.observation import ObservationBuilder
+
+core = GameCore()
+state = core.reset(GameConfig(seed=7))
+observation = ObservationBuilder.build(state, state.current_player_id)
+```
+
+`PlayerObservation` 只含自己的手牌、雙方公開 Hero/場面/Mana/疲勞及手牌/牌庫數量；任何玩家都不會得到牌庫順序。它不保存 CoreState 或 Engine 參照。事件需先呼叫 `ObservationBuilder.events_for_player(result.events, player_id)` 才能交給 Agent；另一方的抽牌、生成/複製、燒牌與棄牌的卡牌 ID 被遮罩，未定義可見性的事件不轉發。既有 CardGameEnv 仍是完整資訊的舊介面，請勿直接拿其完整 GameState 訓練玩家視角 Agent；後續再封裝 player-safe step/reset。
+
 ## Observation 規劃
 
 第一版的目標是讓 Agent 根據目前場面和手上資源做決策，不先加入歷史行動紀錄。

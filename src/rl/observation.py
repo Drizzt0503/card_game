@@ -1,0 +1,112 @@
+"""Player-visible state and events; never expose the trusted CoreState."""
+from dataclasses import dataclass
+from collections.abc import Iterable
+
+from ..core.models import CardInfo, CoreEvent, CoreHero, CoreMinion, CoreState
+
+
+@dataclass(frozen=True)
+class PublicPlayer:
+    player_id: int
+    name: str
+    player_class: str
+    hero: CoreHero
+    board: tuple[CoreMinion, ...]
+    mana: int
+    max_mana: int
+    fatigue: int
+    hand_count: int
+    deck_count: int
+
+
+@dataclass(frozen=True)
+class PlayerObservation:
+    player_id: int
+    turn_number: int
+    current_player_id: int
+    phase: str
+    self_player: PublicPlayer
+    opponent: PublicPlayer
+    hand: tuple[CardInfo, ...]
+    game_over: bool
+    winner_id: int | None
+
+
+@dataclass(frozen=True)
+class VisibleEvent:
+    event_type: str
+    source_player_id: int | None
+    target_player_id: int | None
+    source_id: int | None
+    target_id: int | None
+    amount: int | None
+    card_id: str | None
+    data: tuple[tuple[str, str | int | bool | None], ...]
+
+
+# Explicitly allow only known public events. Unknown future events are not
+# forwarded until their visibility is defined.
+_PUBLIC_EVENTS = frozenset({
+    "attack_declared", "card_played", "minion_summoned", "minion_died",
+    "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
+    "damage_dealt", "damage_all_characters", "damage_all_other_characters",
+    "damage_all_minions", "damage_all_enemy_minions", "fatigue_damage",
+    "hero_died", "game_over", "healed", "heal_all_friendly_characters",
+    "armor_gained", "temporary_attack_gained", "weapon_equipped",
+    "weapon_modified", "weapon_destroyed", "weapon_durability_changed",
+    "charge_granted", "attack_set", "health_multiplied", "minion_stolen",
+    "minion_return_failed", "minion_returned", "corrupted", "frozen",
+    "freeze_all_enemy_minions", "minion_transformed", "buffed", "mana_modified",
+    "destroyed", "health_set",
+})
+_PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_burned", "card_discarded"})
+_PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died", "coin_granted"})
+# Nested minion objects and undocumented keys are deliberately excluded.
+_VISIBLE_DATA_KEYS = frozenset({
+    "target_kind", "source_kind", "turn_number", "mana", "power_id",
+    "weapon_id", "reason", "temporary", "winner_id",
+})
+
+
+class ObservationBuilder:
+    @staticmethod
+    def build(state: CoreState, player_id: int) -> PlayerObservation:
+        own = state.player(player_id)
+        opponent = state.player(1 - player_id)
+
+        def public(player) -> PublicPlayer:
+            return PublicPlayer(
+                player.player_id, player.name, player.player_class, player.hero, player.board,
+                player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
+            )
+
+        return PlayerObservation(
+            player_id, state.turn_number, state.current_player_id, state.phase,
+            public(own), public(opponent), own.hand, state.game_over, state.winner_id,
+        )
+
+    @staticmethod
+    def events_for_player(events: Iterable[CoreEvent], player_id: int) -> tuple[VisibleEvent, ...]:
+        if type(player_id) is not int or player_id not in (0, 1):
+            raise ValueError("player_id must be 0 or 1")
+        visible = []
+        for event in events:
+            private = event.event_type in _PRIVATE_CARD_EVENTS
+            if not private and event.event_type not in _PUBLIC_EVENTS:
+                continue
+            # Do not disclose another player's unrevealed cards, including
+            # failed draws/copies. Only the recipient can see the card ID.
+            has_card_access = private and event.target_player_id == player_id
+            hidden = private and not has_card_access
+            visible.append(VisibleEvent(
+                event.event_type, event.source_player_id, event.target_player_id,
+                None if private else event.source_id,
+                None if private else event.target_id,
+                event.amount,
+                event.card_id if has_card_access or event.event_type in _PUBLIC_CARD_EVENTS else None,
+                () if hidden else tuple(sorted(
+                    (key, value) for key, value in event.data.items()
+                    if key in _VISIBLE_DATA_KEYS and type(value) in (str, int, bool, type(None))
+                )),
+            ))
+        return tuple(visible)
