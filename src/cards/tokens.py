@@ -106,6 +106,10 @@ TOKEN_DEFINITIONS = {
 
     "infernal": CardDefinition("infernal","煉獄火",6,6,6,tribe="DEMON",card_class="WARLOCK",rarity="TOKEN",collectible=False),
 
+    "bananas": CardDefinition("bananas","香蕉",1,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",
+                              effect_id="bananas",target_rule="any_minion",description_zh="一個手下 +1/+1。",
+                              description_en="Give a minion +1/+1."),
+
 }
 
 

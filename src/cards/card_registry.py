@@ -43,6 +43,7 @@ from .classic_extra_listeners import CLASSIC_EXTRA_LISTENERS
 from .classic_combat_auras import CLASSIC_COMBAT_AURAS
 from .classic_healing_auras import CLASSIC_HEALING_AURAS
 from .classic_hero_replacements import CLASSIC_HERO_REPLACEMENTS
+from .classic_random_battlecries import CLASSIC_RANDOM_BATTLECRIES
 
 
 CARD_DEFINITIONS = [
@@ -355,6 +356,7 @@ CARD_DEFINITIONS.extend(CLASSIC_EXTRA_LISTENERS)
 CARD_DEFINITIONS.extend(CLASSIC_COMBAT_AURAS)
 CARD_DEFINITIONS.extend(CLASSIC_HEALING_AURAS)
 CARD_DEFINITIONS.extend(CLASSIC_HERO_REPLACEMENTS)
+CARD_DEFINITIONS.extend(CLASSIC_RANDOM_BATTLECRIES)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 
