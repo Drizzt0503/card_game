@@ -332,3 +332,14 @@ GameCore 的公開 State snapshot、合法行動，以及 PlayerGameEnv 的玩�
 同一雲端環境的單輪 A/B：18 場同 seed（31–48）、1,903 個 Action、逐步檢查合法列表／Mask／codec，10.665 秒 → 2.995 秒（約 3.56 倍吞吐，單次測量）。全部完賽，三組同 seed 的逐步 action/event trace 完全一致。測量包含驗證及 Python 介面開銷，未執行模型訓練。
 
 Vocabulary revision 2 在原 ID 表尾端新增 `mirror_image_token` 與 `murloc_scout`，解決早期可收集牌和 Token 共用 ID 的問題；原有 ID 全部不移動。Observation shape 和 Action Space 不變。使用類別 embedding 時記錄 `VOCABULARY_REVISION` 並確認 vocabulary 長度。
+
+## Seeded Replay
+
+```sh
+python -B -m tools.replay_match record match.json --seed 18 --classes PRIEST WARLOCK
+python -B -m tools.replay_match verify match.json
+```
+
+保存 seed、職業、可選牌組設定、schema 與卡池 SHA-256、每個行動 ID、行動前後玩家視角與事件摘要 Hash、reward 和終止旗標。verify 僅依記錄的 Action ID 推進同一 Core；發生差異時報出第一個有問題的 step 與欄位。record 不覆蓋現有檔案，驗證不一致時 exit code 1。
+
+Replay 用於離線問題重現；即使不儲存原始隱藏手牌，seed 和完整行動紀錄仍可能還原它們，所以不要把進行中的 replay 發給對手 Agent。
