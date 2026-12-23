@@ -5,6 +5,7 @@ from .classic_deathrattles import CLASSIC_DEATHRATTLE_CARDS
 from .classic_silence import CLASSIC_SILENCE_CARDS
 from .classic_damage_spells import CLASSIC_DAMAGE_SPELLS
 from .classic_destroy_spells import CLASSIC_DESTROY_SPELLS
+from .classic_freeze_spells import CLASSIC_FREEZE_SPELLS
 
 
 CARD_DEFINITIONS = [
@@ -279,6 +280,7 @@ CARD_DEFINITIONS.extend(CLASSIC_DEATHRATTLE_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_SILENCE_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_DAMAGE_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_DESTROY_SPELLS)
+CARD_DEFINITIONS.extend(CLASSIC_FREEZE_SPELLS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 
