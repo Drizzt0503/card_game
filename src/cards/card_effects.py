@@ -1,7 +1,7 @@
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
 from ..domain.player_state import MAX_MANA
-from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
+from ..effects.effect import (BuffEffect, BuffFriendlyBoardEffect, DamageAllCharactersEffect,
                               DamageAllOtherCharactersEffect,
                               DamageAllMinionsEffect, DamageOtherEnemyCharactersEffect,
                               DamageAllEnemyMinionsEffect, DamageAllEnemiesEffect, DamageEffect,
@@ -181,8 +181,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(target, 1, player_id),
                 FreezeEffect(target.player_id, target.entity_id, target.kind.value)]
     if definition.effect_id == "bloodlust":
-        return [BuffEffect(player_id, "minion", minion.instance_id, attack=3, temporary=True)
-                for minion in state.player(player_id).board]
+        return [BuffFriendlyBoardEffect(player_id, attack=3, temporary=True)]
     if definition.effect_id == "feral_spirit":
         return [SummonTokenEffect(player_id, "spirit_wolf"),
                 SummonTokenEffect(player_id, "spirit_wolf")]
@@ -246,8 +245,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [TransformMinionEffect(target.player_id, target.entity_id,
                                       make_token("frog", target.entity_id).definition)]
     if definition.effect_id == "totemic_might":
-        return [BuffEffect(player_id, "minion", minion.instance_id, health=2)
-                for minion in state.player(player_id).board if minion.tribe == "TOTEM"]
+        return [BuffFriendlyBoardEffect(player_id, health=2, tribe="TOTEM")]
     if definition.effect_id == "windfury":
         return [GrantWindfuryEffect(target.player_id, target.entity_id)]
     if definition.effect_id == "dread_infernal":
@@ -276,10 +274,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [BuffEffect(target.player_id, "minion", target.entity_id,
                            attack=2, health=2, status="taunt")]
     if definition.effect_id == "savage_roar":
-        effects = [BuffEffect(player_id, "hero", attack=2, temporary=True)]
-        effects.extend(BuffEffect(player_id, "minion", minion.instance_id, attack=2, temporary=True)
-                       for minion in state.player(player_id).board)
-        return effects
+        return [BuffEffect(player_id, "hero", attack=2, temporary=True),
+                BuffFriendlyBoardEffect(player_id, attack=2, temporary=True)]
     if definition.effect_id == "swipe":
         return [_damage_from_target(target, 4, player_id),
                 DamageOtherEnemyCharactersEffect(player_id, target, 1)]

@@ -1,7 +1,6 @@
 """Choose One mode metadata and pure effect construction."""
 from ..domain.card import CardDefinition, ChoiceMode
-from ..effects.composite import CompositeEffect
-from ..effects.effect import BuffEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect, HealEffect, ModifyManaEffect, SummonEffect, SummonTokenEffect
+from ..effects.effect import BuffEffect, BuffFriendlyBoardEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect, HealEffect, ModifyManaEffect, SummonEffect, SummonTokenEffect
 from ..effects.silence import SilenceEffect
 
 
@@ -83,8 +82,7 @@ def build_choose_one_effects(state, player_id, card, target, choice_index, posit
         return [damage(5)] if choice_index == 0 else [DamageAllEnemyMinionsEffect(player_id, 2)]
     if card.card_id == "power_of_the_wild":
         if choice_index == 0:
-            return [CompositeEffect([BuffEffect(player_id, "minion", m.instance_id, attack=1, health=1)
-                                     for m in state.player(player_id).board])]
+            return [BuffFriendlyBoardEffect(player_id, attack=1, health=1)]
         if len(state.player(player_id).board) >= 7:
             raise ValueError("Requires room to summon a minion")
         return [SummonTokenEffect(player_id, "panther")]

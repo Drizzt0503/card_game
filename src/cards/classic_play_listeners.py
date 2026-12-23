@@ -28,4 +28,24 @@ CLASSIC_PLAY_LISTENERS = [
                    trigger_ids=("attack_on_spell",),
                    description_zh="每當你施放法術，獲得 +1 攻擊。",
                    description_en="Gain +1 Attack whenever you cast a spell."),
+    # VAN_EX1_095
+    CardDefinition("gadgetzan_auctioneer", "加基森拍賣師", 5, 4, 4, rarity="RARE",
+                   trigger_ids=("draw_on_spell",),
+                   description_zh="每當你施放法術，抽一張牌。",
+                   description_en="Draw a card whenever you cast a spell."),
+    # VAN_EX1_100
+    CardDefinition("lorewalker_cho", "博學行者阿洲", 2, 0, 4, rarity="LEGENDARY",
+                   trigger_ids=("copy_spell_to_other_player",),
+                   description_zh="任一方施法時，複製該法術給另一方。",
+                   description_en="Whenever a player casts a spell, give the other player a copy."),
+    # VAN_EX1_559
+    CardDefinition("archmage_antonidas", "大法師安東尼達斯", 7, 5, 7, card_class="MAGE", rarity="LEGENDARY",
+                   trigger_ids=("generate_fireball_on_spell",),
+                   description_zh="每當你施放法術，獲得一張火球術。",
+                   description_en="Whenever you cast a spell, add a Fireball to your hand."),
+    # VAN_NEW1_026
+    CardDefinition("violet_teacher", "紫羅蘭教師", 4, 3, 5, rarity="RARE",
+                   trigger_ids=("summon_apprentice_on_spell",),
+                   description_zh="每當你施放法術，召喚 1/1 學徒。",
+                   description_en="Whenever you cast a spell, summon a 1/1 Apprentice."),
 ]

@@ -74,3 +74,41 @@ class PlayReactionTests(unittest.TestCase):
         state.current_player.hand.add(card("blessed_champion", 2))
         GameEngine().apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 0, 1)))
         self.assertEqual(state.current_player.board[0].attack, 4)
+
+class SpellResourceReactionTests(unittest.TestCase):
+    def test_auctioneer_draws_before_spell_draw(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("gadgetzan_auctioneer", 1))])
+        state.current_player.deck.cards.extend(card("wisp", i) for i in range(10, 13))
+        state.current_player.hand.add(card("arcane_intellect", 2))
+        GameEngine().apply_action(state, PlayCardAction(0))
+        self.assertEqual([c.instance_id for c in state.current_player.hand.cards], [10, 11, 12])
+
+    def test_antonidas_generates_fireball_not_on_minion_play(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("archmage_antonidas", 1))])
+        state.current_player.hand.add(card("wisp", 2))
+        state.current_player.hand.add(card("the_coin", 3))
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual([c.card_id for c in state.current_player.hand.cards], ["the_coin"])
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual([c.card_id for c in state.current_player.hand.cards], ["fireball"])
+
+    def test_cho_copies_secret_for_other_player_with_new_id(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("lorewalker_cho", 1))])
+        state.current_player.hand.add(card("ice_barrier", 2))
+        GameEngine().apply_action(state, PlayCardAction(0))
+        copied = state.opponent.hand.cards[0]
+        self.assertEqual(copied.card_id, "ice_barrier")
+        self.assertNotEqual(copied.instance_id, 2)
+        self.assertEqual([c.card_id for c in state.current_player.secrets], ["ice_barrier"])
+
+    def test_teacher_apprentice_is_included_in_cast_board_buff(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("violet_teacher", 1))])
+        state.current_player.hand.add(card("power_of_the_wild", 2))
+        GameEngine().apply_action(state, PlayCardAction(0, choice_index=0))
+        self.assertEqual([(m.card_id, m.attack, m.hp) for m in state.current_player.board],
+                         [("violet_teacher", 4, 6), ("violet_apprentice", 2, 2)])

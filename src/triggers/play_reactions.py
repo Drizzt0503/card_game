@@ -1,12 +1,14 @@
 """Pre-resolution card-play listeners; never infer casts from summoned tokens."""
 from ..domain.game_state import GameState
-from ..effects.effect import BuffEffect, Effect
+from ..effects.effect import BuffEffect, DrawEffect, Effect, GenerateCardEffect, SummonTokenEffect
 from ..events.event import Event
 
 
 def play_reactions(state: GameState, event: Event) -> list[Effect]:
     if event.event_type not in {"card_played", "secret_played"}:
         return []
+    from ..cards.card_registry import CARD_REGISTRY
+    from ..cards.tokens import TOKEN_DEFINITIONS
     effects = []
     is_spell = event.data.get("card_type") == "SPELL"
     is_secret = event.event_type == "secret_played"
@@ -20,6 +22,10 @@ def play_reactions(state: GameState, event: Event) -> list[Effect]:
             target = (player.player_id, "minion", minion.instance_id)
             if is_secret and "buff_on_any_secret_play" in triggers:
                 effects.append(BuffEffect(*target, attack=1, health=1))
+            if is_spell and "copy_spell_to_other_player" in triggers:
+                definition = CARD_REGISTRY.get(event.card_id) or TOKEN_DEFINITIONS.get(event.card_id)
+                if definition is not None:
+                    effects.append(GenerateCardEffect(1-event.source_player_id, definition))
             if not own_play:
                 continue
             if "buff_on_friendly_card_play" in triggers:
@@ -30,4 +36,10 @@ def play_reactions(state: GameState, event: Event) -> list[Effect]:
                 effects.append(BuffEffect(*target, attack=2, temporary=True))
             if is_spell and "attack_on_spell" in triggers:
                 effects.append(BuffEffect(*target, attack=1))
+            if is_spell and "draw_on_spell" in triggers:
+                effects.append(DrawEffect(player.player_id))
+            if is_spell and "generate_fireball_on_spell" in triggers:
+                effects.append(GenerateCardEffect(player.player_id, CARD_REGISTRY["fireball"]))
+            if is_spell and "summon_apprentice_on_spell" in triggers:
+                effects.append(SummonTokenEffect(player.player_id, "violet_apprentice"))
     return effects

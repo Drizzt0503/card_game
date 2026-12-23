@@ -780,6 +780,25 @@ class BuffEffect(Effect):
                       target_id=self.target_id, data={"temporary": self.temporary})]
 
 
+class BuffFriendlyBoardEffect(Effect):
+    """Resolve the board at execution, after any pre-spell summon triggers."""
+    def __init__(self, player_id, attack=0, health=0, temporary=False, tribe=None):
+        self.player_id = player_id
+        self.attack = attack
+        self.health = health
+        self.temporary = temporary
+        self.tribe = tribe
+
+    def apply(self, state: GameState) -> list[Event]:
+        events = []
+        for minion in state.player(self.player_id).board:
+            if minion.alive and (self.tribe is None or self.tribe == minion.tribe):
+                events.extend(BuffEffect(self.player_id, "minion", minion.instance_id,
+                                         attack=self.attack, health=self.health,
+                                         temporary=self.temporary).apply(state))
+        return events
+
+
 class RandomOtherFriendlyHealthBuffEffect(Effect):
     def __init__(self, player_id: int, source_id: int, amount: int, rng):
         self.player_id = player_id
