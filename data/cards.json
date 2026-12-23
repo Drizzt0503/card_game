@@ -2834,15 +2834,15 @@
     "rarity": "BASIC",
     "card_type": "MINION",
     "collectible": true,
-    "description_zh": "每當一個友方手下被治療時，抽一張牌。",
-    "description_en": "Whenever a friendly minion is healed, draw a card.",
+    "description_zh": "每當一個手下被治療時，抽一張牌。",
+    "description_en": "Whenever a minion is healed, draw a card.",
     "effect_id": null,
     "target_rule": "no_target",
     "initial_statuses": [],
     "spell_power": 0,
     "aura_ids": [],
     "trigger_ids": [
-      "draw_on_friendly_minion_healed"
+      "draw_on_minion_healed"
     ],
     "attack_trigger_ids": []
   },

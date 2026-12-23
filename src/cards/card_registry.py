@@ -251,7 +251,7 @@ CARD_DEFINITIONS = [
     CardDefinition("water_elemental", "水元素", 4, 3, 6, card_class="MAGE", attack_trigger_ids=("freeze_attack_target",), description_zh="水元素攻擊的角色會被凍結。", description_en="Characters damaged by this are Frozen."),
     CardDefinition("ironbark_protector", "鐵木樹皮守護者", 8, 8, 8, card_class="DRUID", initial_statuses=("taunt",)),
     CardDefinition("warsong_commander", "戰歌指揮官", 3, 2, 2, card_class="WARRIOR", aura_ids=("grant_small_minion_charge",), description_zh="你的其他攻擊力 3 點以下手下具有衝鋒。", description_en="Your other minions with 3 or less Attack have Charge."),
-    CardDefinition("northshire_cleric", "北郡教士", 1, 1, 3, card_class="PRIEST", trigger_ids=("draw_on_friendly_minion_healed",), description_zh="每當一個友方手下被治療時，抽一張牌。", description_en="Whenever a friendly minion is healed, draw a card."),
+    CardDefinition("northshire_cleric", "北郡教士", 1, 1, 3, card_class="PRIEST", trigger_ids=("draw_on_minion_healed",), description_zh="每當一個手下被治療時，抽一張牌。", description_en="Whenever a minion is healed, draw a card."),
     CardDefinition("vanish", "消失", 6, 0, 0, card_class="ROGUE", card_type="SPELL", effect_id="vanish", description_zh="將所有手下移回其擁有者的手牌。", description_en="Return all minions to their owners' hands."),
 ]
 

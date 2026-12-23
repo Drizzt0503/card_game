@@ -41,10 +41,13 @@ class BeastSummonedTrigger(Trigger):
 
 class NorthshireClericTrigger(Trigger):
     def matches(self, state: GameState, event: Event) -> bool:
-        return event.event_type == "healed" and event.data.get("target_kind") == "minion"
+        return (event.event_type == "healed" and event.data.get("target_kind") == "minion"
+                and event.amount is not None and event.amount > 0)
 
     def create_effects(self, state: GameState, event: Event) -> list[Effect]:
-        player = state.player(event.target_player_id)
-        count = sum(1 for minion in player.board
-                    if "draw_on_friendly_minion_healed" in minion.trigger_ids)
-        return [DrawEffect(player.player_id) for _ in range(count)]
+        return [
+            DrawEffect(player.player_id)
+            for player in state.players
+            for minion in player.board
+            if minion.alive and "draw_on_minion_healed" in minion.trigger_ids
+        ]

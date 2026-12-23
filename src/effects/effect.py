@@ -158,18 +158,17 @@ class HealEffect(Effect):
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.target_player_id)
         if self.target_kind == "hero":
-            before = player.hero.hp
-            player.hero.hp = min(player.hero.max_hp, player.hero.hp + self.amount)
-            healed = player.hero.hp - before
+            target = player.hero
         elif self.target_kind == "minion":
-            minion = next((m for m in player.board if m.instance_id == self.target_id), None)
-            if minion is None:
-                return []
-            before = minion.hp
-            minion.hp = min(minion.max_hp, minion.hp + self.amount)
-            healed = minion.hp - before
+            target = next((m for m in player.board if m.instance_id == self.target_id), None)
         else:
             raise ValueError(f"Unknown heal target kind: {self.target_kind}")
+        if target is None or not target.alive or self.amount <= 0:
+            return []
+        healed = min(self.amount, max(0, target.max_hp - target.hp))
+        if healed == 0:
+            return []
+        target.hp += healed
         return [Event("healed", target_player_id=self.target_player_id,
                       target_id=self.target_id, amount=healed,
                       data={"target_kind": self.target_kind})]
@@ -749,8 +748,9 @@ class HealAllFriendlyCharactersEffect(Effect):
 
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.player_id)
-        player.hero.hp = min(player.hero.max_hp, player.hero.hp + self.amount)
+        events = HealEffect(self.player_id, self.amount, "hero").apply(state)
         for minion in player.board:
-            minion.hp = min(minion.max_hp, minion.hp + self.amount)
-        return [Event("heal_all_friendly_characters", target_player_id=self.player_id,
-                      amount=self.amount)]
+            events.extend(HealEffect(self.player_id, self.amount, "minion",
+                                     minion.instance_id).apply(state))
+        return events + [Event("heal_all_friendly_characters", target_player_id=self.player_id,
+                               amount=self.amount)]

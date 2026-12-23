@@ -139,3 +139,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - Arcane Missiles：法術傷害增加 1 點飛彈的數量，而非每發傷害；每發重新選擇存活目標。Multi-Shot、Cleave 需至少兩個存活敵方手下，隨機選兩個不同手下各造成傷害；參考 [Multi-Shot](https://hearthstone.blizzard.com/en-us/cards/292)、[Cleave](https://hearthstone.blizzard.com/en-us/cards/940-cleave/)。多次飛彈目前仍在同一 EffectResolver batch 結尾處理死亡。
 
 - Mortal Coil：可指定任一手下，傷害由共用 DamageEffect 結算；套用法術傷害及聖盾，目標因本次效果死亡才抽牌。參考 [官方卡牌](https://hearthstone.blizzard.com/en-us/cards/1092-mortal-coil)。
+
+- 治療：共用 HealEffect 只在存活角色實際恢復生命時發出 healed 事件；群體治療各角色逐一產生事件，保留群體摘要。北郡教士對任一方手下實際受治療觸發抽牌，每位存活教士各抽一張；英雄治療及滿血不觸發。參考 [Northshire Cleric](https://hearthstone.blizzard.com/en-us/cards/1650-northshire-cleric)。
