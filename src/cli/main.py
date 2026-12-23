@@ -1,12 +1,12 @@
 import random
 
-from ..actions.action import AttackAction, EndTurnAction, PlayCardAction
+from ..actions.action import AttackAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..ai_agent import RuleBasedAgent
 from ..cards.starter_decks import CLASSES
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from .game_mode import read_player2_control
-from .input_handler import read_action, read_class
+from .input_handler import read_action, read_class, read_mulligan
 from .renderer import clear_screen, render
 from ..engine.game_engine import InvalidAction
 from ..session.game_session import new_game
@@ -22,7 +22,20 @@ def main() -> None:
     else:
         player2_class = read_class("Player 2")
     input("職業選擇完成。按 Enter 開始遊戲...")
-    state, engine = new_game(player_classes=(player1_class, player2_class))
+    state, engine = new_game(
+        player_classes=(player1_class, player2_class), defer_mulligan=True,
+    )
+    while state.phase == "MULLIGAN":
+        player = state.current_player
+        clear_screen()
+        if player2_is_ai and player.player_id == 1:
+            action = MulliganAction()
+        else:
+            input(f"請將畫面交給 {player.name}，按 Enter 查看起手牌...")
+            action = read_mulligan(player)
+        engine.apply_action(state, action)
+    clear_screen()
+    input("換牌完成，請將畫面交給先手。按 Enter 開始...")
     agent = RuleBasedAgent() if player2_is_ai else None
     first_player = state.player(state.current_player_id)
     second_player = state.player(1 - state.current_player_id)

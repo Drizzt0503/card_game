@@ -64,6 +64,7 @@ class CardGameEnv:
         *,
         state: GameState | None = None,
         engine: GameEngine | None = None,
+        defer_mulligan: bool = False,
     ) -> GameState:
         """Start an episode and return the complete initial ``GameState``.
 
@@ -81,6 +82,7 @@ class CardGameEnv:
                 seed=episode_seed,
                 player_classes=self.player_classes,
                 deck_lists=self.deck_lists,
+                defer_mulligan=defer_mulligan,
             )
 
         self.done = self.state.game_over

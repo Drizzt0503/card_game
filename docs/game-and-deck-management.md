@@ -11,8 +11,10 @@
 3. 建立兩個 `PlayerState` 與 Hero。
 4. 建立 `GameState` 與 `GameEngine`。
 5. 隨機決定先手。
-6. Engine 抽起手牌並開始先手回合。
-7. 將幸運幣加入後手手牌。
+6. Engine 發起手牌，依序讓雙方選擇換牌。
+7. 兩位玩家確認換牌後，後手取得幸運幣，先手開始第一回合。
+
+預設 `new_game()` 會自動保留雙方全部起手牌，維持原 API 行為；指定 `defer_mulligan=True` 可進入 `MULLIGAN` 階段，以 `MulliganAction((0, 2))` 替換第 1、3 張起手牌。空 tuple 表示保留全部。被換掉的卡在抽到替換牌後才洗回牌庫，幸運幣不可換。
 
 ## GameState
 

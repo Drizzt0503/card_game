@@ -38,6 +38,20 @@ result = env.step(EndTurnAction())
 - `result.done`：遊戲是否結束。
 - `result.info["logs"]`：這次 Action 產生的公開 Log。
 
+## 開局換牌
+
+```python
+from src.actions.action import MulliganAction
+
+state = env.reset(seed=7, defer_mulligan=True)
+while state.phase == "MULLIGAN":
+    # current_player_id identifies the player choosing now.
+    result = env.step(MulliganAction(()))  # keep all; (0, 2) replaces two cards
+    state = result.state
+```
+
+開局階段只能執行 MulliganAction，兩位玩家各選一次。先後手手牌分別是 3/4 張，雙方確認後才發幸運幣並開始第一回合。預設 reset 不停在換牌階段，仍會自動保留全部起手牌。
+
 ## Observation 規劃
 
 第一版的目標是讓 Agent 根據目前場面和手上資源做決策，不先加入歷史行動紀錄。

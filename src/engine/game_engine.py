@@ -1,6 +1,6 @@
 import random
 
-from ..actions.action import Action, AttackAction, EndTurnAction, PlayCardAction
+from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
@@ -11,6 +11,7 @@ from ..auras.aura import recalculate_auras
 from ..heroes.hero_powers import build_effects, hero_power_for
 from . import rules
 from .resolver import EffectResolver, remove_dead_minions
+from .opening import deal_opening_hands, grant_coin, replace_opening_cards
 
 
 class InvalidAction(ValueError):
@@ -22,24 +23,50 @@ class GameEngine:
         self.rng = rng or random.Random()
         self.effect_resolver = EffectResolver()
 
+    def prepare_opening(self, state: GameState) -> None:
+        if state.phase != "ACTION" or state.game_over or state.turn_number != 1 or any(
+            player.max_mana or len(player.hand) for player in state.players
+        ):
+            raise InvalidAction("牌局已經開始")
+        deal_opening_hands(state)
+        state.opening_first_player_id = state.current_player_id
+        state.phase = "MULLIGAN"
+
     def start(self, state: GameState) -> list[str]:
-        events: list[str] = []
-        first_player_id = state.current_player_id
-        second_player_id = 1 - first_player_id
-        for player in state.players:
-            # 先手起手 3 張，後手起手 4 張；幸運幣由 session 另外加入。
-            starting_hand_size = rules.STARTING_HAND_SIZE
-            if player.player_id == second_player_id:
-                starting_hand_size += 1
-            for _ in range(starting_hand_size):
-                player.draw()
-        events.extend(self._start_turn(state, first_player_id))
-        self._check_game_over(state)
+        """Start immediately with both players keeping their opening cards."""
+        self.prepare_opening(state)
+        events = self.apply_action(state, MulliganAction())
+        events.extend(self.apply_action(state, MulliganAction()))
         return events
+
+    def _mulligan(self, state: GameState, action: MulliganAction) -> list[str]:
+        first = state.opening_first_player_id
+        if first is None:
+            raise InvalidAction("開局尚未初始化")
+        player = state.current_player
+        try:
+            replace_opening_cards(player, action.hand_indices, self.rng)
+        except ValueError as error:
+            raise InvalidAction(str(error)) from None
+        logs = [f"{player.name} 更換 {len(action.hand_indices)} 張起手牌"]
+        if player.player_id == first:
+            state.current_player_id = 1 - first
+        else:
+            grant_coin(player)
+            state.current_player_id = first
+            state.phase = "ACTION"
+            state.opening_first_player_id = None
+            logs.extend(self._start_turn(state, first))
+            self._check_game_over(state)
+        return logs
 
     def apply_action(self, state: GameState, action: Action) -> list[str]:
         if state.game_over:
             raise InvalidAction("遊戲已經結束")
+        if state.phase == "MULLIGAN":
+            if not isinstance(action, MulliganAction):
+                raise InvalidAction("請先完成開局換牌")
+            return self._mulligan(state, action)
         if isinstance(action, PlayCardAction):
             events = self._play_card(state, action)
         elif isinstance(action, AttackAction):

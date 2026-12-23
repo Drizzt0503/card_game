@@ -12,6 +12,7 @@ class GameState:
     phase: str = "ACTION"
     winner_id: int | None = None
     triggers: list[Any] = None
+    opening_first_player_id: int | None = None
 
     def __post_init__(self) -> None:
         if self.triggers is None:

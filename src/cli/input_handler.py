@@ -1,4 +1,4 @@
-from ..actions.action import AttackAction, EndTurnAction, PlayCardAction
+from ..actions.action import AttackAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.starter_decks import CLASSES
@@ -18,6 +18,23 @@ def read_class(player_name: str) -> str:
         except ValueError:
             pass
         print("請輸入有效的職業編號。\n")
+
+
+def read_mulligan(player) -> MulliganAction:
+    print(f"{player.name} 的起手牌：")
+    for index, card in enumerate(player.hand.cards, start=1):
+        print(f"  {index}. {card.name} ({card.cost} Mana)")
+    while True:
+        raw = input("換牌編號（空格分隔，直接 Enter 保留全部）：").strip()
+        try:
+            indices = tuple(int(value) - 1 for value in raw.split())
+            if len(set(indices)) == len(indices) and all(
+                0 <= index < len(player.hand) for index in indices
+            ):
+                return MulliganAction(indices)
+        except ValueError:
+            pass
+        print("請輸入有效且不重複的手牌編號。")
 
 
 def read_action(state):

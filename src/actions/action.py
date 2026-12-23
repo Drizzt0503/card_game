@@ -20,5 +20,11 @@ class AttackAction(Action):
 
 
 @dataclass(frozen=True)
+class MulliganAction(Action):
+    """Replace zero-based opening-hand indices."""
+    hand_indices: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
 class EndTurnAction(Action):
     pass
