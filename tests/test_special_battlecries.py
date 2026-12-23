@@ -60,6 +60,6 @@ class SpecialBattlecryTests(unittest.TestCase):
         state.player(0).hand.add(card("wisp",30))
         EffectResolver().resolve(state, [SummonEffect(1, card("wisp", 20))])
         GameEngine().apply_action(state, PlayCardAction(0))
-        self.assertEqual([m.card_id for m in state.player(0).board], ["deathwing","damaged_golem"])
+        self.assertEqual([m.card_id for m in state.player(0).board], ["damaged_golem","deathwing"])
         self.assertEqual(len(state.player(0).hand),0)
         self.assertEqual(len(state.player(1).board),0)

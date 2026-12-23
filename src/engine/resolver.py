@@ -3,6 +3,7 @@ from copy import deepcopy
 from ..domain.game_state import GameState
 from ..auras.aura import recalculate_auras
 from ..effects.effect import Effect
+from ..effects.death_placement import DeathLayout
 from ..events.event import Event
 from ..triggers.trigger import TriggerEngine
 
@@ -33,10 +34,11 @@ class EffectResolver:
         self.trigger_engine = trigger_engine or TriggerEngine()
 
     def _death_step(self, state: GameState) -> tuple[list[Event], list[Effect]]:
+        layouts = {p.player_id: DeathLayout(p.board) for p in state.players}
         death_events = remove_dead_minions_with_events(state)
         recalculate_auras(state)
         effects = [effect for event in death_events
-                   for effect in self.trigger_engine.process(state, event)]
+                   for effect in self.trigger_engine.process(state, event, death_layout=layouts[event.source_player_id])]
         return death_events, effects
 
     def resolve_deaths(self, state: GameState) -> list[Event]:

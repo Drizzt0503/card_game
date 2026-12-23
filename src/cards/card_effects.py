@@ -45,6 +45,7 @@ from .classic_summon_cards import register_classic_summon_cards
 from .classic_special_battlecries import register_classic_special_battlecries
 from .classic_combo_minions import combo_active, register_classic_combo_minions
 from .classic_poison import register_classic_poison
+from .classic_death_enchantments import register_classic_death_enchantments
 from .play_rules import effective_target_rule
 
 
@@ -351,3 +352,4 @@ register_classic_summon_cards(EFFECT_BUILDERS)
 register_classic_special_battlecries(EFFECT_BUILDERS)
 register_classic_combo_minions(EFFECT_BUILDERS)
 register_classic_poison(EFFECT_BUILDERS)
+register_classic_death_enchantments(EFFECT_BUILDERS)

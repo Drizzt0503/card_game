@@ -6,6 +6,7 @@ from ..domain.weapon import Weapon
 from ..effects.effect import (BuffEffect, DamageEffect, DamageAllCharactersEffect, DrawEffect, Effect, GrantChargeEffect,
                               SummonTokenEffect, EquipWeaponEffect, RandomEnemyControlEffect)
 from ..events.event import Event
+from ..effects.death_placement import DeathSlotSummonEffect
 from .weapon_triggers import weapon_reactions
 from .health_reactions import health_reactions
 from .death_listeners import death_reactions
@@ -28,7 +29,7 @@ class TriggerEngine:
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng if rng is not None else random.Random()
 
-    def process(self, state: GameState, event: Event) -> list[Effect]:
+    def process(self, state: GameState, event: Event, death_layout=None) -> list[Effect]:
         effects: list[Effect] = []
         triggers = list(state.triggers)
         if event.event_type == "minion_summoned":
@@ -39,11 +40,11 @@ class TriggerEngine:
         if event.event_type == "damage_dealt":
             triggers.append(DamageAttackBuffTrigger())
         if event.event_type == "minion_died":
-            triggers.append(DeathrattleTrigger(self.rng))
+            triggers.append(DeathrattleTrigger(self.rng, death_layout))
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
-        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + death_secret_reactions(state, event) + hero_damage_secret_reactions(state, event) + play_reactions(state, event) + spell_resolved_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng) + summon_reactions(state, event, self.rng)
+        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + death_secret_reactions(state, event, death_layout) + hero_damage_secret_reactions(state, event) + play_reactions(state, event) + spell_resolved_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng) + summon_reactions(state, event, self.rng)
 
 
 class BeastSummonedTrigger(Trigger):
@@ -101,8 +102,9 @@ class DamageAttackBuffTrigger(Trigger):
 
 
 class DeathrattleTrigger(Trigger):
-    def __init__(self, rng: random.Random):
+    def __init__(self, rng: random.Random, death_layout=None):
         self.rng = rng
+        self.death_layout = death_layout
 
     def matches(self, state: GameState, event: Event) -> bool:
         return event.event_type == "minion_died" and event.data.get("minion") is not None
@@ -124,11 +126,14 @@ class DeathrattleTrigger(Trigger):
             "deathrattle_summon_hyenas": (owner, "hyena", 2),
             "deathrattle_summon_damaged_golem": (owner, "damaged_golem", 1),
             "deathrattle_summon_finkle_enemy": (1-owner, "finkle_einhorn", 1),
+            "deathrattle_summon_treant": (owner, "forest_treant", 1),
+            "deathrattle_resummon_self": (owner, minion.card_id, 1),
         }
         for trigger_id in minion.trigger_ids:
             if trigger_id in token_effects:
                 player_id, token_id, count = token_effects[trigger_id]
-                effects.extend(SummonTokenEffect(player_id, token_id) for _ in range(count))
+                effects.extend(DeathSlotSummonEffect(player_id, minion.instance_id, token_id,
+                                                    self.death_layout if player_id == owner else None) for _ in range(count))
         if "deathrattle_ashbringer" in minion.trigger_ids:
             effects.append(EquipWeaponEffect(owner, Weapon("ashbringer", "Ashbringer", 5, 3)))
         if "deathrattle_steal_random" in minion.trigger_ids:

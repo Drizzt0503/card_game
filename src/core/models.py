@@ -47,6 +47,8 @@ class CoreMinion:
     entered_turn: int | None = None
     spell_power: int = 0
 
+    trigger_ids: tuple[str, ...] = ()
+
     @property
     def instance_id(self) -> int:
         return self.card.instance_id

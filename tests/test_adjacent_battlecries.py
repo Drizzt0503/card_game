@@ -52,5 +52,5 @@ class AdjacentBattlecryTests(unittest.TestCase):
         state.current_player.board[1].hp = 2
         GameEngine().apply_action(state, PlayCardAction(0, position=1))
         board = state.current_player.board
-        self.assertEqual([m.card_id for m in board], ["void_terror", "damaged_golem"])
-        self.assertEqual((board[0].attack, board[0].hp), (9, 8))
+        self.assertEqual([m.card_id for m in board], ["damaged_golem", "void_terror"])
+        self.assertEqual((board[1].attack, board[1].hp), (9, 8))

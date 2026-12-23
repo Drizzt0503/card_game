@@ -35,7 +35,7 @@ def minion_info(minion: Minion) -> CoreMinion:
     return CoreMinion(card, minion.attack, minion.hp, minion.max_hp,
                       minion.can_attack, minion.attacks_remaining, tuple(sorted(minion.statuses | ({"windfury"} if minion.has_windfury else set()) | ({"enraged"} if minion.enraged else set()))),
                       minion.temporary_attack, tuple(sorted(minion.corrupted_by)), minion.attacks_made,
-                      minion.summoning_sick, minion.charge_from_aura, minion.summon_order, minion.entered_turn, minion.spell_power)
+                      minion.summoning_sick, minion.charge_from_aura, minion.summon_order, minion.entered_turn, minion.spell_power, minion.trigger_ids)
 
 
 def hero_info(hero: Hero) -> CoreHero:

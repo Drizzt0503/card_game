@@ -69,14 +69,14 @@ _PUBLIC_EVENTS = frozenset({
     "charge_granted", "windfury_granted", "attack_set", "health_multiplied", "minion_stolen",
     "minion_return_failed", "minion_returned", "corrupted", "frozen", "thawed",
     "freeze_all_enemy_minions", "minion_transformed", "minion_silenced", "buffed", "mana_modified", "cost_modifier_set",
-    "destroyed", "health_set", "spell_power_granted", "overload_queued", "overload_locked",
+    "destroyed", "deathrattle_granted", "health_set", "spell_power_granted", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
 _PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed"})
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
-    "weapon_id", "reason", "cost_modifier", "temporary", "winner_id", "maximum", "prevented", "choice_kind", "choice_index",
+    "weapon_id", "reason", "cost_modifier", "temporary", "winner_id", "maximum", "prevented", "choice_kind", "choice_index", "trigger_id",
 })
 
 

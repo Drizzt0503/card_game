@@ -6,7 +6,8 @@ import random
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
 from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect, SummonTokenEffect
-from ..effects.minion_copy import CopyMinionEffect, ResurrectMinionEffect, minion_definition
+from ..effects.minion_copy import CopyMinionEffect, minion_definition
+from ..effects.death_placement import DeathSlotSummonEffect
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -240,22 +241,23 @@ class SecretEngine:
 
 
 class RedemptionEffect(Effect):
-    def __init__(self, owner_id, secret, dead_card_id):
+    def __init__(self, owner_id, secret, dead_card_id, dead_id, death_layout=None):
         self.owner_id, self.secret, self.dead_card_id = owner_id, secret, dead_card_id
+        self.dead_id, self.death_layout = dead_id, death_layout
 
     def apply(self, state):
         player = state.player(self.owner_id)
         if self.secret not in player.secrets or len(player.board) >= 7 or minion_definition(self.dead_card_id) is None:
             return []
         return (RevealSecretEffect(self.owner_id, self.secret).apply(state)
-                + ResurrectMinionEffect(self.owner_id, self.dead_card_id, 1).apply(state))
+                + DeathSlotSummonEffect(self.owner_id, self.dead_id, self.dead_card_id, self.death_layout, health=1).apply(state))
 
 
-def death_secret_reactions(state: GameState, event: Event) -> list[Effect]:
+def death_secret_reactions(state: GameState, event: Event, death_layout=None) -> list[Effect]:
     if event.event_type != "minion_died" or event.source_player_id == state.current_player_id:
         return []
     owner_id = event.source_player_id
-    return [RedemptionEffect(owner_id, secret, event.card_id)
+    return [RedemptionEffect(owner_id, secret, event.card_id, event.source_id, death_layout)
             for secret in state.player(owner_id).secrets if secret.card_id == "redemption"]
 
 
