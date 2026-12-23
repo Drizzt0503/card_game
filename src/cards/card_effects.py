@@ -53,6 +53,10 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         if target is None or not TargetingService().is_legal_target(state, player_id, rule, target):
             raise ValueError("卡牌目標不合法")
 
+    if definition.effect_id in {"mirror_image", "animal_companion", "feral_spirit"}:
+        if len(state.player(player_id).board) >= 7:
+            raise ValueError("Requires room to summon a minion")
+
     registered = EFFECT_BUILDERS.get(definition.effect_id)
     if registered is not None:
         return registered(state, player_id, card, target, rng)
