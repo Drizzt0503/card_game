@@ -27,6 +27,9 @@ class TargetRule(str, Enum):
     ENEMY_MINION_ATTACK_LE_3 = "enemy_minion_attack_le_3"
     UNDAMAGED_ENEMY_MINION = "undamaged_enemy_minion"
     ENEMY_MINION_ATTACK_GE_5 = "enemy_minion_attack_ge_5"
+    ANY_MINION_ATTACK_LE_3 = "any_minion_attack_le_3"
+    ANY_MINION_ATTACK_GE_5 = "any_minion_attack_ge_5"
+    UNDAMAGED_MINION = "undamaged_minion"
 
 
 @dataclass(frozen=True)
@@ -88,6 +91,17 @@ class TargetingService:
             if rule == TargetRule.ALL_ENEMY_MINIONS:
                 return all_enemy_minions
             return [friendly_hero, enemy_hero] + friendly_minions + all_enemy_minions
+        if rule in (TargetRule.ANY_MINION_ATTACK_LE_3, TargetRule.ANY_MINION_ATTACK_GE_5,
+                    TargetRule.UNDAMAGED_MINION):
+            def matches(minion):
+                if rule == TargetRule.ANY_MINION_ATTACK_LE_3:
+                    return minion.attack <= 3
+                if rule == TargetRule.ANY_MINION_ATTACK_GE_5:
+                    return minion.attack >= 5
+                return minion.hp == minion.max_hp
+            return [target for target in friendly_minions + enemy_minions
+                    if matches(next(m for m in state.player(target.player_id).board
+                                    if m.instance_id == target.entity_id))]
         if rule == TargetRule.DAMAGED_ENEMY_MINION:
             return [
                 target for target in enemy_minions
