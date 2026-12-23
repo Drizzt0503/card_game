@@ -662,9 +662,9 @@ class RandomEnemyMinionDamageEffect(Effect):
     def apply(self, state: GameState) -> list[Event]:
         enemy = state.player(1 - self.source_player_id)
         targets = _minion_targets(enemy)
-        if len(targets) < self.count:
+        if not targets:
             return []
-        selected = self.rng.sample(targets, self.count)
+        selected = self.rng.sample(targets, min(self.count, len(targets)))
         return _damage_batch(state, selected, self.amount, self.source_player_id, spell_damage=True)
 
 
