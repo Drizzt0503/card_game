@@ -179,3 +179,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 攻擊光環：初代魚人招潮者強化雙方所有其他魚人（[2016 才改成僅友方](https://hearthstone.blizzard.com/en-us/news/20328179)）；雷歐克則只強化其他友方手下。離場時共用 Aura 重算取消加成。
 
 - 剃刀沼澤獵人召喚的野豬是普通 1/1 Beast Token，沒有石牙野豬的內建衝鋒；兩張卡的攻擊資格各自驗證。
+
+- 初代單體傷害目標：秘法射擊、神聖懲擊、憤怒之錘、閃電箭、生命吸取、神聖之火、剃骨刀、Stormpike Commando 可指定任一角色；暗影箭可指定任一手下。敵方潛行仍不可指定，冰霜震擊等明確限定敵方的卡維持該限制。依 77662 VANILLA 卡牌資料校正。
