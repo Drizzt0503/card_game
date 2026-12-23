@@ -6,7 +6,7 @@
 
 RL、CLI 與其他外部使用者不應依賴 `GameEngine`、`EffectResolver` 或其他 Core 內部模組；它們應透過本文件定義的 `GameCore` 介面使用遊戲。
 
-本文件是設計規格。目前專案尚未完整實作本契約。
+目前已實作 `src.core.GameCore` 的基本對外 API；尚待完成玩家視角 adapter、卡牌完整度及更細的事件/規則覆蓋。既有 CLI/RL 介面仍維持相容。
 
 ## 設計方向
 
@@ -49,6 +49,21 @@ class GameCore:
     def get_winner(self) -> int | None:
         ...
 ```
+
+### 使用方式
+
+```python
+from src.core import GameCore, GameConfig, EndTurnAction
+
+core = GameCore()
+state = core.reset(GameConfig(seed=7, defer_mulligan=False))
+actions = core.get_legal_actions(state.current_player_id)
+assert core.validate_action(EndTurnAction()).is_legal
+result = core.apply_action(EndTurnAction())
+assert result.accepted
+```
+
+預設 GameCore 會停在 MULLIGAN，雙方需各執行一次 MulliganAction；設定 defer_mulligan=False 則保留起手牌並直接開始第一回合。完整 CoreState 是可信呼叫端的資訊，包含雙方牌庫順序，**不得直接交給 RL 玩家**。場上手下的原始卡面資訊由 CoreMinion.card 提供，動態攻擊與血量、狀態由 CoreMinion 自身提供。
 
 ### reset
 
@@ -144,7 +159,7 @@ Core 必須處理 Mana、手牌、出牌目標、手下攻擊、攻擊目標、�
 
 對外的 `GameCore.get_legal_actions()` 由內部的 `LegalActionGenerator` 提供結果。Generator 從 State 產生各類 Action 的候選，再交給 `GameEngine.validate_action()` 驗證；合法性規則只由 Engine 維護一份。
 
-目前已實作 `LegalActionGenerator.get_legal_actions(state, player_id)` 及 `CardGameEnv.get_legal_actions(player_id=None)`；Core 對外 facade 尚待接上。
+目前已實作 `GameCore.get_legal_actions(player_id)`、`LegalActionGenerator.get_legal_actions(state, player_id)` 及 `CardGameEnv.get_legal_actions(player_id=None)`。
 
 ### validate_action
 
@@ -176,7 +191,7 @@ result = core.apply_action(action)
 
 Core 必須在執行時再次驗證 Action。外部先呼叫 `validate_action` 不代表之後可以跳過驗證。
 
-目前 Engine 已提供 `engine.validate_action(state, action) -> ActionValidation`（`is_legal`、`error` 字串）。執行與檢查共用同一套準備規則，不修改 State、不使用牌局 RNG；出牌與英雄技能的 Effect 僅在執行階段結算。後續 Core 封裝會將錯誤轉換為結構化 CoreError。此介面驗證的是目前已實作的規則，不代表所有 2014 卡牌效果均已驗證。
+目前 Engine 已提供 `engine.validate_action(state, action) -> ActionValidation`（`is_legal`、`error` 字串）。執行與檢查共用同一套準備規則，不修改 State、不使用牌局 RNG；出牌與英雄技能的 Effect 僅在執行階段結算。Core 封裝會將帶穩定代碼的錯誤轉換為結構化 CoreError。此介面驗證的是目前已實作的規則，不代表所有 2014 卡牌效果均已驗證。
 
 Core 不提供一次送入多個 Action 的 batch API。外部若要執行多步，必須逐次呼叫：
 
@@ -255,7 +270,7 @@ CoreEvent(
 
 Event 是機器可讀的遊戲事實，不負責 UI 顯示、RL reward、RL observation 或 Action encoding。
 
-目前 Engine 新增 `apply_action_with_events(state, action) -> EngineActionResult`，一次執行並回傳 `logs`、有序 `events`。既有 `apply_action()` 仍回傳 CLI 文字列表。事件直接由 Effect/Resolver 與遊戲行為產生，非解析 Log；包含出牌、攻擊、技能、換牌、回合、傷害、疲勞及勝負等已實作事件。事件資料與內部可變物件分離。此為完整資訊的內部事件流，玩家可見事件遮罩以及對外 CoreEvent schema 尚待實作。
+目前 Engine 新增 `apply_action_with_events(state, action) -> EngineActionResult`，一次執行並回傳 `logs`、有序 `events`。既有 `apply_action()` 仍回傳 CLI 文字列表。事件直接由 Effect/Resolver 與遊戲行為產生，非解析 Log；包含出牌、攻擊、技能、換牌、回合、傷害、疲勞及勝負等已實作事件。事件資料與內部可變物件分離。此為完整資訊的內部事件流，Core 封裝將 Event 轉換為 detached CoreEvent；玩家可見事件遮罩尚待實作。
 
 ## 內部責任分工
 
@@ -378,7 +393,7 @@ Hero 死亡後，該次 `ActionResult` 必須包含更新後 State、`game_over=
 
 目前的 `GameEngine.apply_action(state, action)` 是 Core 內部規則執行器，不直接等同於本文件的對外 API。
 
-未來應由 `GameCore` facade 包住目前的：
+目前由 `GameCore` facade 包住：
 
 ```text
 GameState
@@ -388,4 +403,4 @@ EffectResolver
 TriggerEngine
 ```
 
-並將目前的人類可讀 Log 逐步轉換成對外的 `CoreEvent`。既有 CLI 可以繼續將 `CoreEvent` 格式化成中文顯示，RL 則透過 adapter 將 `CoreState` 轉成 observation。
+直接將 Engine 結構化 Event 轉換為對外的 `CoreEvent`，而非解析 Log。既有 CLI 可以繼續將 `CoreEvent` 格式化成中文顯示，RL 則透過 adapter 將 `CoreState` 轉成 observation。

@@ -1,0 +1,64 @@
+"""Translate mutable engine state and event payloads to detached values."""
+from copy import deepcopy
+
+from ..cards.card_registry import CARD_REGISTRY
+from ..cards.tokens import TOKEN_DEFINITIONS
+from ..domain.card import CardInstance
+from ..domain.game_state import GameState
+from ..domain.hero import Hero
+from ..domain.minion import Minion
+from ..domain.player_state import PlayerState
+from ..events.event import Event
+from .models import CardInfo, CoreEvent, CoreHero, CoreMinion, CorePlayer, CoreState, CoreWeapon
+
+
+def card_info(card: CardInstance) -> CardInfo:
+    definition = card.definition
+    return CardInfo(
+        card.instance_id, card.card_id, card.name, definition.card_type,
+        definition.cost, definition.attack, definition.health,
+        definition.description_zh, definition.tribe, definition.rarity,
+    )
+
+
+def minion_info(minion: Minion) -> CoreMinion:
+    definition = CARD_REGISTRY.get(minion.card_id) or TOKEN_DEFINITIONS.get(minion.card_id)
+    if definition is None:
+        # Custom test scenarios may contain a minion not in the card catalog.
+        card = CardInfo(minion.instance_id, minion.card_id, minion.name, "MINION",
+                        0, minion.attack, minion.max_hp, "", minion.tribe, "UNKNOWN")
+    else:
+        card = card_info(CardInstance(minion.instance_id, definition))
+    return CoreMinion(card, minion.attack, minion.hp, minion.max_hp,
+                      minion.can_attack, minion.attacks_remaining, tuple(sorted(minion.statuses)))
+
+
+def hero_info(hero: Hero) -> CoreHero:
+    weapon = hero.weapon
+    weapon_info = CoreWeapon(weapon.weapon_id, weapon.name, weapon.attack, weapon.durability) if weapon else None
+    return CoreHero(hero.hp, hero.max_hp, hero.armor, hero.attack, hero.temporary_attack,
+                    hero.hero_power_used, hero.hero_attack_used, tuple(sorted(hero.statuses)), weapon_info)
+
+
+def player_info(player: PlayerState) -> CorePlayer:
+    return CorePlayer(
+        player.player_id, player.name, player.player_class, hero_info(player.hero),
+        tuple(card_info(card) for card in player.hand.cards),
+        tuple(card_info(card) for card in player.deck.cards),
+        tuple(minion_info(minion) for minion in player.board),
+        player.mana, player.max_mana, player.fatigue,
+    )
+
+
+def state_snapshot(state: GameState) -> CoreState:
+    return CoreState(state.turn_number, state.current_player_id, state.phase,
+                     tuple(player_info(player) for player in state.players),
+                     state.winner_id, state.game_over, state.opening_first_player_id)
+
+
+def event_snapshot(event: Event) -> CoreEvent:
+    data = {key: minion_info(value) if isinstance(value, Minion) else deepcopy(value)
+            for key, value in event.data.items()}
+    return CoreEvent(event.event_type, event.source_id, event.target_id,
+                     event.source_player_id, event.target_player_id, event.amount,
+                     event.card_id, data)

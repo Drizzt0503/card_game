@@ -1,0 +1,134 @@
+"""Value objects exposed by the game core, independent of engine objects."""
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class GameConfig:
+    seed: int | None = None
+    player_classes: tuple[str, str] = ("MAGE", "MAGE")
+    deck_lists: tuple[tuple[str, ...], tuple[str, ...]] | None = None
+    defer_mulligan: bool = True
+
+
+@dataclass(frozen=True)
+class CardInfo:
+    instance_id: int
+    card_id: str
+    name: str
+    card_type: str
+    cost: int
+    attack: int
+    health: int
+    description: str
+    tribe: str | None
+    rarity: str
+
+
+@dataclass(frozen=True)
+class CoreMinion:
+    card: CardInfo
+    attack: int
+    hp: int
+    max_hp: int
+    can_attack: bool
+    attacks_remaining: int
+    statuses: tuple[str, ...]
+
+    @property
+    def instance_id(self) -> int:
+        return self.card.instance_id
+
+    @property
+    def card_id(self) -> str:
+        return self.card.card_id
+
+
+@dataclass(frozen=True)
+class CoreWeapon:
+    weapon_id: str
+    name: str
+    attack: int
+    durability: int
+
+
+@dataclass(frozen=True)
+class CoreHero:
+    hp: int
+    max_hp: int
+    armor: int
+    attack: int
+    temporary_attack: int
+    hero_power_used: bool
+    hero_attack_used: bool
+    statuses: tuple[str, ...]
+    weapon: CoreWeapon | None
+
+
+@dataclass(frozen=True)
+class CorePlayer:
+    player_id: int
+    name: str
+    player_class: str
+    hero: CoreHero
+    hand: tuple[CardInfo, ...]
+    deck: tuple[CardInfo, ...]
+    board: tuple[CoreMinion, ...]
+    mana: int
+    max_mana: int
+    fatigue: int
+
+    @property
+    def hand_count(self) -> int:
+        return len(self.hand)
+
+    @property
+    def deck_count(self) -> int:
+        return len(self.deck)
+
+
+@dataclass(frozen=True)
+class CoreState:
+    turn_number: int
+    current_player_id: int
+    phase: str
+    players: tuple[CorePlayer, ...]
+    winner_id: int | None
+    game_over: bool
+    opening_first_player_id: int | None
+
+    def player(self, player_id: int) -> CorePlayer:
+        if type(player_id) is not int or player_id not in (0, 1):
+            raise ValueError("player_id must be 0 or 1")
+        return self.players[player_id]
+
+
+@dataclass(frozen=True)
+class CoreError:
+    code: str
+    message: str
+
+
+@dataclass(frozen=True)
+class ActionValidation:
+    is_legal: bool
+    error: CoreError | None = None
+
+
+@dataclass(frozen=True)
+class CoreEvent:
+    event_type: str
+    source_id: int | None = None
+    target_id: int | None = None
+    source_player_id: int | None = None
+    target_player_id: int | None = None
+    amount: int | None = None
+    card_id: str | None = None
+    data: dict[str, object] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ActionResult:
+    accepted: bool
+    state: CoreState
+    events: tuple[CoreEvent, ...]
+    error: CoreError | None = None
