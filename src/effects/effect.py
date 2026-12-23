@@ -39,6 +39,7 @@ class SummonEffect(Effect):
         minion.summoning_sick = not minion.can_attack
         minion.attacks_remaining = minion.attack_limit
         minion.summon_order = state.allocate_summon_order()
+        minion.entered_turn = state.turn_number
         player.board.append(minion)
         state.note_entity_id(minion.instance_id)
         return [Event(
@@ -456,6 +457,7 @@ class StealMinionEffect(Effect):
                     # fills. The target is destroyed rather than silently ignored.
                     return DestroyEffect(self.target_player_id, self.target_id).apply(state)
                 source.board.append(enemy.board.pop(index))
+                minion.entered_turn = state.turn_number
                 minion.summoning_sick = "charge" not in minion.statuses
                 minion.charge_from_aura = False
                 minion.attacks_made = 0
@@ -659,6 +661,7 @@ class TransformMinionEffect(Effect):
             if minion.instance_id == self.target_id:
                 transformed = Minion.from_card(CardInstance(minion.instance_id, self.card))
                 transformed.summon_order = minion.summon_order
+                transformed.entered_turn = minion.entered_turn
                 player.board[index] = transformed
                 return [Event("minion_transformed", target_player_id=self.target_player_id,
                               target_id=self.target_id)]

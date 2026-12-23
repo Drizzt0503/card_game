@@ -22,6 +22,7 @@ from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingServi
 from .tokens import make_token, TOKEN_DEFINITIONS
 from .effect_registry import EffectBuilderRegistry
 from .classic_battlecries import register_classic_battlecries
+from .classic_silence import register_classic_silence
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -314,3 +315,4 @@ EFFECT_BUILDERS.register("novice_engineer", lambda state, player_id, card, targe
 EFFECT_BUILDERS.register("shield_block", lambda state, player_id, card, target, rng: [GainArmorEffect(player_id, 5), DrawEffect(player_id)])
 
 register_classic_battlecries(EFFECT_BUILDERS)
+register_classic_silence(EFFECT_BUILDERS)

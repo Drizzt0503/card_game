@@ -27,8 +27,11 @@ class Minion:
     summoning_sick: bool = True
     charge_from_aura: bool = False
     summon_order: int = 0
+    entered_turn: int | None = None
 
     def __post_init__(self) -> None:
+        self._printed_attack = self.attack
+        self._printed_max_hp = self.max_hp
         self._base_attack = self.attack
         self._base_max_hp = self.max_hp
         if self.can_attack:

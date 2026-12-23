@@ -8,6 +8,7 @@ STATUS_NAMES_ZH = {
     "taunt": "嘲諷",
     "windfury": "風怒",
     "stealth": "潛行",
+    "silenced": "沉默",
 }
 
 
