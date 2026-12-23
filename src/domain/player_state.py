@@ -17,6 +17,7 @@ class PlayerState:
     board: list[Minion] = field(default_factory=list)
     mana: int = 0
     max_mana: int = 0
+    fatigue: int = 0
 
     def draw(self) -> bool:
         card = self.deck.draw()

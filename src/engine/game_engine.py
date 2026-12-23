@@ -5,6 +5,7 @@ from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
 from ..effects.effect import DamageEffect, DrawEffect, SummonEffect
+from ..events.event import Event
 from ..cards.card_effects import build_play_effects
 from ..auras.aura import recalculate_auras
 from ..heroes.hero_powers import build_effects, hero_power_for
@@ -33,6 +34,7 @@ class GameEngine:
             for _ in range(starting_hand_size):
                 player.draw()
         events.extend(self._start_turn(state, first_player_id))
+        self._check_game_over(state)
         return events
 
     def apply_action(self, state: GameState, action: Action) -> list[str]:
@@ -75,12 +77,18 @@ class GameEngine:
             result = f"{player.name} 打出 {card.name} ({card.definition.attack}/{card.definition.health})"
         else:
             result = f"{player.name} 打出 {card.name}"
-        logs = [result]
+        return [result] + self._draw_logs(state, effect_events)
+
+    @staticmethod
+    def _draw_logs(state: GameState, effect_events: list[Event]) -> list[str]:
+        logs = []
         for event in effect_events:
             if event.event_type == "card_drawn":
                 logs.append(f"{state.player(event.target_player_id).name} 抽了一張牌")
             elif event.event_type == "card_burned":
                 logs.append(f"{state.player(event.target_player_id).name} 手牌已滿，失去一張牌")
+            elif event.event_type == "fatigue_damage":
+                logs.append(f"{state.player(event.target_player_id).name} 受到 {event.amount} 點疲勞傷害")
         return logs
 
     def _attack(self, state: GameState, action: AttackAction) -> list[str]:
@@ -225,7 +233,7 @@ class GameEngine:
         if "frozen" in player.hero.statuses:
             player.hero.statuses.remove("frozen")
             player.hero.hero_attack_used = True
-        self.effect_resolver.resolve(state, [DrawEffect(player_id)])
+        draw_events = self.effect_resolver.resolve(state, [DrawEffect(player_id)])
         for minion in player.board:
             if "frozen" in minion.statuses:
                 minion.statuses.remove("frozen")
@@ -234,7 +242,7 @@ class GameEngine:
             else:
                 minion.can_attack = True
                 minion.attacks_remaining = 2 if "windfury" in minion.statuses else 1
-        return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"]
+        return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, draw_events)
 
     def _hero_power(self, state: GameState, action: HeroPowerAction) -> list[str]:
         player = state.current_player
@@ -249,8 +257,8 @@ class GameEngine:
             raise InvalidAction(str(error)) from None
         player.mana -= definition.cost
         player.hero.hero_power_used = True
-        self.effect_resolver.resolve(state, effects)
-        return [f"{player.name} 使用英雄技能：{definition.name}"]
+        effect_events = self.effect_resolver.resolve(state, effects)
+        return [f"{player.name} 使用英雄技能：{definition.name}"] + self._draw_logs(state, effect_events)
 
     def _check_game_over(self, state: GameState) -> None:
         for player in state.players:

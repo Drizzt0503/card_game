@@ -110,7 +110,16 @@ class DrawEffect(Effect):
         for _ in range(self.amount):
             card = player.deck.draw()
             if card is None:
-                break
+                player.fatigue += 1
+                events.extend(DamageEffect(
+                    self.player_id, player.fatigue, target_kind="hero",
+                ).apply(state))
+                events.append(Event(
+                    event_type="fatigue_damage",
+                    target_player_id=self.player_id,
+                    amount=player.fatigue,
+                ))
+                continue
             received = player.hand.add(card)
             events.append(Event(
                 event_type="card_drawn" if received else "card_burned",
