@@ -10,7 +10,7 @@ from .weapon_triggers import weapon_reactions
 from .health_reactions import health_reactions
 from .death_listeners import death_reactions
 from .play_reactions import play_reactions
-from .turn_reactions import end_turn_reactions
+from .turn_reactions import end_turn_reactions, start_turn_reactions
 
 
 class Trigger(ABC):
@@ -41,7 +41,7 @@ class TriggerEngine:
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
-        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + play_reactions(state, event) + end_turn_reactions(state, event, self.rng)
+        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + play_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng)
 
 
 class BeastSummonedTrigger(Trigger):

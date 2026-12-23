@@ -62,3 +62,44 @@ class TurnListenerTests(unittest.TestCase):
                                              SummonEffect(0, card("wisp", 2))])
             GameEngine(random.Random(1)).apply_action(state, EndTurnAction())
             self.assertEqual((state.player(0).board[1].attack, state.player(0).board[1].hp), stats)
+
+class StartTurnListenerTests(unittest.TestCase):
+    def test_nat_pagle_seeded_extra_draw_before_normal_draw(self):
+        for seed, expected in ((7, 2), (2, 1)):
+            state = fixture()
+            EffectResolver().resolve(state, [SummonEffect(0, card("nat_pagle", 1))])
+            state.current_player_id = 1
+            GameEngine(random.Random(seed)).apply_action(state, EndTurnAction())
+            self.assertEqual(len(state.player(0).hand), expected)
+
+    def test_doomsayer_deathrattle_token_survives_and_cannot_attack_this_turn(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("doomsayer", 1)),
+                                         SummonEffect(0, card("harvest_golem", 2)),
+                                         SummonEffect(1, card("wisp", 3))])
+        state.current_player_id = 1
+        GameEngine().apply_action(state, EndTurnAction())
+        self.assertEqual([m.card_id for m in state.player(0).board], ["damaged_golem"])
+        self.assertTrue(state.player(0).board[0].summoning_sick)
+        self.assertFalse(state.player(0).board[0].can_attack)
+        self.assertEqual(state.player(1).board, [])
+
+    def test_lightwell_targets_damaged_friendly_hero(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("lightwell", 1))])
+        state.player(0).hero.hp = 24
+        state.player(1).hero.hp = 20
+        state.current_player_id = 1
+        GameEngine(random.Random(1)).apply_action(state, EndTurnAction())
+        self.assertEqual(state.player(0).hero.hp, 27)
+        self.assertEqual(state.player(1).hero.hp, 20)
+
+    def test_demolisher_lethal_before_normal_turn_draw(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("demolisher", 1))])
+        state.player(1).hero.hp = 2
+        state.current_player_id = 1
+        GameEngine(random.Random(1)).apply_action(state, EndTurnAction())
+        self.assertTrue(state.game_over)
+        self.assertEqual(state.winner_id, 0)
+        self.assertEqual(len(state.player(0).hand), 0)

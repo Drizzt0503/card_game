@@ -311,17 +311,23 @@ class GameEngine:
         player.hero.hero_attack_used = False
         player.hero.attacks_made = 0
         player.hero.temporary_attack = 0
-        stream.append(Event("turn_started", source_player_id=player_id,
-                            data={"turn_number": state.turn_number, "mana": player.mana}))
-        if player.overload_locked:
-            stream.append(Event("overload_locked", target_player_id=player_id, amount=player.overload_locked))
-        draw_events = self._resolve(state, [DrawEffect(player_id)], stream)
         for minion in player.board:
+            if minion.entered_turn == state.turn_number:
+                continue
             minion.attacks_made = 0
             minion.summoning_sick = False
             minion.attacks_remaining = minion.attack_limit
             minion.can_attack = "frozen" not in minion.statuses
-        return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, draw_events)
+        event = Event("turn_started", source_player_id=player_id,
+                      data={"turn_number": state.turn_number, "mana": player.mana})
+        stream.append(event)
+        if player.overload_locked:
+            stream.append(Event("overload_locked", target_player_id=player_id, amount=player.overload_locked))
+        start_effects = self.effect_resolver.trigger_engine.process(state, event)
+        start_events = self._resolve(state, start_effects, stream)
+        if all(p.alive for p in state.players):
+            start_events.extend(self._resolve(state, [DrawEffect(player_id)], stream))
+        return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, start_events)
 
     def _hero_power(self, state: GameState, effects: list[Effect], stream: list[Event]) -> list[str]:
         player = state.current_player

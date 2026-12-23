@@ -28,4 +28,24 @@ CLASSIC_TURN_MINIONS = [
                    trigger_ids=("end_turn_summon_gnoll",),
                    description_zh="己方回合結束時召喚 2/2 嘲諷豺狼人。",
                    description_en="Summon a 2/2 Taunt Gnoll at your turn end."),
+    # VAN_EX1_102
+    CardDefinition("demolisher", "石毀車", 3, 1, 4, tribe="MECHANICAL", rarity="RARE",
+                   trigger_ids=("start_turn_random_enemy_damage_2",),
+                   description_zh="己方回合開始時，對隨機敵人造成 2 傷害。",
+                   description_en="At your turn start, deal 2 damage to a random enemy."),
+    # VAN_EX1_341
+    CardDefinition("lightwell", "光束泉", 2, 0, 5, card_class="PRIEST", rarity="RARE",
+                   trigger_ids=("start_turn_heal_random_damaged",),
+                   description_zh="己方回合開始時，恢復隨機受傷友方角色 3 生命。",
+                   description_en="At your turn start, heal a random damaged friendly character for 3."),
+    # VAN_EX1_557
+    CardDefinition("nat_pagle", "納特‧帕格", 2, 0, 4, rarity="LEGENDARY",
+                   trigger_ids=("start_turn_chance_draw",),
+                   description_zh="己方回合開始時，50% 機率抽一張牌。",
+                   description_en="At your turn start, have a 50% chance to draw a card."),
+    # VAN_NEW1_021
+    CardDefinition("doomsayer", "末日預言者", 2, 0, 7, rarity="EPIC",
+                   trigger_ids=("start_turn_destroy_all",),
+                   description_zh="己方回合開始時，摧毀全部手下。",
+                   description_en="Destroy all minions at your turn start."),
 ]
