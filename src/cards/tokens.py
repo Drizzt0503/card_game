@@ -10,6 +10,9 @@ TOKEN_DEFINITIONS = {
     "healing_totem": CardDefinition(
         "healing_totem", "Healing Totem", 1, 0, 2,
         tribe="TOTEM", card_class="SHAMAN", rarity="TOKEN", collectible=False,
+        trigger_ids=("end_turn_heal_friendly_minions",),
+        description_zh="你的回合結束時，恢復所有友方手下 1 點生命。",
+        description_en="At the end of your turn, restore 1 Health to all friendly minions.",
     ),
     "stoneclaw_totem": CardDefinition(
         "stoneclaw_totem", "Stoneclaw Totem", 1, 0, 2,

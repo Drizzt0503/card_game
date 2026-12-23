@@ -798,16 +798,32 @@ class DamageAllEnemiesEffect(Effect):
                                amount=self.amount)]
 
 
+class HealAllFriendlyMinionsEffect(Effect):
+    def __init__(self, player_id: int, amount: int, source_id: int | None = None):
+        self.player_id = player_id
+        self.amount = amount
+        self.source_id = source_id
+
+    def apply(self, state: GameState) -> list[Event]:
+        board = state.player(self.player_id).board
+        if self.source_id is not None and not any(
+            minion.alive and minion.instance_id == self.source_id for minion in board
+        ):
+            return []
+        events = []
+        for minion in board:
+            events.extend(HealEffect(self.player_id, self.amount, "minion",
+                                     minion.instance_id).apply(state))
+        return events
+
+
 class HealAllFriendlyCharactersEffect(Effect):
     def __init__(self, player_id: int, amount: int):
         self.player_id = player_id
         self.amount = amount
 
     def apply(self, state: GameState) -> list[Event]:
-        player = state.player(self.player_id)
         events = HealEffect(self.player_id, self.amount, "hero").apply(state)
-        for minion in player.board:
-            events.extend(HealEffect(self.player_id, self.amount, "minion",
-                                     minion.instance_id).apply(state))
+        events.extend(HealAllFriendlyMinionsEffect(self.player_id, self.amount).apply(state))
         return events + [Event("heal_all_friendly_characters", target_player_id=self.player_id,
                                amount=self.amount)]

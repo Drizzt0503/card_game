@@ -2,7 +2,8 @@ from abc import ABC, abstractmethod
 import random
 
 from ..domain.game_state import GameState
-from ..effects.effect import DrawEffect, Effect, RandomOtherFriendlyHealthBuffEffect
+from ..effects.effect import (DrawEffect, Effect, HealAllFriendlyMinionsEffect,
+                              RandomOtherFriendlyHealthBuffEffect)
 from ..events.event import Event
 
 
@@ -68,8 +69,14 @@ class EndTurnHealthBuffTrigger(Trigger):
 
     def create_effects(self, state: GameState, event: Event) -> list[Effect]:
         player = state.player(event.source_player_id)
-        return [
-            RandomOtherFriendlyHealthBuffEffect(player.player_id, minion.instance_id, 1, self.rng)
-            for minion in player.board
-            if minion.alive and "end_turn_buff_random_other_health" in minion.trigger_ids
-        ]
+        effects = []
+        for minion in player.board:
+            if not minion.alive:
+                continue
+            if "end_turn_buff_random_other_health" in minion.trigger_ids:
+                effects.append(RandomOtherFriendlyHealthBuffEffect(
+                    player.player_id, minion.instance_id, 1, self.rng))
+            if "end_turn_heal_friendly_minions" in minion.trigger_ids:
+                effects.append(HealAllFriendlyMinionsEffect(
+                    player.player_id, 1, source_id=minion.instance_id))
+        return effects
