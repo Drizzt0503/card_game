@@ -20,7 +20,7 @@ class ClassicWeaponStatsTests(unittest.TestCase):
         expected = {
             "fiery_war_axe": (3, 2), "arcanite_reaper": (5, 2),
             "lights_justice": (1, 4), "truesilver_champion": (4, 2),
-            "assassins_blade": (3, 4), "stormforged_axe": (2, 3), "doomhammer": (2, 8), "gorehowl": (7, 1),
+            "assassins_blade": (3, 4), "stormforged_axe": (2, 3), "doomhammer": (2, 8), "gorehowl": (7, 1), "sword_of_justice": (1, 5), "eaglehorn_bow": (3, 2),
         }
         self.assertEqual(set(WEAPON_PROFILES), set(expected))
         for card_id, stats in expected.items():

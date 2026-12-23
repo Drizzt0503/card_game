@@ -6,6 +6,7 @@ from ..domain.weapon import Weapon
 from ..effects.effect import (BuffEffect, DamageEffect, DamageAllCharactersEffect, DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
                               RandomOtherFriendlyHealthBuffEffect, SummonTokenEffect, EquipWeaponEffect, RandomEnemyControlEffect)
 from ..events.event import Event
+from .weapon_triggers import weapon_reactions
 
 
 class Trigger(ABC):
@@ -38,7 +39,7 @@ class TriggerEngine:
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
-        return effects
+        return effects + weapon_reactions(state, event)
 
 
 class BeastSummonedTrigger(Trigger):

@@ -29,6 +29,16 @@ CLASSIC_WEAPON_CARDS = [
                    card_type="SPELL", effect_id="upgrade",
                    description_zh="武器獲得 +1/+1；沒有武器時裝備 1/3 武器。",
                    description_en="Give your weapon +1/+1, or equip a 1/3 weapon if you have none."),
+    # VAN_EX1_366
+    CardDefinition("sword_of_justice", "正義之劍", 3, 1, 0, card_class="PALADIN", rarity="EPIC",
+                   card_type="WEAPON", effect_id="sword_of_justice", durability=5,
+                   description_zh="召喚友方手下後，使其 +1/+1 並失去 1 耐久。",
+                   description_en="After you summon a minion, buff it +1/+1; lose 1 Durability."),
+    # VAN_EX1_536 (June 2014 before friendly-secret-only change)
+    CardDefinition("eaglehorn_bow", "鷹角弓", 3, 3, 0, card_class="HUNTER", rarity="RARE",
+                   card_type="WEAPON", effect_id="eaglehorn_bow", durability=2,
+                   description_zh="任何秘密揭露時獲得 1 點耐久。",
+                   description_en="Gain 1 Durability whenever a Secret is revealed."),
 ]
 
 
@@ -41,6 +51,8 @@ WEAPON_PROFILES = {
     "stormforged_axe": ("Stormforged Axe", 0),
     "doomhammer": ("Doomhammer", 0),
     "gorehowl": ("Gorehowl", 0),
+    "sword_of_justice": ("Sword of Justice", 0),
+    "eaglehorn_bow": ("Eaglehorn Bow", 0),
 }
 
 
