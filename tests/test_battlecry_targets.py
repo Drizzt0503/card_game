@@ -79,7 +79,7 @@ class BattlecryTargetTests(unittest.TestCase):
         target = TargetRef(TargetKind.MINION, 0, 3)
         choices = [a for a in LegalActionGenerator().get_legal_actions(state, 0)
                    if isinstance(a, PlayCardAction)]
-        self.assertEqual(choices, [PlayCardAction(0, target)])
+        self.assertEqual(choices, [PlayCardAction(0, target), PlayCardAction(0, target, 0), PlayCardAction(0, target, 1)])
         engine = GameEngine()
         for invalid in (TargetRef(TargetKind.MINION, 0, 4), TargetRef(TargetKind.MINION, 1, 5)):
             with self.assertRaises(InvalidAction):

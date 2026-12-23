@@ -51,6 +51,10 @@ class LegalActionGenerator:
             # Let the shared validator decide whether a no-target play is legal.
             for target in targets or (None,):
                 yield PlayCardAction(index, target)
+                # The rightmost placement is already represented by None.
+                if card.definition.card_type == "MINION":
+                    for position in range(len(player.board)):
+                        yield PlayCardAction(index, target, position)
 
         attack_targets = ["hero"] + [
             f"minion:{index}" for index in range(len(state.opponent.board))

@@ -416,4 +416,11 @@ from src.core import ChoiceAction
 result = core.apply_action(ChoiceAction(0))
 ```
 
-ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸發疲勞。RL v2 固定 271 action IDs，舊 0–267 不改變，新 268–270 是選項槽。
+ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸發疲勞。RL v3 固定 1291 action IDs，0–270 意義保持不變，其中 268–270 是選項槽。
+
+
+### 手下站位（ActionCodec v3）
+
+`PlayCardAction(hand_index, target=None, position=None)`：position 是召喚前己方手下之間的零起算插入索引；None（或指定現有手下數量）表示最右。法術及武器不接受 position；滿場不能增加手下。指定目標仍使用原本 entity id，不受插入後的索引位移影響。
+
+`get_legal_actions()` 會枚舉所有合法站位，其中最右以 None 表示，避免重複動作；`ActionCodec` 追加 271–1290 讓 RL 可自行選擇位置。現有左右相鄰光環會立即依新位置重新計算。召喚 token 的位置仍採既有預設最右；這是待校正的獨立規則。

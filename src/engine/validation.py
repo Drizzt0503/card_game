@@ -122,11 +122,16 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
             raise InvalidAction("Mana 不足", "INSUFFICIENT_MANA")
         if card.definition.card_type == "MINION" and len(player.board) >= MAX_BOARD_SIZE:
             raise InvalidAction("場上已經有 7 個手下", "BOARD_FULL")
+        if action.position is not None and (
+            card.definition.card_type != "MINION" or type(action.position) is not int
+            or not 0 <= action.position <= len(player.board)
+        ):
+            raise InvalidAction("手下站位不存在", "INVALID_POSITION")
         try:
             if action.target is not None or not can_skip_battlecry_target(state, player.player_id, card):
                 _check_target(state, action.target, TargetRule(card.definition.target_rule))
             return PreparedAction(effects=build_play_effects(
-                state, player.player_id, card, action.target, rng,
+                state, player.player_id, card, action.target, rng, action.position,
             ))
         except InvalidAction:
             raise

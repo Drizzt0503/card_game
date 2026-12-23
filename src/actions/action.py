@@ -11,6 +11,8 @@ class Action:
 class PlayCardAction(Action):
     hand_index: int
     target: TargetRef | None = None
+    # None denotes the rightmost slot, preserving old callers.
+    position: int | None = None
 
 
 @dataclass(frozen=True)

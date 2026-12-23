@@ -72,7 +72,7 @@ class TrackingChoiceTests(unittest.TestCase):
         codec = ActionCodec()
         legal = LegalActionGenerator().get_legal_actions(state, 0)
         self.assertEqual(CHOICE_START, 268)
-        self.assertEqual(ACTION_SPACE_SIZE, 271)
+        self.assertEqual(ACTION_SPACE_SIZE, 1291)
         self.assertEqual(codec.legal_ids(legal, obs), (268, 269, 270))
         self.assertEqual(codec.decode(269, obs), ChoiceAction(1))
         result = engine.apply_action_with_events(state, ChoiceAction(1))

@@ -53,7 +53,7 @@ class LegalActionTests(unittest.TestCase):
         ]
         expected = {
             *(PlayCardAction(0, target) for target in targets),
-            PlayCardAction(1),
+            PlayCardAction(1), PlayCardAction(1, position=0),
             AttackAction(0, "minion:0"),
             HeroAttackAction("minion:0"),
             *(HeroPowerAction(target) for target in targets),

@@ -42,13 +42,12 @@ def can_skip_battlecry_target(state: GameState, player_id: int, card: CardInstan
 
 
 def build_play_effects(state: GameState, player_id: int, card: CardInstance,
-                       target: TargetRef | None, rng):
-    if card.definition.card_type == "MINION" and card.definition.effect_id is not None:
-        if target is None and can_skip_battlecry_target(state, player_id, card):
-            return [SummonEffect(player_id, card)]
-        return [SummonEffect(player_id, card)] + _build_card_effects(
-            state, player_id, card, target, rng
-        )
+                       target: TargetRef | None, rng, position: int | None = None):
+    if card.definition.card_type == "MINION":
+        summon = SummonEffect(player_id, card, position)
+        if card.definition.effect_id is None or (target is None and can_skip_battlecry_target(state, player_id, card)):
+            return [summon]
+        return [summon] + _build_card_effects(state, player_id, card, target, rng)
     return _build_card_effects(state, player_id, card, target, rng)
 
 

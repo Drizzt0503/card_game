@@ -57,7 +57,8 @@ def read_action(state):
                 hand_index = int(input("手牌編號：").strip()) - 1
                 if not 0 <= hand_index < len(state.current_player.hand.cards):
                     raise ValueError
-                return PlayCardAction(hand_index, read_card_target(state, hand_index))
+                target = read_card_target(state, hand_index)
+                return PlayCardAction(hand_index, target, read_card_position(state, hand_index))
             except ValueError:
                 print("請輸入有效的手牌編號。")
         elif choice == "2":
@@ -139,3 +140,20 @@ def read_card_target(state, hand_index):
         except ValueError:
             pass
         print("目標編號無效。")
+
+
+def read_card_position(state, hand_index):
+    player = state.current_player
+    if player.hand.cards[hand_index].definition.card_type != "MINION" or not player.board:
+        return None
+    while True:
+        raw = input(f"站位（0 最左，{len(player.board)} 最右，Enter 最右）：").strip()
+        if not raw:
+            return None
+        try:
+            position = int(raw)
+            if 0 <= position <= len(player.board):
+                return position if position < len(player.board) else None
+        except ValueError:
+            pass
+        print("站位無效。")

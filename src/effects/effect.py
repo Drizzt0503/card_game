@@ -26,9 +26,10 @@ class EndTurnEffect(Effect):
 
 
 class SummonEffect(Effect):
-    def __init__(self, player_id: int, card: CardInstance):
+    def __init__(self, player_id: int, card: CardInstance, position: int | None = None):
         self.player_id = player_id
         self.card = card
+        self.position = position
 
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.player_id)
@@ -40,7 +41,8 @@ class SummonEffect(Effect):
         minion.attacks_remaining = minion.attack_limit
         minion.summon_order = state.allocate_summon_order()
         minion.entered_turn = state.turn_number
-        player.board.append(minion)
+        position = len(player.board) if self.position is None else self.position
+        player.board.insert(position, minion)
         state.note_entity_id(minion.instance_id)
         return [Event(
             event_type="minion_summoned",
