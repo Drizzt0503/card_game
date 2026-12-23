@@ -6,7 +6,7 @@ from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
-from ..effects.effect import DamageEffect, DrawEffect, Effect, EndTurnEffect
+from ..effects.effect import DamageEffect, DrawEffect, Effect, EndTurnEffect, ThawEffect
 from ..triggers.trigger import TriggerEngine
 from ..domain.minion import Minion
 from ..events.event import Event
@@ -203,7 +203,7 @@ class GameEngine:
             events = [f"{attacker.name} 與 {target.name} 互相造成傷害"]
         attacker.attacks_made += 1
         attacker.attacks_remaining = max(0, attacker.attack_limit - attacker.attacks_made)
-        attacker.can_attack = attacker.attacks_remaining > 0
+        attacker.can_attack = attacker.attacks_remaining > 0 and "frozen" not in attacker.statuses
         return events
 
     def _end_turn(self, state: GameState, stream: list[Event]) -> list[str]:
@@ -228,6 +228,7 @@ class GameEngine:
         # if a hero has already died. The outer action finalizes the outcome.
         if not all(player.alive for player in state.players):
             return end_logs
+        self._resolve(state, [ThawEffect(ending_player.player_id)], stream)
         state.current_player_id = 1 - state.current_player_id
         state.turn_number += 1
         return end_logs + self._start_turn(state, state.current_player_id, stream)
@@ -296,9 +297,6 @@ class GameEngine:
         player.hero.hero_power_used = False
         player.hero.hero_attack_used = False
         player.hero.temporary_attack = 0
-        if "frozen" in player.hero.statuses:
-            player.hero.statuses.remove("frozen")
-            player.hero.hero_attack_used = True
         stream.append(Event("turn_started", source_player_id=player_id,
                             data={"turn_number": state.turn_number, "mana": player.mana}))
         if player.overload_locked:
@@ -306,13 +304,9 @@ class GameEngine:
         draw_events = self._resolve(state, [DrawEffect(player_id)], stream)
         for minion in player.board:
             minion.attacks_made = 0
-            if "frozen" in minion.statuses:
-                minion.statuses.remove("frozen")
-                minion.can_attack = False
-                minion.attacks_remaining = 0
-            else:
-                minion.can_attack = True
-                minion.attacks_remaining = minion.attack_limit
+            minion.summoning_sick = False
+            minion.attacks_remaining = minion.attack_limit
+            minion.can_attack = "frozen" not in minion.statuses
         return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, draw_events)
 
     def _hero_power(self, state: GameState, effects: list[Effect], stream: list[Event]) -> list[str]:

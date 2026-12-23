@@ -51,6 +51,7 @@ class AttackBudgetTests(unittest.TestCase):
             state = fixture()
             target = state.current_player.board[0]
             target.can_attack = False
+            target.summoning_sick = not frozen
             if frozen:
                 target.statuses.add("frozen")
             state.current_player.hand.add(card("windfury", 1))

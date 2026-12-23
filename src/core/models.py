@@ -37,6 +37,7 @@ class CoreMinion:
     temporary_attack: int = 0
     corrupted_by: tuple[int, ...] = ()
     attacks_made: int = 0
+    summoning_sick: bool = True
 
     @property
     def instance_id(self) -> int:

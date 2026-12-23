@@ -42,6 +42,7 @@ class SummonEffect(Effect):
             "grant_small_minion_charge" in m.aura_ids and minion.attack <= 3
             for m in player.board
         )
+        minion.summoning_sick = not minion.can_attack
         minion.attacks_remaining = minion.attack_limit
         player.board.append(minion)
         state.note_entity_id(minion.instance_id)
@@ -368,6 +369,7 @@ class GrantChargeEffect(Effect):
         if minion is None:
             return []
         minion.statuses.add("charge")
+        minion.summoning_sick = False
         minion.attacks_remaining = max(0, minion.attack_limit - minion.attacks_made)
         minion.can_attack = (minion.attacks_remaining > 0 and "frozen" not in minion.statuses)
         return [Event("charge_granted", target_player_id=self.player_id,
@@ -384,7 +386,7 @@ class GrantWindfuryEffect(Effect):
                        if m.instance_id == self.target_id), None)
         if minion is None or not minion.alive or "windfury" in minion.statuses:
             return []
-        was_ready = minion.can_attack or minion.attacks_made > 0
+        was_ready = not minion.summoning_sick
         minion.statuses.add("windfury")
         minion.attacks_remaining = max(0, minion.attack_limit - minion.attacks_made)
         if self.player_id == state.current_player_id:
@@ -610,10 +612,10 @@ class FreezeAllEnemyMinionsEffect(Effect):
 
     def apply(self, state: GameState) -> list[Event]:
         enemy = state.player(1 - self.source_player_id)
+        events = []
         for minion in enemy.board:
-            minion.statuses.add("frozen")
-            minion.can_attack = False
-        return [Event("freeze_all_enemy_minions", source_player_id=self.source_player_id)]
+            events.extend(FreezeEffect(enemy.player_id, minion.instance_id).apply(state))
+        return events + [Event("freeze_all_enemy_minions", source_player_id=self.source_player_id)]
 
 
 class TransformMinionEffect(Effect):
@@ -654,14 +656,36 @@ class FreezeEffect(Effect):
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.target_player_id)
         if self.target_kind == "hero":
-            player.hero.statuses.add("frozen")
+            target = player.hero
         else:
-            minion = next((m for m in player.board if m.instance_id == self.target_id), None)
-            if minion is None:
-                return []
-            minion.statuses.add("frozen")
-            minion.can_attack = False
+            target = next((m for m in player.board if m.instance_id == self.target_id), None)
+        if target is None or not target.alive or "frozen" in target.statuses:
+            return []
+        target.statuses.add("frozen")
+        if self.target_kind == "minion":
+            target.can_attack = False
         return [Event("frozen", target_player_id=self.target_player_id, target_id=self.target_id)]
+
+
+class ThawEffect(Effect):
+    """Thaw only characters that missed an available attack this turn."""
+    def __init__(self, player_id: int):
+        self.player_id = player_id
+
+    def apply(self, state: GameState) -> list[Event]:
+        player = state.player(self.player_id)
+        events = []
+        hero = player.hero
+        if hero.alive and "frozen" in hero.statuses and not hero.hero_attack_used:
+            hero.statuses.remove("frozen")
+            events.append(Event("thawed", target_player_id=self.player_id))
+        for minion in player.board:
+            if (minion.alive and "frozen" in minion.statuses and not minion.summoning_sick
+                    and minion.attacks_made < minion.attack_limit):
+                minion.statuses.remove("frozen")
+                events.append(Event("thawed", target_player_id=self.player_id,
+                                    target_id=minion.instance_id))
+        return events
 
 
 class BuffEffect(Effect):

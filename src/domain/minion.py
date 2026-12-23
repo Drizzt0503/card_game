@@ -24,10 +24,13 @@ class Minion:
     temporary_attack: int = 0
     corrupted_by: set[int] = field(default_factory=set)
     attacks_made: int = 0
+    summoning_sick: bool = True
 
     def __post_init__(self) -> None:
         self._base_attack = self.attack
         self._base_max_hp = self.max_hp
+        if self.can_attack:
+            self.summoning_sick = False
 
     @classmethod
     def from_card(cls, card, can_attack: bool = False) -> "Minion":
