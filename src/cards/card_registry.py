@@ -34,6 +34,7 @@ from .classic_deck_resources import CLASSIC_DECK_RESOURCES
 from .classic_summon_cards import CLASSIC_SUMMON_CARDS
 from .classic_special_battlecries import CLASSIC_SPECIAL_BATTLECRIES
 from .classic_combo_minions import CLASSIC_COMBO_MINIONS
+from .classic_poison import CLASSIC_POISON_CARDS
 
 
 CARD_DEFINITIONS = [
@@ -337,6 +338,7 @@ CARD_DEFINITIONS.extend(CLASSIC_DECK_RESOURCES)
 CARD_DEFINITIONS.extend(CLASSIC_SUMMON_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_SPECIAL_BATTLECRIES)
 CARD_DEFINITIONS.extend(CLASSIC_COMBO_MINIONS)
+CARD_DEFINITIONS.extend(CLASSIC_POISON_CARDS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

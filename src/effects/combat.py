@@ -3,7 +3,7 @@
 from ..domain.game_state import GameState
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
-from .effect import DamageEffect, Effect, FreezeEffect
+from .effect import DamageEffect, Effect
 
 
 def _character(state: GameState, ref: TargetRef):
@@ -24,33 +24,19 @@ class CombatDamageEffect(Effect):
         if attacker is None or defender is None or not attacker.alive or not defender.alive:
             return []
 
-        # Capture attack stats and intrinsic triggers before either blow.
-        blows = [(self.attacker, self.defender, attacker.attack,
-                  getattr(attacker, "attack_trigger_ids", ()))]
+        # Capture both attack values before either blow; damage-source
+        # abilities resolve in DamageEffect, including the dying defender.
+        blows = [(self.attacker, self.defender, attacker.attack)]
         if self.defender.kind == TargetKind.MINION:
-            blows.append((self.defender, self.attacker, defender.attack,
-                          defender.attack_trigger_ids))
+            blows.append((self.defender, self.attacker, defender.attack))
         elif self.defender.player_id == state.current_player_id and self.attacker.kind == TargetKind.MINION:
-            # A Misdirected minion can hit its own active, armed hero.
-            # The hero retaliates but does not expend a weapon charge.
-            blows.append((self.defender, self.attacker, defender.attack, ()))
+            blows.append((self.defender, self.attacker, defender.attack))
 
         events = []
-        freeze_targets = []
-        for source, target, amount, triggers in blows:
-            damage_events = DamageEffect(
+        for source, target, amount in blows:
+            events.extend(DamageEffect(
                 target.player_id, amount, target_kind=target.kind.value,
                 target_id=target.entity_id, source_player_id=source.player_id,
                 source_id=source.entity_id,
-            ).apply(state)
-            events.extend(damage_events)
-            if "freeze_attack_target" in triggers and any(
-                event.event_type == "damage_dealt" for event in damage_events
-            ):
-                freeze_targets.append(target)
-
-        # A Water Elemental that dies in combat still dealt its counterblow.
-        # Shield-prevented damage doesn't freeze, and dead targets aren't frozen.
-        for target in freeze_targets:
-            events.extend(FreezeEffect(target.player_id, target.entity_id, target.kind.value).apply(state))
+            ).apply(state))
         return events

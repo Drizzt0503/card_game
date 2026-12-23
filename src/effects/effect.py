@@ -145,10 +145,17 @@ class DamageEffect(Effect):
         if self.source_id is not None and self.source_player_id is not None:
             source = next((m for m in state.player(self.source_player_id).board
                            if m.instance_id == self.source_id), None)
-            if source is not None and "stealth" in source.statuses:
-                source.statuses.remove("stealth")
-                events.append(Event("stealth_lost", target_player_id=self.source_player_id,
-                                    target_id=self.source_id))
+            if source is not None:
+                if "stealth" in source.statuses:
+                    source.statuses.remove("stealth")
+                    events.append(Event("stealth_lost", target_player_id=self.source_player_id,
+                                        target_id=self.source_id))
+                # Damage-source text applies even if the source is dying from
+                # simultaneous retaliation. Prevented damage returns earlier.
+                if self.target_kind == "minion" and target.alive and "poison_on_damage" in source.trigger_ids:
+                    events.extend(DestroyEffect(self.target_player_id, self.target_id).apply(state))
+                if "freeze_attack_target" in source.attack_trigger_ids:
+                    events.extend(FreezeEffect(self.target_player_id, self.target_id, self.target_kind).apply(state))
         return events
 
 

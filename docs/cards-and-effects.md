@@ -12,18 +12,18 @@
 
 ## 目前數量
 
-目前 registry 共有 349 個定義：
+目前 registry 共有 352 個定義：
 
 | 分類 | 數量 |
 |---|---:|
-| 可放入牌組 | 348 |
+| 可放入牌組 | 351 |
 | 不可收集幸運幣 | 1 |
-| 中立卡定義（含幸運幣） | 145 |
+| 中立卡定義（含幸運幣） | 146 |
 | 職業卡 | 依職業 21–24 張 |
-| 手下 | 200 |
-| 法術 | 137 |
+| 手下 | 202 |
+| 法術 | 138 |
 | 武器 | 12 |
-| 有 `effect_id` 的卡 | 226 |
+| 有 `effect_id` 的卡 | 227 |
 
 九個職業為：Druid、Hunter、Mage、Paladin、Priest、Rogue、Shaman、Warlock、Warrior。牌組從「中立卡 + 自己職業卡」中隨機產生 30 張。
 
@@ -317,3 +317,5 @@ CardInstance.cost_delta 個別記錄費用附魔，最低為 0，不改原始 Ca
 召喚位置：一般戰吼 Token 置於來源右側，奧妮克希亞與塞納留斯交替左右；法術與替敵方召喚置於該方右端。參考 [Blizzard Board Positioning](https://news.blizzard.com/en-us/article/21295165/what-sets-the-pros-apart-board-positioning)。
 
 連擊手下的目標規則由出牌前的 cards_played_this_turn 決定；未啟用連擊時不選目標。
+
+劇毒式傷害與水元素凍結由真正的傷害來源決定；背叛不加成施法者法術傷害，鄰接手下在同一批次受傷。
