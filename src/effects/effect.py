@@ -803,10 +803,11 @@ class RandomOtherFriendlyHealthBuffEffect(Effect):
 
 
 class ModifyManaEffect(Effect):
-    def __init__(self, player_id: int, amount: int, maximum: bool = False):
+    def __init__(self, player_id: int, amount: int, maximum: bool = False, fill: bool = False):
         self.player_id = player_id
         self.amount = amount
         self.maximum = maximum
+        self.fill = fill
 
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.player_id)
@@ -815,6 +816,8 @@ class ModifyManaEffect(Effect):
             # Empty crystals increase capacity, not available mana this turn.
             player.max_mana = max(0, min(MAX_MANA, player.max_mana + self.amount))
             amount = player.max_mana - before
+            if amount > 0 and self.fill:
+                player.mana = min(MAX_MANA - player.overload_locked, player.mana + amount)
             if amount < 0:
                 # Prefer losing an empty crystal. Preserve any temporary mana
                 # gained above permanent capacity (e.g. Innervate).

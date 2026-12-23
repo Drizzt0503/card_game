@@ -1,6 +1,7 @@
 """Choose One mode metadata and pure effect construction."""
 from ..domain.card import CardDefinition, ChoiceMode
-from ..effects.effect import BuffEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect
+from ..effects.composite import CompositeEffect
+from ..effects.effect import BuffEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect, ModifyManaEffect, SummonTokenEffect
 
 
 CLASSIC_CHOOSE_ONE_CARDS = [
@@ -25,6 +26,20 @@ CLASSIC_CHOOSE_ONE_CARDS = [
                    description_en="Choose: 5 damage to one minion, or 2 to enemy minions.",
                    choice_modes=(ChoiceMode("單體 5 傷害", "any_minion"),
                                  ChoiceMode("敵方群體 2 傷害", "no_target"))),
+    # VAN_EX1_160
+    CardDefinition("power_of_the_wild", "野性之力", 2, 0, 0, card_class="DRUID", rarity="COMMON",
+                   card_type="SPELL", effect_id="power_of_the_wild",
+                   description_zh="抉擇：友方手下 +1/+1，或召喚 3/2 獵豹。",
+                   description_en="Choose: Buff friendly minions +1/+1, or summon a 3/2 Panther.",
+                   choice_modes=(ChoiceMode("全部友方手下 +1/+1", "no_target"),
+                                 ChoiceMode("召喚 3/2 獵豹", "no_target"))),
+    # VAN_EX1_164
+    CardDefinition("nourish", "滋補術", 5, 0, 0, card_class="DRUID", rarity="RARE",
+                   card_type="SPELL", effect_id="nourish",
+                   description_zh="抉擇：獲得 2 顆法力水晶，或抽 3 張牌。",
+                   description_en="Choose: Gain 2 Mana Crystals, or draw 3 cards.",
+                   choice_modes=(ChoiceMode("獲得 2 顆滿水晶", "no_target"),
+                                 ChoiceMode("抽 3 張牌", "no_target"))),
 ]
 
 
@@ -44,4 +59,13 @@ def build_choose_one_effects(state, player_id, card, target, choice_index, posit
             BuffEffect(target.player_id, "minion", target.entity_id, health=4, status="taunt")]
     if card.card_id == "starfall":
         return [damage(5)] if choice_index == 0 else [DamageAllEnemyMinionsEffect(player_id, 2)]
+    if card.card_id == "power_of_the_wild":
+        if choice_index == 0:
+            return [CompositeEffect([BuffEffect(player_id, "minion", m.instance_id, attack=1, health=1)
+                                     for m in state.player(player_id).board])]
+        if len(state.player(player_id).board) >= 7:
+            raise ValueError("Requires room to summon a minion")
+        return [SummonTokenEffect(player_id, "panther")]
+    if card.card_id == "nourish":
+        return [ModifyManaEffect(player_id, 2, maximum=True, fill=True)] if choice_index == 0 else [DrawEffect(player_id, 3)]
     raise ValueError("Unimplemented Choose One card")

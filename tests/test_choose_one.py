@@ -82,3 +82,36 @@ class ChooseOneTests(unittest.TestCase):
         state = fixture("starfall")
         self.assertEqual([a for a in LegalActionGenerator().get_legal_actions(state, 0)
                           if isinstance(a, PlayCardAction)], [PlayCardAction(0, choice_index=1)])
+
+class ResourceChooseOneTests(unittest.TestCase):
+    def test_power_of_wild_full_board_only_allows_buff_mode(self):
+        state = fixture("power_of_the_wild")
+        state.current_player.board.extend(Minion.from_card(card("wisp", i)) for i in range(10, 17))
+        state.opponent.board.append(Minion.from_card(card("wisp", 30)))
+        actions = [a for a in LegalActionGenerator().get_legal_actions(state, 0) if isinstance(a, PlayCardAction)]
+        self.assertEqual(actions, [PlayCardAction(0, choice_index=0)])
+        GameEngine().apply_action(state, actions[0])
+        self.assertEqual([(m.attack, m.hp) for m in state.current_player.board], [(2, 2)]*7)
+        self.assertEqual(state.opponent.board[0].attack, 1)
+
+    def test_power_of_wild_panther(self):
+        state = fixture("power_of_the_wild")
+        GameEngine().apply_action(state, PlayCardAction(0, choice_index=1))
+        token = state.current_player.board[0]
+        self.assertEqual((token.card_id, token.attack, token.hp, token.tribe), ("panther", 3, 2, "BEAST"))
+
+    def test_nourish_fills_only_new_crystals_under_cap(self):
+        for initial, expected in ((5, (7, 2)), (9, (10, 5)), (10, (10, 5))):
+            state = fixture("nourish")
+            state.current_player.max_mana = initial
+            state.current_player.mana = initial
+            GameEngine().apply_action(state, PlayCardAction(0, choice_index=0))
+            self.assertEqual((state.current_player.max_mana, state.current_player.mana), expected)
+
+    def test_nourish_draw_three_separate_from_mana_gain(self):
+        state = fixture("nourish")
+        state.current_player.max_mana = 10
+        state.current_player.deck.cards.extend([card("wisp", 21), card("wisp", 22)])
+        GameEngine().apply_action(state, PlayCardAction(0, choice_index=1))
+        self.assertEqual(len(state.current_player.hand), 3)
+        self.assertEqual(state.current_player.mana, 5)

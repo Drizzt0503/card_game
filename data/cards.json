@@ -4829,5 +4829,71 @@
         "target_rule": "no_target"
       }
     ]
+  },
+  {
+    "card_id": "power_of_the_wild",
+    "name": "野性之力",
+    "cost": 2,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "COMMON",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "抉擇：友方手下 +1/+1，或召喚 3/2 獵豹。",
+    "description_en": "Choose: Buff friendly minions +1/+1, or summon a 3/2 Panther.",
+    "effect_id": "power_of_the_wild",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "全部友方手下 +1/+1",
+        "target_rule": "no_target"
+      },
+      {
+        "label": "召喚 3/2 獵豹",
+        "target_rule": "no_target"
+      }
+    ]
+  },
+  {
+    "card_id": "nourish",
+    "name": "滋補術",
+    "cost": 5,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "RARE",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "抉擇：獲得 2 顆法力水晶，或抽 3 張牌。",
+    "description_en": "Choose: Gain 2 Mana Crystals, or draw 3 cards.",
+    "effect_id": "nourish",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "獲得 2 顆滿水晶",
+        "target_rule": "no_target"
+      },
+      {
+        "label": "抽 3 張牌",
+        "target_rule": "no_target"
+      }
+    ]
   }
 ]
