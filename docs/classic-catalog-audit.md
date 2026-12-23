@@ -1,0 +1,34 @@
+# 2014 Classic 卡池稽核
+
+Blizzard 的 Classic 模式以 2014 年 6 月 1.0.0.5832 為基準（[官方說明](https://hearthstone.blizzard.com/en-us/news/23620129/introducing-the-core-set-and-classic-format)）。因此採用 2021 年推出該模式的 build 77662 的 `VANILLA` 實際卡牌資料，而不是今天的 Legacy/Core 數值。
+
+## 可重現的離線稽核
+
+資料來源是 [HearthstoneJSON](https://hearthstonejson.com/)，由遊戲資料轉換。下載至工作區外，腳本不需要網路，不將卡圖、原始卡牌文字或整份資料集放入 repository。
+
+```sh
+curl -fL https://api.hearthstonejson.com/v1/77662/enUS/cards.collectible.json -o /tmp/classic-77662.json
+python -m tools.audit_classic_catalog /tmp/classic-77662.json
+```
+
+本次來源檔 SHA-256：`6928f151922ff8110fb5762c502a8bd8e531ca7f7c93bd4c682e8d288af09b0b`。
+
+以 `set=VANILLA`、collectible=true、類型 Minion/Spell/Weapon 過濾，再使用標準化英文名稱比對本專案的 card_id。這個資料集有 382 筆符合條件的記錄，與官方宣傳所稱的 240 張原始卡不是相同統計口徑；此處只報告實際資料集的記錄數。
+
+## 2026-12-24 基準結果（功能 44 後）
+
+| 項目 | 數量 |
+|---|---:|
+| 可收集卡池 | 133 |
+| 該版 VANILLA 參考記錄 | 382 |
+| 可對應本專案卡牌 | 133 |
+| 參考卡牌尚未收錄 | 249 |
+| 靜態欄位不符 | 19 |
+| 稀有度不符 | 10 |
+| 種族不符 | 7 |
+| Mana 不符 | 1 |
+| 生命值不符 | 1 |
+
+這不是完整遊戲規則驗證。腳本只檢查可直接比對的 cost、class、type、tribe、spell power、rarity、基本 keywords 及手下攻擊/生命。武器 stats 存於 runtime Weapon，卡牌能力、時間順序、目標與觸發規則需要獨立遊戲測試。尚未實作的卡牌不會被加入可玩的牌組；優先完成現有卡牌與必要共用機制，再分批擴充卡池。
+
+下一步：修正種族、稀有度及 Mana/生命差異，檢查其對技能與牌組的影響。
