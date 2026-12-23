@@ -117,6 +117,14 @@ class DamageEffect(Effect):
                           target_player_id=self.target_player_id, source_id=self.source_id,
                           target_id=self.target_id, amount=0,
                           data={"target_kind": self.target_kind, "prevented": amount})]
+        if self.target_kind == "hero":
+            from ..secrets.engine import block_lethal_damage
+            blocked = block_lethal_damage(state, self.target_player_id, amount)
+            if blocked:
+                return blocked + [Event("damage_prevented", source_player_id=self.source_player_id,
+                                        target_player_id=self.target_player_id, source_id=self.source_id,
+                                        amount=0, data={"target_kind": "hero", "prevented": amount,
+                                                        "reason": "ice_block"})]
         target.take_damage(amount)
         events = [Event(
             event_type="damage_dealt",

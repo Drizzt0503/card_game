@@ -326,3 +326,56 @@ class CopyResurrectSecretTests(unittest.TestCase):
         EffectResolver().resolve(state, [SummonEffect(0, card("wisp", 10)), DestroyEffect(0, 10)])
         self.assertEqual(state.player(0).board, [])
         self.assertEqual([s.card_id for s in state.player(0).secrets], ["redemption"])
+
+class HeroDamageSecretTests(unittest.TestCase):
+    def prepare(self, name):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, 1)]
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_ice_block_prevents_fatal_damage_including_armor_and_grants_immunity(self):
+        from src.actions.action import EndTurnAction
+        state, engine = self.prepare("ice_block")
+        state.opponent.hero.hp = 4
+        state.opponent.hero.armor = 2
+        state.current_player.hand.add(card("fireball", 2))
+        state.current_player.hand.add(card("fireball", 3))
+        target = TargetRef(TargetKind.HERO, 0)
+        result = engine.apply_action_with_events(state, PlayCardAction(0, target))
+        self.assertEqual((state.opponent.hero.hp, state.opponent.hero.armor), (4, 2))
+        self.assertTrue(state.opponent.hero.ice_block_active)
+        self.assertIn("damage_prevented", [e.event_type for e in result.events])
+        self.assertEqual(state.opponent.secrets, [])
+        engine.apply_action(state, PlayCardAction(0, target))
+        self.assertEqual(state.opponent.hero.hp, 4)
+        engine.apply_action(state, EndTurnAction())
+        self.assertFalse(state.current_player.hero.ice_block_active)
+
+    def test_ice_block_nonfatal_damage_does_not_trigger(self):
+        state, engine = self.prepare("ice_block")
+        state.opponent.hero.hp = 7
+        state.current_player.hand.add(card("fireball", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+        self.assertEqual(state.opponent.hero.hp, 1)
+        self.assertEqual(len(state.opponent.secrets), 1)
+
+    def test_eye_for_an_eye_reflects_hero_damage_even_if_armor_absorbs(self):
+        state, engine = self.prepare("eye_for_an_eye")
+        state.opponent.hero.armor = 8
+        state.current_player.hand.add(card("fireball", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.opponent.hero.armor, 2)
+        self.assertEqual(state.current_player.hero.hp, 24)
+
+    def test_eye_for_an_eye_can_produce_mutual_lethal(self):
+        state, engine = self.prepare("eye_for_an_eye")
+        state.opponent.hero.hp = state.current_player.hero.hp = 6
+        state.current_player.hand.add(card("fireball", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+        self.assertTrue(state.game_over)
+        self.assertIsNone(state.winner_id)
+        self.assertEqual([p.hero.hp for p in state.players], [0, 0])

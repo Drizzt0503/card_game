@@ -41,7 +41,7 @@ def hero_info(hero: Hero) -> CoreHero:
     weapon = hero.weapon
     weapon_info = CoreWeapon(weapon.weapon_id, weapon.name, weapon.attack, weapon.durability, weapon.heal_on_attack, weapon.windfury, weapon.attack_loss_on_minion, weapon.immune_while_attacking) if weapon else None
     return CoreHero(hero.hp, hero.max_hp, hero.armor, hero.attack, hero.temporary_attack,
-                    hero.hero_power_used, hero.hero_attack_used, tuple(sorted(hero.statuses)), weapon_info,
+                    hero.hero_power_used, hero.hero_attack_used, tuple(sorted(hero.statuses | ({"immune"} if hero.ice_block_active else set()))), weapon_info,
                     max(hero.attacks_made, int(hero.hero_attack_used)), hero.attacks_remaining)
 
 

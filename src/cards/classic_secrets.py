@@ -59,6 +59,16 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="redemption",
                    description_zh="秘密：友方手下死亡時，將其以 1 生命復活。",
                    description_en="Secret: Return a friendly minion to life with 1 Health."),
+    # VAN_EX1_132
+    CardDefinition("eye_for_an_eye", "以眼還眼", 1, 0, 0, card_class="PALADIN", rarity="COMMON",
+                   card_type="SPELL", effect_id="eye_for_an_eye",
+                   description_zh="秘密：英雄受到傷害時，對敵方英雄造成等量傷害。",
+                   description_en="Secret: Deal equal damage to the enemy hero when yours is damaged."),
+    # VAN_EX1_295
+    CardDefinition("ice_block", "寒冰屏障", 3, 0, 0, card_class="MAGE", rarity="EPIC",
+                   card_type="SPELL", effect_id="ice_block",
+                   description_zh="秘密：擋下英雄的致死傷害，本回合免疫。",
+                   description_en="Secret: Prevent fatal damage to your hero and grant immunity this turn."),
 ]
 
 

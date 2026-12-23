@@ -133,7 +133,7 @@ MINION_PLAY_REACTIONS = {"snipe": _snipe, "repentance": _repentance, "mirror_ent
 
 
 def is_secret(card_id: str) -> bool:
-    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id in {"counterspell", "redemption"}
+    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id in {"counterspell", "redemption", "ice_block", "eye_for_an_eye"}
 
 
 def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
@@ -199,3 +199,38 @@ def death_secret_reactions(state: GameState, event: Event) -> list[Effect]:
     owner_id = event.source_player_id
     return [RedemptionEffect(owner_id, secret, event.card_id)
             for secret in state.player(owner_id).secrets if secret.card_id == "redemption"]
+
+
+def block_lethal_damage(state: GameState, owner_id: int, amount: int) -> list[Event]:
+    """Ice Block intervenes before the lethal blow touches Health or Armor."""
+    player = state.player(owner_id)
+    if not player.hero.alive or owner_id == state.current_player_id or amount < player.hero.hp + player.hero.armor:
+        return []
+    for secret in player.secrets:
+        if secret.card_id == "ice_block":
+            events = RevealSecretEffect(owner_id, secret).apply(state)
+            player.hero.ice_block_active = True
+            events.append(Event("immune_granted", target_player_id=owner_id, data={"reason": "ice_block"}))
+            return events
+    return []
+
+
+class EyeForEyeEffect(Effect):
+    def __init__(self, owner_id, secret, amount):
+        self.owner_id, self.secret, self.amount = owner_id, secret, amount
+
+    def apply(self, state):
+        if self.secret not in state.player(self.owner_id).secrets:
+            return []
+        return (RevealSecretEffect(self.owner_id, self.secret).apply(state)
+                + DamageEffect(1-self.owner_id, self.amount, target_kind="hero",
+                               source_player_id=self.owner_id, source_id=self.secret.instance_id).apply(state))
+
+
+def hero_damage_secret_reactions(state: GameState, event: Event) -> list[Effect]:
+    if (event.event_type != "damage_dealt" or event.data.get("target_kind") != "hero"
+            or event.target_player_id == state.current_player_id or not event.amount):
+        return []
+    owner_id = event.target_player_id
+    return [EyeForEyeEffect(owner_id, secret, event.amount)
+            for secret in state.player(owner_id).secrets if secret.card_id == "eye_for_an_eye"]

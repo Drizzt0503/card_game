@@ -14,6 +14,7 @@ class Hero:
     statuses: set[str] = field(default_factory=set)
     attacks_made: int = 0
     is_attacking: bool = False
+    ice_block_active: bool = False
 
     @property
     def attack(self) -> int:
@@ -34,7 +35,7 @@ class Hero:
 
     @property
     def immune(self) -> bool:
-        return "immune" in self.statuses or bool(
+        return self.ice_block_active or "immune" in self.statuses or bool(
             self.is_attacking and self.weapon and self.weapon.immune_while_attacking)
 
     @property

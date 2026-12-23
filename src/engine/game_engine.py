@@ -261,6 +261,10 @@ class GameEngine:
         if not all(player.alive for player in state.players):
             return end_logs
         self._resolve(state, [ThawEffect(ending_player.player_id)], stream)
+        for player in state.players:
+            if player.hero.ice_block_active:
+                player.hero.ice_block_active = False
+                stream.append(Event("immune_expired", target_player_id=player.player_id, data={"reason": "ice_block"}))
         ending_player.cards_played_this_turn = 0
         state.current_player_id = 1 - state.current_player_id
         state.turn_number += 1
