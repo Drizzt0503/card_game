@@ -40,6 +40,7 @@ from .classic_timed_spells import CLASSIC_TIMED_SPELLS
 from .classic_misc_spells import CLASSIC_MISC_SPELLS
 from .classic_transform_cards import CLASSIC_TRANSFORM_CARDS
 from .classic_extra_listeners import CLASSIC_EXTRA_LISTENERS
+from .classic_combat_auras import CLASSIC_COMBAT_AURAS
 
 
 CARD_DEFINITIONS = [
@@ -349,6 +350,7 @@ CARD_DEFINITIONS.extend(CLASSIC_TIMED_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_MISC_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_TRANSFORM_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_EXTRA_LISTENERS)
+CARD_DEFINITIONS.extend(CLASSIC_COMBAT_AURAS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

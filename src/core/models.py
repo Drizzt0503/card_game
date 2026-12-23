@@ -68,6 +68,8 @@ class CoreWeapon:
     windfury: bool = False
     attack_loss_on_minion: bool = False
     immune_while_attacking: bool = False
+    base_attack: int | None = None
+    aura_attack: int = 0
 
 
 @dataclass(frozen=True)

@@ -258,7 +258,7 @@ class EquipWeaponEffect(Effect):
         hero.weapon = self.weapon
         # A new weapon does not reset the hero's once-per-turn attack.
         return events + [Event("weapon_equipped", target_player_id=self.player_id,
-                               amount=self.weapon.attack,
+                               amount=self.weapon.effective_attack,
                                data={"weapon_id": self.weapon.weapon_id})]
 
 
@@ -272,7 +272,9 @@ class ModifyWeaponEffect(Effect):
         weapon = state.player(self.player_id).hero.weapon
         if weapon is None:
             return []
-        weapon.attack = max(0, weapon.attack + self.attack)
+        weapon.attack += self.attack
+        if not weapon.attack_loss_on_minion:
+            weapon.attack = max(0,weapon.attack)
         weapon.durability = max(0, weapon.durability + self.durability)
         events = [Event("weapon_modified", target_player_id=self.player_id,
                         amount=self.attack)] if self.attack else []

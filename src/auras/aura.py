@@ -68,6 +68,9 @@ class AuraStateCheck:
                     # Removing a health aura caps health, it is not damage.
                     minion.hp = min(minion.hp, minion.max_hp)
                 apply_dynamic_attack(minion)
+            if player.hero.weapon is not None:
+                player.hero.weapon.aura_attack = 2 * sum(
+                    m.enraged and "enrage_weapon_attack_2" in m.aura_ids for m in player.board)
 
 
 def recalculate_auras(state: GameState) -> None:

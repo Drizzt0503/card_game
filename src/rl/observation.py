@@ -71,7 +71,7 @@ _PUBLIC_EVENTS = frozenset({
     "charge_granted", "windfury_granted", "attack_set", "health_multiplied", "minion_stolen",
     "minion_return_failed", "minion_returned", "corrupted", "frozen", "thawed",
     "freeze_all_enemy_minions", "minion_transformed", "minion_silenced", "buffed", "mana_modified", "cost_modifier_set",
-    "destroyed", "deathrattle_granted", "health_set", "spell_power_granted", "overload_queued", "overload_locked",
+    "destroyed", "deathrattle_granted", "attack_trigger_granted", "health_set", "spell_power_granted", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
 _PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed", "spell_return_queued", "spell_returned"})

@@ -461,3 +461,5 @@ PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不
 `damage_floor_turn` 為公開玩家欄位，代表命令之吼保護的遊戲回合；沒有保護時為 None。手下 statuses 包含尚未結束的回合效果。
 
 `pending_spell_returns` 暴露已公開打出的待回手法術；保留原 instance ID，結束回合後回手。被照明彈移除的秘密僅公開數量，不公開卡牌身份。
+
+武器的 `attack` 是目前有效攻擊，`base_attack` 與 `aura_attack` 分別為基礎與持續光環加成。

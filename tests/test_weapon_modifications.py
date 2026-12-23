@@ -36,15 +36,16 @@ class WeaponModificationTests(unittest.TestCase):
         engine.apply_action(state, HeroAttackAction("hero"))
         self.assertIsNone(state.current_player.hero.weapon)
 
-    def test_gorehowl_breaks_at_zero_attack(self):
+    def test_gorehowl_remains_equipped_at_zero_attack(self):
         state = fixture("gorehowl")
         engine = GameEngine()
         engine.apply_action(state, PlayCardAction(0))
         state.current_player.hero.weapon.attack = 1
         state.opponent.board.append(Minion.from_card(CardInstance(2, CARD_REGISTRY["wisp"])))
         result = engine.apply_action_with_events(state, HeroAttackAction("minion:0"))
-        self.assertIsNone(state.current_player.hero.weapon)
-        self.assertIn("weapon_destroyed", [e.event_type for e in result.events])
+        self.assertEqual(state.current_player.hero.weapon.effective_attack, 0)
+        self.assertEqual(state.current_player.hero.weapon.durability, 1)
+        self.assertNotIn("weapon_destroyed", [e.event_type for e in result.events])
 
     def test_upgrade_modifies_existing_weapon_without_resetting_attack_budget(self):
         state = fixture("upgrade")

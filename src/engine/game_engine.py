@@ -1,5 +1,6 @@
 from ..effects.timed import ExpireConcealEffect, ExpireTurnEffects, ReturnQueuedSpellsEffect
 from ..effects.control import ReturnTemporaryControlEffect
+from ..triggers.attack_reactions import attack_reactions
 import random
 from dataclasses import dataclass
 
@@ -250,6 +251,7 @@ class GameEngine:
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
         target = next((m for m in state.player(defender.player_id).board if m.instance_id == defender.entity_id), None)
+        reaction_events.extend(self._resolve(state, attack_reactions(state,attacker_ref), stream))
         reaction_events.extend(self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream))
         if target is None:
             events = [f"{attacker.name} 攻擊英雄，造成 {attacker.attack} 點傷害"]
@@ -258,7 +260,7 @@ class GameEngine:
         attacker.attacks_made += 1
         attacker.attacks_remaining = max(0, attacker.attack_limit - attacker.attacks_made)
         attacker.can_attack = attacker.attacks_remaining > 0 and "frozen" not in attacker.statuses
-        return self._secret_logs(reaction_events) + events
+        return self._secret_logs(reaction_events) + self._draw_logs(state,reaction_events) + events
 
     def _resolve_attack_secrets(self, state: GameState, attacker: TargetRef,
                                 defender: TargetRef, stream: list[Event]) -> tuple[list[Event], TargetRef]:
@@ -352,7 +354,7 @@ class GameEngine:
         if striking_weapon is not None and hero.weapon is striking_weapon:
             weapon = striking_weapon
             if weapon.attack_loss_on_minion and defender.kind == TargetKind.MINION:
-                weapon.attack = max(0, weapon.attack - 1)
+                weapon.attack -= 1
                 stream.append(Event("weapon_modified", target_player_id=player.player_id, amount=-1))
             else:
                 weapon.lose_durability()

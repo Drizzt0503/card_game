@@ -54,7 +54,7 @@ class RaiderEffect(Effect):
         weapon = state.player(self.owner).hero.weapon
         if weapon is None:
             return []
-        return BuffEffect(self.owner, "minion", self.source_id, attack=weapon.attack).apply(state)
+        return BuffEffect(self.owner, "minion", self.source_id, attack=weapon.effective_attack).apply(state)
 
 
 def register_classic_weapon_battlecries(registry):

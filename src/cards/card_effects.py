@@ -49,6 +49,7 @@ from .classic_death_enchantments import register_classic_death_enchantments
 from .classic_timed_spells import register_classic_timed_spells
 from .classic_misc_spells import register_classic_misc_spells
 from .classic_transform_cards import register_classic_transform_cards
+from .classic_combat_auras import register_classic_combat_auras
 from ..effects.minion_copy import CopyMinionEffect
 from .play_rules import effective_target_rule
 
@@ -364,3 +365,4 @@ register_classic_death_enchantments(EFFECT_BUILDERS)
 register_classic_timed_spells(EFFECT_BUILDERS)
 register_classic_misc_spells(EFFECT_BUILDERS)
 register_classic_transform_cards(EFFECT_BUILDERS)
+register_classic_combat_auras(EFFECT_BUILDERS)

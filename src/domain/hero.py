@@ -18,7 +18,7 @@ class Hero:
 
     @property
     def attack(self) -> int:
-        return (self.weapon.attack if self.weapon else 0) + self.temporary_attack
+        return (self.weapon.effective_attack if self.weapon else 0) + self.temporary_attack
 
     @property
     def attack_limit(self) -> int:

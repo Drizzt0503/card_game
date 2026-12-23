@@ -24,7 +24,7 @@ def effective_card_cost(state: GameState, player_id: int, card: CardInstance) ->
         elif card.card_id == "molten_giant":
             cost -= max(0, player.hero.max_hp - player.hero.hp)
         elif card.card_id == "dread_corsair" and player.hero.weapon is not None:
-            cost -= player.hero.weapon.attack
+            cost -= player.hero.weapon.effective_attack
     elif kind == "SPELL":
         from ..secrets.engine import is_secret
         player = state.player(player_id)

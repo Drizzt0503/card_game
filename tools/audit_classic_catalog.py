@@ -15,7 +15,8 @@ KEYWORDS = frozenset({"charge", "taunt", "divine_shield", "windfury", "stealth",
 
 
 def normalized_id(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "")).strip("_")
+    normalized = re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "")).strip("_")
+    return {"si_7_agent": "si7_agent"}.get(normalized, normalized)
 
 
 def audit(local_cards, reference_cards):

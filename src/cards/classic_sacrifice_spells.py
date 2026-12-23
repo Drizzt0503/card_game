@@ -34,7 +34,7 @@ class BladeFlurryEffect(Effect):
         weapon = state.player(self.owner).hero.weapon
         if weapon is None:
             return []
-        amount = weapon.attack
+        amount = weapon.effective_attack
         return DestroyWeaponEffect(self.owner).apply(state) + DamageAllEnemiesEffect(self.owner, amount).apply(state)
 
 

@@ -24,7 +24,7 @@ def render(state: GameState) -> str:
     enemy = state.opponent
     hero_power = hero_power_for(current.player_class)
     enemy_weapon = (
-        f"{enemy.hero.weapon.name} {enemy.hero.weapon.attack}/{enemy.hero.weapon.durability}"
+        f"{enemy.hero.weapon.name} {enemy.hero.weapon.effective_attack}/{enemy.hero.weapon.durability}"
         if enemy.hero.weapon else "無"
     )
     lines = [
@@ -34,7 +34,7 @@ def render(state: GameState) -> str:
         f"對手 {enemy.name} ({enemy.player_class}): Hero {enemy.hero.hp}/{enemy.hero.max_hp} | Armor: {enemy.hero.armor} | Attack: {enemy.hero.attack} | 武器: {enemy_weapon} | 狀態: {format_statuses(enemy.hero.statuses)} | 手牌 {len(enemy.hand)} | 牌庫 {len(enemy.deck)}",
         "-" * 60,
         f"你的 Hero: {current.hero.hp}/{current.hero.max_hp} | Armor: {current.hero.armor} | Attack: {current.hero.attack} | 狀態: {format_statuses(current.hero.statuses)}",
-        f"武器: {current.hero.weapon.name + ' ' + str(current.hero.weapon.attack) + '/' + str(current.hero.weapon.durability) if current.hero.weapon else '無'}",
+        f"武器: {current.hero.weapon.name + ' ' + str(current.hero.weapon.effective_attack) + '/' + str(current.hero.weapon.durability) if current.hero.weapon else '無'}",
         f"Mana: {current.mana}/{current.max_mana} | Hero Power: {'已使用' if current.hero.hero_power_used else '可使用'}",
         f"你的牌庫: {len(current.deck)} 張 | 手牌: {len(current.hand)} 張 | 場上: {len(current.board)}/7",
         "",
