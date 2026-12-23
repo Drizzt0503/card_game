@@ -31,6 +31,7 @@ from .classic_conditional_damage import CLASSIC_CONDITIONAL_DAMAGE
 from .classic_random_spells import CLASSIC_RANDOM_SPELLS
 from .classic_sacrifice_spells import CLASSIC_SACRIFICE_SPELLS
 from .classic_deck_resources import CLASSIC_DECK_RESOURCES
+from .classic_summon_cards import CLASSIC_SUMMON_CARDS
 
 
 CARD_DEFINITIONS = [
@@ -331,6 +332,7 @@ CARD_DEFINITIONS.extend(CLASSIC_CONDITIONAL_DAMAGE)
 CARD_DEFINITIONS.extend(CLASSIC_RANDOM_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_SACRIFICE_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_DECK_RESOURCES)
+CARD_DEFINITIONS.extend(CLASSIC_SUMMON_CARDS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

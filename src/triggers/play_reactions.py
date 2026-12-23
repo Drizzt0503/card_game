@@ -44,7 +44,7 @@ def play_reactions(state: GameState, event: Event) -> list[Effect]:
             if is_spell and "generate_fireball_on_spell" in triggers:
                 effects.append(GenerateCardEffect(player.player_id, CARD_REGISTRY["fireball"]))
             if is_spell and "summon_apprentice_on_spell" in triggers:
-                effects.append(SummonTokenEffect(player.player_id, "violet_apprentice"))
+                effects.append(SummonTokenEffect(player.player_id, "violet_apprentice", minion.instance_id))
     return effects
 
 

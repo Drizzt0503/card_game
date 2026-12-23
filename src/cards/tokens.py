@@ -81,6 +81,13 @@ TOKEN_DEFINITIONS = {
     "worthless_imp": CardDefinition("worthless_imp", "無用的小鬼", 1, 1, 1, tribe="DEMON", card_class="WARLOCK", rarity="TOKEN", collectible=False),
     "shadow_of_nothing": CardDefinition("shadow_of_nothing", "虛無之影", 0, 0, 1, card_class="PRIEST", rarity="TOKEN", collectible=False),
 
+    "squire": CardDefinition("squire", "侍從", 1, 2, 2, rarity="TOKEN", collectible=False),
+    "whelp": CardDefinition("whelp", "幼龍", 1, 1, 1, tribe="DRAGON", rarity="TOKEN", collectible=False),
+    "hound": CardDefinition("hound", "獵犬", 1, 1, 1, tribe="BEAST", card_class="HUNTER", rarity="TOKEN",
+                           collectible=False, initial_statuses=("charge",)),
+    "taunt_treant": CardDefinition("taunt_treant", "樹人", 2, 2, 2, card_class="DRUID", rarity="TOKEN",
+                                   collectible=False, initial_statuses=("taunt",)),
+
 }
 
 

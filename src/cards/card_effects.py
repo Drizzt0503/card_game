@@ -41,6 +41,7 @@ from .classic_conditional_damage import register_classic_conditional_damage
 from .classic_random_spells import register_classic_random_spells
 from .classic_sacrifice_spells import register_classic_sacrifice_spells
 from .classic_deck_resources import register_classic_deck_resources
+from .classic_summon_cards import register_classic_summon_cards
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -159,7 +160,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "darkscale_healer":
         return [HealAllFriendlyCharactersEffect(player_id, 2)]
     if definition.effect_id == "dragonling_mechanic":
-        return [SummonTokenEffect(player_id, "mechanical_dragonling")]
+        return [SummonTokenEffect(player_id, "mechanical_dragonling", card.instance_id)]
     if definition.effect_id in {"gnomish_inventor", "novice_engineer"}:
         return [DrawEffect(player_id)]
     if definition.effect_id == "ironforge_rifleman":
@@ -168,9 +169,9 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(TargetRef(TargetKind.HERO, 1 - player_id), 3, player_id,
                                     spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "murloc_tidehunter":
-        return [SummonTokenEffect(player_id, "murloc_raider")]
+        return [SummonTokenEffect(player_id, "murloc_raider", card.instance_id)]
     if definition.effect_id == "razorfen_hunter":
-        return [SummonTokenEffect(player_id, "boar")]
+        return [SummonTokenEffect(player_id, "boar", card.instance_id)]
     if definition.effect_id == "shattered_sun_cleric":
         return [BuffEffect(target.player_id, "minion", target.entity_id, attack=1, health=1)]
     if definition.effect_id == "stormpike_commando":
@@ -342,3 +343,4 @@ register_classic_conditional_damage(EFFECT_BUILDERS)
 register_classic_random_spells(EFFECT_BUILDERS)
 register_classic_sacrifice_spells(EFFECT_BUILDERS)
 register_classic_deck_resources(EFFECT_BUILDERS)
+register_classic_summon_cards(EFFECT_BUILDERS)

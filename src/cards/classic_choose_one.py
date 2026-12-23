@@ -61,6 +61,13 @@ CLASSIC_CHOOSE_ONE_CARDS = [
                    description_en="Choose: Draw two cards, or heal for 5.",
                    choice_modes=(ChoiceMode("抽 2 張牌", "no_target"),
                                  ChoiceMode("恢復 5 生命", "any_character"))),
+    # VAN_EX1_573
+    CardDefinition("cenarius", "塞納留斯", 9, 5, 8, card_class="DRUID", rarity="LEGENDARY",
+                   effect_id="cenarius", description_zh="抉擇：其他友方手下 +2/+2，或召喚兩個 2/2 嘲諷樹人。",
+                   description_en="Choose: Buff other friendly minions +2/+2, or summon two 2/2 Taunt Treants.",
+                   choice_modes=(ChoiceMode("其他友方手下 +2/+2", "no_target"),
+                                 ChoiceMode("召喚兩個樹人", "no_target"))),
+
 ]
 
 
@@ -95,6 +102,14 @@ def build_choose_one_effects(state, player_id, card, target, choice_index, posit
                                         target_id=target.entity_id, source_player_id=player_id,
                                         source_id=card.instance_id) if choice_index == 0
                            else SilenceEffect(target.player_id, target.entity_id))
+        return effects
+    if card.card_id == "cenarius":
+        effects = [SummonEffect(player_id, card, position)]
+        if choice_index == 0:
+            effects.append(BuffFriendlyBoardEffect(player_id, attack=2, health=2, exclude_id=card.instance_id))
+        else:
+            effects.extend(SummonTokenEffect(player_id, "taunt_treant", card.instance_id, left=left)
+                           for left in (False, True))
         return effects
     if card.card_id == "ancient_of_war":
         effect = (BuffEffect(player_id, "minion", card.instance_id, attack=5) if choice_index == 0

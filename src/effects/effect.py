@@ -55,15 +55,20 @@ class SummonEffect(Effect):
 
 class SummonTokenEffect(Effect):
     """Create a token at resolution time, not when building legal actions."""
-    def __init__(self, player_id: int, token_id: str):
+    def __init__(self, player_id: int, token_id: str, anchor_id: int | None = None, *, left: bool = False):
         self.player_id = player_id
         self.definition = TOKEN_DEFINITIONS[token_id]
+        self.anchor_id = anchor_id
+        self.left = left
 
     def apply(self, state: GameState) -> list[Event]:
         if len(state.player(self.player_id).board) >= 7:
             return []
         card = CardInstance(state.allocate_entity_id(), self.definition)
-        return SummonEffect(self.player_id, card).apply(state)
+        board = state.player(self.player_id).board
+        position = next((i + (not self.left) for i, m in enumerate(board)
+                         if m.instance_id == self.anchor_id), None)
+        return SummonEffect(self.player_id, card, position).apply(state)
 
 
 class DamageEffect(Effect):
@@ -793,17 +798,18 @@ class BuffEffect(Effect):
 
 class BuffFriendlyBoardEffect(Effect):
     """Resolve the board at execution, after any pre-spell summon triggers."""
-    def __init__(self, player_id, attack=0, health=0, temporary=False, tribe=None):
+    def __init__(self, player_id, attack=0, health=0, temporary=False, tribe=None, exclude_id=None):
         self.player_id = player_id
         self.attack = attack
         self.health = health
         self.temporary = temporary
         self.tribe = tribe
+        self.exclude_id = exclude_id
 
     def apply(self, state: GameState) -> list[Event]:
         events = []
         for minion in state.player(self.player_id).board:
-            if minion.alive and (self.tribe is None or self.tribe == minion.tribe):
+            if minion.alive and minion.instance_id != self.exclude_id and (self.tribe is None or self.tribe == minion.tribe):
                 events.extend(BuffEffect(self.player_id, "minion", minion.instance_id,
                                          attack=self.attack, health=self.health,
                                          temporary=self.temporary).apply(state))

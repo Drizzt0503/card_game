@@ -31,7 +31,7 @@ def end_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
         if "end_turn_draw" in triggers:
             add(DrawEffect(owner))
         if "end_turn_summon_gnoll" in triggers:
-            add(SummonTokenEffect(owner, "gnoll"))
+            add(SummonTokenEffect(owner, "gnoll", minion.instance_id))
         if "end_turn_damage_all_other_2" in triggers:
             add(DamageAllOtherCharactersEffect(owner, minion.instance_id, 2))
         if "end_turn_random_enemy_damage_8" in triggers:
