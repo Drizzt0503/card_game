@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ..domain.game_state import GameState
+from .classic_stat_auras import apply_classic_stat_auras
 
 
 class AuraStateCheck:
@@ -15,6 +16,7 @@ class AuraStateCheck:
 
         for player in state.players:
             for source in player.board:
+                apply_classic_stat_auras(state, player, source)
                 if "buff_other_minions_attack_health" in source.aura_ids:
                     for target in player.board:
                         if target is not source:

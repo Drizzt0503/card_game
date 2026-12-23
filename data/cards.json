@@ -6014,5 +6014,111 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "old_murk_eye",
+    "name": "老瞎眼",
+    "cost": 4,
+    "attack": 2,
+    "health": 4,
+    "tribe": "MURLOC",
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "衝鋒。場上每個其他魚人使其 +1 攻擊。",
+    "description_en": "Charge. Gain +1 Attack for every other Murloc on the board.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [
+      "charge"
+    ],
+    "spell_power": 0,
+    "aura_ids": [
+      "self_attack_per_other_murloc"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "dire_wolf_alpha",
+    "name": "恐狼首領",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "tribe": "BEAST",
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "兩側手下 +1 攻擊。",
+    "description_en": "Adjacent minions have +1 Attack.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [
+      "buff_adjacent_attack_1"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "murloc_warleader",
+    "name": "魚人隊長",
+    "cost": 3,
+    "attack": 3,
+    "health": 3,
+    "tribe": "MURLOC",
+    "card_class": "NEUTRAL",
+    "rarity": "EPIC",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "全部其他魚人 +2/+1。",
+    "description_en": "All other Murlocs have +2/+1.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [
+      "buff_all_other_murlocs_attack_health"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "southsea_captain",
+    "name": "南海船長",
+    "cost": 3,
+    "attack": 3,
+    "health": 3,
+    "tribe": "PIRATE",
+    "card_class": "NEUTRAL",
+    "rarity": "EPIC",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "你的其他海盜 +1/+1。",
+    "description_en": "Your other Pirates have +1/+1.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [
+      "buff_other_friendly_pirates"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]
