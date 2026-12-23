@@ -4567,5 +4567,30 @@
     "attack_trigger_ids": [],
     "overload": 1,
     "durability": 3
+  },
+  {
+    "card_id": "doomhammer",
+    "name": "末日錘",
+    "cost": 5,
+    "attack": 2,
+    "health": 0,
+    "tribe": null,
+    "card_class": "SHAMAN",
+    "rarity": "EPIC",
+    "card_type": "WEAPON",
+    "collectible": true,
+    "description_zh": "風怒。超載：(2)。",
+    "description_en": "Windfury. Overload: (2).",
+    "effect_id": "doomhammer",
+    "target_rule": "no_target",
+    "initial_statuses": [
+      "windfury"
+    ],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 2,
+    "durability": 8
   }
 ]

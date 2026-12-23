@@ -150,8 +150,8 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
         hero = player.hero
         if hero.attack <= 0:
             raise InvalidAction("Hero 沒有攻擊力，無法攻擊", "HERO_CANNOT_ATTACK")
-        if hero.hero_attack_used:
-            raise InvalidAction("Hero 本回合已經攻擊過", "HERO_CANNOT_ATTACK")
+        if hero.attacks_remaining <= 0:
+            raise InvalidAction("Hero 本回合已用完攻擊次數", "HERO_CANNOT_ATTACK")
         if "frozen" in hero.statuses:
             raise InvalidAction("Hero 被凍結，無法攻擊", "HERO_CANNOT_ATTACK")
         return PreparedAction(attack_target=_attack_target(state.opponent, action.target))

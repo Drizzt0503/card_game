@@ -715,7 +715,7 @@ class ThawEffect(Effect):
         player = state.player(self.player_id)
         events = []
         hero = player.hero
-        if hero.alive and "frozen" in hero.statuses and not hero.hero_attack_used:
+        if hero.alive and "frozen" in hero.statuses and hero.attacks_remaining > 0:
             hero.statuses.remove("frozen")
             events.append(Event("thawed", target_player_id=self.player_id))
         for minion in player.board:

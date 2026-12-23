@@ -20,7 +20,7 @@ class ClassicWeaponStatsTests(unittest.TestCase):
         expected = {
             "fiery_war_axe": (3, 2), "arcanite_reaper": (5, 2),
             "lights_justice": (1, 4), "truesilver_champion": (4, 2),
-            "assassins_blade": (3, 4), "stormforged_axe": (2, 3),
+            "assassins_blade": (3, 4), "stormforged_axe": (2, 3), "doomhammer": (2, 8),
         }
         self.assertEqual(set(WEAPON_PROFILES), set(expected))
         for card_id, stats in expected.items():
@@ -35,7 +35,7 @@ class ClassicWeaponStatsTests(unittest.TestCase):
                 GameEngine().apply_action(state, PlayCardAction(0))
                 weapon = state.current_player.hero.weapon
                 self.assertEqual((weapon.attack, weapon.durability), stats)
-                self.assertEqual(state.current_player.overload_pending, 1 if card_id == "stormforged_axe" else 0)
+                self.assertEqual(state.current_player.overload_pending, {"stormforged_axe": 1, "doomhammer": 2}.get(card_id, 0))
 
     def test_audit_checks_weapon_durability_and_overload(self):
         definition = CARD_REGISTRY["stormforged_axe"]

@@ -14,6 +14,11 @@ CLASSIC_WEAPON_CARDS = [
                    card_type="WEAPON", effect_id="stormforged_axe", durability=3, overload=1,
                    description_zh="2 攻擊力，3 耐久度。超載：(1)。",
                    description_en="2 Attack, 3 Durability. Overload: (1)."),
+    # VAN_EX1_567
+    CardDefinition("doomhammer", "末日錘", 5, 2, 0, card_class="SHAMAN", rarity="EPIC",
+                   card_type="WEAPON", effect_id="doomhammer", durability=8, overload=2,
+                   initial_statuses=("windfury",), description_zh="風怒。超載：(2)。",
+                   description_en="Windfury. Overload: (2)."),
 ]
 
 
@@ -24,6 +29,7 @@ WEAPON_PROFILES = {
     "truesilver_champion": ("Truesilver Champion", 2),
     "assassins_blade": ("Assassin's Blade", 0),
     "stormforged_axe": ("Stormforged Axe", 0),
+    "doomhammer": ("Doomhammer", 0),
 }
 
 
@@ -32,7 +38,8 @@ def _equip(state, player_id, card, target, rng):
     name, heal_on_attack = WEAPON_PROFILES[card.card_id]
     return [EquipWeaponEffect(player_id, Weapon(card.card_id, name,
                                                definition.attack, definition.durability,
-                                               heal_on_attack=heal_on_attack))]
+                                               heal_on_attack=heal_on_attack,
+                                               windfury="windfury" in definition.initial_statuses))]
 
 
 def register_classic_weapons(registry):

@@ -59,6 +59,7 @@ class CoreWeapon:
     attack: int
     durability: int
     heal_on_attack: int = 0
+    windfury: bool = False
 
 
 @dataclass(frozen=True)
@@ -72,6 +73,8 @@ class CoreHero:
     hero_attack_used: bool
     statuses: tuple[str, ...]
     weapon: CoreWeapon | None
+    attacks_made: int = 0
+    attacks_remaining: int = 1
 
 
 @dataclass(frozen=True)

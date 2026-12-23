@@ -259,7 +259,7 @@ class GameEngine:
         else:
             events = [f"{player.name} 的 Hero 攻擊 {target.name}，互相造成傷害"]
 
-        hero.hero_attack_used = True
+        hero.record_attack()
         if hero.weapon is not None:
             hero.weapon.lose_durability()
             weapon = hero.weapon
@@ -289,6 +289,7 @@ class GameEngine:
         player.mana = player.max_mana - player.overload_locked
         player.hero.hero_power_used = False
         player.hero.hero_attack_used = False
+        player.hero.attacks_made = 0
         player.hero.temporary_attack = 0
         stream.append(Event("turn_started", source_player_id=player_id,
                             data={"turn_number": state.turn_number, "mana": player.mana}))

@@ -52,7 +52,7 @@ class RuleBasedAgent(AIAgent):
 
         if (
             player.hero.attack > 0
-            and not player.hero.hero_attack_used
+            and player.hero.attacks_remaining > 0
             and "frozen" not in player.hero.statuses
             and not taunts
         ):
