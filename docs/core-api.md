@@ -436,3 +436,5 @@ CardInfo.cost 為牌局中該卡實際費用（包含附魔且最低 0），牌�
 CardInfo.durability 提供武器原始牌面耐久度；CoreWeapon.durability 則提供裝備後的目前耐久度。
 
 CoreHero.attacks_made / attacks_remaining 提供英雄本回合攻擊次數，CoreWeapon.windfury 為武器風怒。hero_attack_used 保留相容性（表示已攻擊過至少一次），不應當作唯一合法性判斷。
+
+CoreWeapon.immune_while_attacking 說明武器的攻擊免疫能力；damage_prevented 是免疫擋下傷害的公開事件，不會假報 damage_dealt。

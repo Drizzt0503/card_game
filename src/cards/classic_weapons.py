@@ -1,7 +1,7 @@
 """Printed weapon stats are the source of truth for equipped weapons."""
 from ..domain.card import CardDefinition
 from ..domain.weapon import Weapon
-from ..effects.effect import EquipWeaponEffect, ModifyWeaponEffect
+from ..effects.effect import DamageEffect, EquipWeaponEffect, ModifyWeaponEffect
 
 
 CLASSIC_WEAPON_CARDS = [
@@ -39,6 +39,16 @@ CLASSIC_WEAPON_CARDS = [
                    card_type="WEAPON", effect_id="eaglehorn_bow", durability=2,
                    description_zh="任何秘密揭露時獲得 1 點耐久。",
                    description_en="Gain 1 Durability whenever a Secret is revealed."),
+    # VAN_DS1_188
+    CardDefinition("gladiators_longbow", "鬥士長弓", 7, 5, 0, card_class="HUNTER", rarity="EPIC",
+                   card_type="WEAPON", effect_id="gladiators_longbow", durability=2,
+                   description_zh="英雄攻擊期間免疫傷害。",
+                   description_en="Your hero is Immune while attacking."),
+    # VAN_EX1_133
+    CardDefinition("perditions_blade", "墮滅之刃", 3, 2, 0, card_class="ROGUE", rarity="RARE",
+                   card_type="WEAPON", effect_id="perditions_blade", durability=2,
+                   target_rule="any_character", description_zh="戰吼：造成 1 點傷害。連擊：改為 2 點。",
+                   description_en="Battlecry: Deal 1 damage, or 2 if Combo is active."),
 ]
 
 
@@ -53,6 +63,8 @@ WEAPON_PROFILES = {
     "gorehowl": ("Gorehowl", 0),
     "sword_of_justice": ("Sword of Justice", 0),
     "eaglehorn_bow": ("Eaglehorn Bow", 0),
+    "gladiators_longbow": ("Gladiator's Longbow", 0),
+    "perditions_blade": ("Perdition's Blade", 0),
 }
 
 
@@ -63,7 +75,8 @@ def _equip(state, player_id, card, target, rng):
                                                definition.attack, definition.durability,
                                                heal_on_attack=heal_on_attack,
                                                windfury="windfury" in definition.initial_statuses,
-                                               attack_loss_on_minion=card.card_id == "gorehowl"))]
+                                               attack_loss_on_minion=card.card_id == "gorehowl",
+                                               immune_while_attacking=card.card_id == "gladiators_longbow"))]
 
 
 def _upgrade(state, player_id, card, target, rng):
@@ -72,7 +85,15 @@ def _upgrade(state, player_id, card, target, rng):
     return [EquipWeaponEffect(player_id, Weapon("heavy_axe", "Heavy Axe", 1, 3))]
 
 
+def _perditions_blade(state, player_id, card, target, rng):
+    amount = 2 if state.player(player_id).cards_played_this_turn else 1
+    return _equip(state, player_id, card, target, rng) + [
+        DamageEffect(target.player_id, amount, target_kind=target.kind.value,
+                     target_id=target.entity_id, source_player_id=player_id,
+                     source_id=card.instance_id)]
+
+
 def register_classic_weapons(registry):
     for card_id in WEAPON_PROFILES:
-        registry.register(card_id, _equip)
+        registry.register(card_id, _perditions_blade if card_id == "perditions_blade" else _equip)
     registry.register("upgrade", _upgrade)

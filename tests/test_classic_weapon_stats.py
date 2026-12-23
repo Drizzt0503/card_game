@@ -11,6 +11,7 @@ from src.domain.game_state import GameState
 from src.domain.hero import Hero
 from src.domain.player_state import PlayerState
 from src.engine.game_engine import GameEngine
+from src.targeting.target import TargetKind, TargetRef
 from src.rl.observation import ObservationBuilder
 from tools.audit_classic_catalog import audit
 
@@ -20,7 +21,7 @@ class ClassicWeaponStatsTests(unittest.TestCase):
         expected = {
             "fiery_war_axe": (3, 2), "arcanite_reaper": (5, 2),
             "lights_justice": (1, 4), "truesilver_champion": (4, 2),
-            "assassins_blade": (3, 4), "stormforged_axe": (2, 3), "doomhammer": (2, 8), "gorehowl": (7, 1), "sword_of_justice": (1, 5), "eaglehorn_bow": (3, 2),
+            "assassins_blade": (3, 4), "stormforged_axe": (2, 3), "doomhammer": (2, 8), "gorehowl": (7, 1), "sword_of_justice": (1, 5), "eaglehorn_bow": (3, 2), "gladiators_longbow": (5, 2), "perditions_blade": (2, 2),
         }
         self.assertEqual(set(WEAPON_PROFILES), set(expected))
         for card_id, stats in expected.items():
@@ -32,7 +33,8 @@ class ClassicWeaponStatsTests(unittest.TestCase):
                 state.current_player.hand.add(CardInstance(1, CARD_REGISTRY[card_id]))
                 hand = ObservationBuilder.build(state_snapshot(state), 0).hand[0]
                 self.assertEqual((hand.attack, hand.durability), stats)
-                GameEngine().apply_action(state, PlayCardAction(0))
+                target = TargetRef(TargetKind.HERO, 1) if card_id == "perditions_blade" else None
+                GameEngine().apply_action(state, PlayCardAction(0, target))
                 weapon = state.current_player.hero.weapon
                 self.assertEqual((weapon.attack, weapon.durability), stats)
                 self.assertEqual(state.current_player.overload_pending, {"stormforged_axe": 1, "doomhammer": 2}.get(card_id, 0))

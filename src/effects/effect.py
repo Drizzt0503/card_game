@@ -106,6 +106,11 @@ class DamageEffect(Effect):
                 return []
         else:
             raise ValueError(f"Unknown damage target kind: {self.target_kind}")
+        if getattr(target, "immune", False) or "immune" in target.statuses:
+            return [Event("damage_prevented", source_player_id=self.source_player_id,
+                          target_player_id=self.target_player_id, source_id=self.source_id,
+                          target_id=self.target_id, amount=0,
+                          data={"target_kind": self.target_kind, "prevented": amount, "reason": "immune"})]
         if "divine_shield" in target.statuses:
             target.statuses.remove("divine_shield")
             return [Event("divine_shield_lost", source_player_id=self.source_player_id,

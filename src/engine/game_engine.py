@@ -234,6 +234,14 @@ class GameEngine:
         return end_logs + self._start_turn(state, state.current_player_id, stream)
 
     def _hero_attack(self, state: GameState, target: Minion | None, stream: list[Event]) -> list[str]:
+        hero = state.current_player.hero
+        hero.is_attacking = True
+        try:
+            return self._resolve_hero_attack(state, target, stream)
+        finally:
+            hero.is_attacking = False
+
+    def _resolve_hero_attack(self, state: GameState, target: Minion | None, stream: list[Event]) -> list[str]:
         player = state.current_player
         enemy = state.opponent
         hero = player.hero

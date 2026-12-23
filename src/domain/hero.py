@@ -13,6 +13,7 @@ class Hero:
     hero_attack_used: bool = False
     statuses: set[str] = field(default_factory=set)
     attacks_made: int = 0
+    is_attacking: bool = False
 
     @property
     def attack(self) -> int:
@@ -30,6 +31,11 @@ class Hero:
     def record_attack(self) -> None:
         self.attacks_made = max(self.attacks_made, int(self.hero_attack_used)) + 1
         self.hero_attack_used = True
+
+    @property
+    def immune(self) -> bool:
+        return "immune" in self.statuses or bool(
+            self.is_attacking and self.weapon and self.weapon.immune_while_attacking)
 
     @property
     def alive(self) -> bool:
