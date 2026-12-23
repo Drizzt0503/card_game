@@ -57,4 +57,20 @@ CLASSIC_KEYWORD_CARDS = [
     # VAN_NEW1_011
     CardDefinition("korkron_elite", "柯爾克隆精英", 4, 4, 3,
                    card_class="WARRIOR", initial_statuses=('charge',), description_zh="衝鋒。", description_en="Charge."),
+    # VAN_EX1_045
+    CardDefinition("ancient_watcher", "遠古看守者", 2, 4, 5, rarity="RARE",
+                   initial_statuses=("cannot_attack",), description_zh="無法攻擊。", description_en="Cannot attack."),
+    # VAN_EX1_243
+    CardDefinition("dust_devil", "塵魔", 1, 3, 1, card_class="SHAMAN", rarity="COMMON",
+                   initial_statuses=("windfury",), overload=2, description_zh="風怒。超載：(2)。", description_en="Windfury. Overload: (2)."),
+    # VAN_EX1_250
+    CardDefinition("earth_elemental", "土元素", 5, 7, 8, card_class="SHAMAN", rarity="EPIC",
+                   initial_statuses=("taunt",), overload=3, description_zh="嘲諷。超載：(3)。", description_en="Taunt. Overload: (3)."),
+    # VAN_EX1_563
+    CardDefinition("malygos", "瑪里苟斯", 9, 4, 12, tribe="DRAGON", rarity="LEGENDARY",
+                   spell_power=5, description_zh="法術傷害 +5。", description_en="Spell Damage +5."),
+    # VAN_NEW1_010
+    CardDefinition("alakir_the_windlord", "『馭風者』奧拉基爾", 8, 3, 5, card_class="SHAMAN", rarity="LEGENDARY",
+                   initial_statuses=("charge", "divine_shield", "taunt", "windfury"),
+                   description_zh="衝鋒、聖盾、嘲諷、風怒。", description_en="Charge, Divine Shield, Taunt, Windfury."),
 ]

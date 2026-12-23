@@ -15,7 +15,7 @@ from src.engine.legal_actions import LegalActionGenerator
 
 class ClassicKeywordCardTests(unittest.TestCase):
     def test_new_cards_have_actual_keyword_metadata(self):
-        self.assertEqual(len(CLASSIC_KEYWORD_CARDS), 18)
+        self.assertEqual(len(CLASSIC_KEYWORD_CARDS), 23)
         expected = {
             "wisp": (0, 1, 1, set()),
             "young_dragonhawk": (1, 1, 1, {"windfury"}),
@@ -45,3 +45,37 @@ class ClassicKeywordCardTests(unittest.TestCase):
         self.assertIn(AttackAction(0, "hero"), LegalActionGenerator().get_legal_actions(state, 0))
         engine.apply_action(state, AttackAction(0, "hero"))
         self.assertEqual(state.opponent.hero.hp, 26)
+
+class MoreClassicKeywordTests(unittest.TestCase):
+    def fixture(self, name):
+        state = GameState([PlayerState(0, "A", Hero(), Deck(), "SHAMAN", mana=10),
+                           PlayerState(1, "B", Hero(), Deck(), "MAGE")])
+        state.current_player.hand.add(CardInstance(1, CARD_REGISTRY[name]))
+        return state
+
+    def test_overload_minions_and_keywords(self):
+        for name, overload, flag in (("dust_devil", 2, "windfury"), ("earth_elemental", 3, "taunt")):
+            state = self.fixture(name)
+            GameEngine().apply_action(state, PlayCardAction(0))
+            self.assertEqual(state.current_player.overload_pending, overload)
+            self.assertIn(flag, state.current_player.board[0].statuses)
+
+    def test_alakir_can_attack_twice_immediately(self):
+        state = self.fixture("alakir_the_windlord")
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        minion = state.current_player.board[0]
+        self.assertEqual(minion.statuses, {"charge", "divine_shield", "taunt", "windfury"})
+        engine.apply_action(state, AttackAction(0, "hero"))
+        engine.apply_action(state, AttackAction(0, "hero"))
+        self.assertEqual(state.opponent.hero.hp, 24)
+        self.assertNotIn(AttackAction(0, "hero"), LegalActionGenerator().get_legal_actions(state, 0))
+
+    def test_malygos_spellpower(self):
+        from src.targeting.target import TargetKind, TargetRef
+        state = self.fixture("malygos")
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        state.current_player.hand.add(CardInstance(2, CARD_REGISTRY["arcane_shot"]))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 1)))
+        self.assertEqual(state.opponent.hero.hp, 23)

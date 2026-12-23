@@ -11,7 +11,7 @@ from pathlib import Path
 
 from src.cards.card_registry import CARD_REGISTRY
 
-KEYWORDS = frozenset({"charge", "taunt", "divine_shield", "windfury", "stealth"})
+KEYWORDS = frozenset({"charge", "taunt", "divine_shield", "windfury", "stealth", "cannot_attack"})
 
 
 def normalized_id(name: str) -> str:
@@ -38,7 +38,7 @@ def audit(local_cards, reference_cards):
             "spell_power": (actual["spell_power"], expected.get("spellDamage", 0)),
             "initial_statuses": (
                 sorted(set(actual["initial_statuses"]) & KEYWORDS),
-                sorted(set(tag.lower() for tag in expected.get("mechanics", [])) & KEYWORDS),
+                sorted(set("cannot_attack" if tag == "CANT_ATTACK" else tag.lower() for tag in expected.get("mechanics", [])) & KEYWORDS),
             ),
         }
         if expected["type"] == "MINION":
