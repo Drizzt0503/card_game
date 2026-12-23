@@ -59,7 +59,7 @@ class GameEngine:
         if player.player_id == first:
             state.current_player_id = 1 - first
         else:
-            grant_coin(player)
+            grant_coin(state, player)
             stream.append(Event("coin_granted", target_player_id=player.player_id, card_id="the_coin"))
             state.current_player_id = first
             state.phase = "ACTION"
@@ -112,6 +112,7 @@ class GameEngine:
     def _play_card(self, state: GameState, action: PlayCardAction, effects: list[Effect], stream: list[Event]) -> list[str]:
         player = state.current_player
         card = player.hand.cards[action.hand_index]
+        state.note_entity_id(card.instance_id)
         player.hand.remove(action.hand_index)
         player.mana -= card.cost
         stream.append(Event(

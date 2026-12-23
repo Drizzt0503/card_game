@@ -82,3 +82,7 @@ and definition.card_class in ("NEUTRAL", player_class)
 - `DeckBuilder`：驗證與建立牌組。
 - `GameFactory`：建立乾淨的 GameState。
 - `MatchSession`：管理一場遊戲的流程與參與者。
+
+## Entity ID
+
+每局初始牌組的卡牌 ID 固定且互不重複。新生成的幸運幣、Token、複製卡與 Excess Mana 由 GameState 在效果執行時單調分配新的 instance_id，掃描所有現存區域以兼容自訂測試狀態，不把已離場的生成 ID 拿來重用。合法性預覽不分配 ID；原卡抽牌、出牌、回手或變形時沿用自身的 ID。新的牌局重新初始化配置器，以便相同 seed 重現。

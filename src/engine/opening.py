@@ -39,7 +39,7 @@ def replace_opening_cards(
         player.deck.shuffle(rng)
 
 
-def grant_coin(player: PlayerState) -> None:
+def grant_coin(state: GameState, player: PlayerState) -> None:
     player.hand.add(CardInstance(
-        player.player_id * 100000 + 99999, CARD_REGISTRY["the_coin"],
+        state.allocate_entity_id(), CARD_REGISTRY["the_coin"],
     ))

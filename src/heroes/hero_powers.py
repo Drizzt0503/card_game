@@ -1,11 +1,10 @@
 from dataclasses import dataclass
 
-from ..cards.tokens import make_token
 from ..domain.game_state import GameState
 from ..domain.weapon import Weapon
 from ..effects.effect import (
     DamageEffect, DrawEffect, EquipWeaponEffect, GainArmorEffect,
-    HealEffect, RandomChoiceEffect, SummonEffect, TemporaryAttackEffect,
+    HealEffect, RandomChoiceEffect, SummonTokenEffect, TemporaryAttackEffect,
 )
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 
@@ -63,7 +62,7 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
         return [DamageEffect(target.player_id, 1, target_kind=target.kind.value,
                              target_id=target.entity_id, source_player_id=player_id)]
     if definition.power_id == "reinforce":
-        return [SummonEffect(player_id, make_token("silver_hand_recruit", _next_entity_id(state)))]
+        return [SummonTokenEffect(player_id, "silver_hand_recruit")]
     if definition.power_id == "lesser_heal":
         return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id)]
     if definition.power_id == "dagger_mastery":
@@ -73,21 +72,11 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
         available = [card_id for card_id in BASIC_TOTEMS if card_id not in present]
         if not available:
             raise ValueError("All four basic totems are already on the board")
-        base_id = _next_entity_id(state)
         return [RandomChoiceEffect([
-            SummonEffect(player_id, make_token(card_id, base_id + index))
-            for index, card_id in enumerate(available)
+            SummonTokenEffect(player_id, card_id) for card_id in available
         ], rng)]
     if definition.power_id == "life_tap":
         return [DrawEffect(player_id), DamageEffect(player_id, 2, target_kind="hero", source_player_id=player_id)]
     if definition.power_id == "armor_up":
         return [GainArmorEffect(player_id, 2)]
     raise ValueError(f"Unsupported hero power: {definition.power_id}")
-
-
-def _next_entity_id(state: GameState) -> int:
-    ids = []
-    for player in state.players:
-        ids.extend(card.instance_id for card in player.hand.cards)
-        ids.extend(minion.instance_id for minion in player.board)
-    return max(ids, default=10000) + 1

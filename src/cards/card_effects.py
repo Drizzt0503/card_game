@@ -15,10 +15,10 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               CopyRandomHandCardEffect, ReturnAllMinionsEffect, ReturnToHandEffect,
                               CorruptEffect,
                               TransformMinionEffect,
-                              SummonEffect)
+                              SummonEffect, SummonTokenEffect)
 from ..domain.weapon import Weapon
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
-from .tokens import make_token
+from .tokens import make_token, TOKEN_DEFINITIONS
 from .effect_registry import EffectBuilderRegistry
 
 
@@ -58,16 +58,13 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(target, 3, player_id),
                 FreezeEffect(target.player_id, target.entity_id, target.kind.value)]
     if definition.effect_id == "mirror_image":
-        base_id = _next_entity_id(state)
-        return [
-            SummonEffect(player_id, make_token("mirror_image", base_id)),
-            SummonEffect(player_id, make_token("mirror_image", base_id + 1)),
-        ]
+        return [SummonTokenEffect(player_id, "mirror_image"),
+                SummonTokenEffect(player_id, "mirror_image")]
     if definition.effect_id == "innervate":
         return [ModifyManaEffect(player_id, 2)]
     if definition.effect_id == "wild_growth":
         if state.player(player_id).max_mana >= MAX_MANA:
-            return [GenerateCardEffect(player_id, make_token("excess_mana", _next_entity_id(state)))]
+            return [GenerateCardEffect(player_id, TOKEN_DEFINITIONS["excess_mana"])]
         return [ModifyManaEffect(player_id, 1, maximum=True)]
     if definition.effect_id == "excess_mana":
         return [DrawEffect(player_id)]
@@ -125,7 +122,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "darkscale_healer":
         return [HealAllFriendlyCharactersEffect(player_id, 2)]
     if definition.effect_id == "dragonling_mechanic":
-        return [SummonEffect(player_id, make_token("mechanical_dragonling", _next_entity_id(state)))]
+        return [SummonTokenEffect(player_id, "mechanical_dragonling")]
     if definition.effect_id in {"gnomish_inventor", "novice_engineer"}:
         return [DrawEffect(player_id)]
     if definition.effect_id == "ironforge_rifleman":
@@ -133,9 +130,9 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "nightblade":
         return [DamageEffect(1 - player_id, 3, target_kind="hero", source_player_id=player_id)]
     if definition.effect_id == "murloc_tidehunter":
-        return [SummonEffect(player_id, make_token("murloc_raider", _next_entity_id(state)))]
+        return [SummonTokenEffect(player_id, "murloc_raider")]
     if definition.effect_id == "razorfen_hunter":
-        return [SummonEffect(player_id, make_token("boar", _next_entity_id(state)))]
+        return [SummonTokenEffect(player_id, "boar")]
     if definition.effect_id == "shattered_sun_cleric":
         return [BuffEffect(target.player_id, "minion", target.entity_id, attack=1, health=1)]
     if definition.effect_id == "stormpike_commando":
@@ -156,9 +153,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [BuffEffect(player_id, "minion", minion.instance_id, attack=3, temporary=True)
                 for minion in state.player(player_id).board]
     if definition.effect_id == "feral_spirit":
-        base_id = _next_entity_id(state)
-        return [SummonEffect(player_id, make_token("spirit_wolf", base_id)),
-                SummonEffect(player_id, make_token("spirit_wolf", base_id + 1))]
+        return [SummonTokenEffect(player_id, "spirit_wolf"),
+                SummonTokenEffect(player_id, "spirit_wolf")]
     if definition.effect_id == "mortal_coil":
         return [DamageThenDrawIfKilledEffect(player_id, target.player_id,
                                              target.entity_id, 1)]
@@ -187,11 +183,10 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "kill_command":
         return [_damage_from_target(target, 3, player_id)]
     if definition.effect_id == "animal_companion":
-        base_id = _next_entity_id(state)
         return [RandomChoiceEffect([
-            SummonEffect(player_id, make_token("huffer", base_id)),
-            SummonEffect(player_id, make_token("misha", base_id)),
-            SummonEffect(player_id, make_token("leokk", base_id)),
+            SummonTokenEffect(player_id, "huffer"),
+            SummonTokenEffect(player_id, "misha"),
+            SummonTokenEffect(player_id, "leokk"),
         ], rng)]
     if definition.effect_id == "houndmaster":
         return [BuffEffect(target.player_id, "minion", target.entity_id,
@@ -278,15 +273,6 @@ def _damage_from_target(target: TargetRef, amount: int, source_player_id: int):
     return DamageEffect(target.player_id, amount, target_kind=target.kind.value,
                         target_id=target.entity_id, source_player_id=source_player_id,
                         spell_damage=True)
-
-
-def _next_entity_id(state: GameState) -> int:
-    ids = []
-    for player in state.players:
-        ids.extend(card.instance_id for card in player.hand.cards)
-        ids.extend(card.instance_id for card in player.deck.cards)
-        ids.extend(minion.instance_id for minion in player.board)
-    return max(ids, default=10000) + 1
 
 
 # Data-driven builders for effects shared by many cards. More specialized

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
-from ..domain.card import CardInstance
+from ..domain.card import CardDefinition, CardInstance
+from ..cards.tokens import TOKEN_DEFINITIONS
 from ..domain.game_state import GameState
 from ..domain.minion import Minion
 from ..domain.player_state import MAX_MANA
@@ -34,6 +35,7 @@ class SummonEffect(Effect):
         )
         minion.attacks_remaining = 2 if "windfury" in minion.statuses else 1
         player.board.append(minion)
+        state.note_entity_id(minion.instance_id)
         return [Event(
             event_type="minion_summoned",
             source_player_id=self.player_id,
@@ -41,6 +43,19 @@ class SummonEffect(Effect):
             card_id=minion.card_id,
             data={"minion": minion},
         )]
+
+
+class SummonTokenEffect(Effect):
+    """Create a token at resolution time, not when building legal actions."""
+    def __init__(self, player_id: int, token_id: str):
+        self.player_id = player_id
+        self.definition = TOKEN_DEFINITIONS[token_id]
+
+    def apply(self, state: GameState) -> list[Event]:
+        if len(state.player(self.player_id).board) >= 7:
+            return []
+        card = CardInstance(state.allocate_entity_id(), self.definition)
+        return SummonEffect(self.player_id, card).apply(state)
 
 
 class DamageEffect(Effect):
@@ -121,6 +136,7 @@ class DrawEffect(Effect):
                     amount=player.fatigue,
                 ))
                 continue
+            state.note_entity_id(card.instance_id)
             received = player.hand.add(card)
             events.append(Event(
                 event_type="card_drawn" if received else "card_burned",
@@ -398,7 +414,7 @@ class CopyRandomHandCardEffect(Effect):
             return []
         card = self.rng.choice(enemy_hand)
         source = state.player(self.source_player_id)
-        received = source.hand.add(CardInstance(card.instance_id + 100000, card.definition))
+        received = source.hand.add(CardInstance(state.allocate_entity_id(), card.definition))
         return [Event("card_copied" if received else "card_burned",
                       target_player_id=self.source_player_id, card_id=card.card_id,
                       data={"reason": "copy"} if not received else {})]
@@ -647,14 +663,15 @@ class ModifyManaEffect(Effect):
 
 
 class GenerateCardEffect(Effect):
-    def __init__(self, player_id: int, card: CardInstance):
+    def __init__(self, player_id: int, definition: CardDefinition):
         self.player_id = player_id
-        self.card = card
+        self.definition = definition
 
     def apply(self, state: GameState) -> list[Event]:
-        received = state.player(self.player_id).hand.add(self.card)
+        card = CardInstance(state.allocate_entity_id(), self.definition)
+        received = state.player(self.player_id).hand.add(card)
         return [Event("card_generated" if received else "card_burned",
-                      target_player_id=self.player_id, card_id=self.card.card_id,
+                      target_player_id=self.player_id, card_id=card.card_id,
                       data={"reason": "generate"})]
 
 
