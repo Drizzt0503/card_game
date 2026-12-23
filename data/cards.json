@@ -8946,5 +8946,29 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "gelbin_mekkatorque",
+    "name": "傑爾賓‧梅卡托克",
+    "cost": 6,
+    "attack": 6,
+    "health": 6,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "戰吼：召喚隨機一種超讚發明。",
+    "description_en": "Battlecry: Summon one random AWESOME invention.",
+    "effect_id": "gelbin_mekkatorque",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

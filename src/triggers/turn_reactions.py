@@ -3,6 +3,7 @@ from ..domain.game_state import GameState
 from ..domain.card import CardInstance
 from ..cards.tokens import TOKEN_DEFINITIONS
 from ..cards.classic_dream_cards import DREAM_TOKEN_IDS
+from ..cards.classic_inventions import HomingChickenEffect,RepairBotEffect,RandomInventionMinionEffect
 from ..effects.minion_copy import minion_definition
 from ..effects.composite import CompositeEffect, LivingSourceEffect
 from ..effects.random_target import RandomEnemyDamageEffect
@@ -34,6 +35,10 @@ def end_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
             add(HealAllFriendlyMinionsEffect(owner, 1, source_id=minion.instance_id))
         if "end_turn_buff_if_secret" in triggers and state.player(owner).secrets:
             add(SecretDependentBuffEffect(owner, minion.instance_id))
+        if "end_turn_repair_bot" in triggers:
+            add(RepairBotEffect(owner,minion.instance_id,rng))
+        if "end_turn_embolden" in triggers:
+            add(RandomInventionMinionEffect(rng))
         if "end_turn_generate_dream" in triggers:
             add(RandomChoiceEffect([GenerateCardEffect(owner,TOKEN_DEFINITIONS[k]) for k in DREAM_TOKEN_IDS],rng))
         if "end_turn_draw" in triggers:
@@ -97,6 +102,10 @@ def start_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
             add(RandomDamagedFriendlyHealEffect(owner, rng))
         if "start_turn_chance_draw" in triggers:
             add(ChanceDrawEffect(owner, rng))
+        if "start_turn_homing_chicken" in triggers:
+            add(HomingChickenEffect(owner,minion.instance_id))
+        if "start_turn_poultryize" in triggers:
+            add(RandomInventionMinionEffect(rng,transform=True))
         if "start_turn_swap_minion" in triggers and any(c.definition.card_type == "MINION" for c in state.player(owner).hand.cards):
             add(AlarmSwapEffect(owner, minion.instance_id, rng))
         if "start_turn_destroy_all" in triggers:

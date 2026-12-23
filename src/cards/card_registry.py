@@ -46,6 +46,7 @@ from .classic_hero_replacements import CLASSIC_HERO_REPLACEMENTS
 from .classic_random_battlecries import CLASSIC_RANDOM_BATTLECRIES
 from .classic_dream_cards import CLASSIC_DREAM_CARDS
 from .classic_promo_spells import CLASSIC_PROMO_SPELLS
+from .classic_inventions import CLASSIC_INVENTIONS
 
 
 CARD_DEFINITIONS = [
@@ -361,6 +362,7 @@ CARD_DEFINITIONS.extend(CLASSIC_HERO_REPLACEMENTS)
 CARD_DEFINITIONS.extend(CLASSIC_RANDOM_BATTLECRIES)
 CARD_DEFINITIONS.extend(CLASSIC_DREAM_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_PROMO_SPELLS)
+CARD_DEFINITIONS.extend(CLASSIC_INVENTIONS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

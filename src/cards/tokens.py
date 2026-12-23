@@ -130,6 +130,16 @@ TOKEN_DEFINITIONS = {
                                         effect_id="power_of_the_horde",description_zh="召喚隨機部落戰士。",description_en="Summon a random Horde Warrior."),
     "power_chord_murloc": CardDefinition("power_chord_murloc","魚人",0,1,1,tribe="MURLOC",rarity="TOKEN",collectible=False),
 
+    "homing_chicken": CardDefinition("homing_chicken","導航小雞",1,0,1,rarity="TOKEN",collectible=False,tribe="MECHANICAL",
+                                     trigger_ids=("start_turn_homing_chicken",),description_zh="回合開始時摧毀自身並抽三張牌。"),
+    "repair_bot": CardDefinition("repair_bot","修理機器人",1,0,3,rarity="TOKEN",collectible=False,tribe="MECHANICAL",
+                                  trigger_ids=("end_turn_repair_bot",),description_zh="回合結束時隨機治療受傷角色 6 點生命。"),
+    "emboldener_3000": CardDefinition("emboldener_3000","強化機器人3000",1,0,4,rarity="TOKEN",collectible=False,tribe="MECHANICAL",
+                                      trigger_ids=("end_turn_embolden",),description_zh="回合結束時隨機手下 +1/+1。"),
+    "poultryizer": CardDefinition("poultryizer","變雞器",1,0,3,rarity="TOKEN",collectible=False,tribe="MECHANICAL",
+                                   trigger_ids=("start_turn_poultryize",),description_zh="回合開始時將隨機手下變為 1/1 小雞。"),
+    "invention_chicken": CardDefinition("invention_chicken","小雞",0,1,1,rarity="TOKEN",collectible=False,tribe="BEAST"),
+
 }
 
 
