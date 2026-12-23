@@ -123,7 +123,7 @@ class RuleBasedAgent(AIAgent):
         card = state.current_player.hand.cards[hand_index]
         rule = TargetRule(card.definition.target_rule)
         legal = self.targeting.legal_targets(state, state.current_player.player_id, rule)
-        if card.definition.effect_id in {"healing_touch", "holy_light", "voodoo_doctor", "ancestral_healing"}:
+        if card.definition.effect_id in {"healing_touch", "holy_light", "voodoo_doctor", "ancestral_healing", "earthen_ring_farseer"}:
             player = state.current_player
             friendly = [target for target in legal if target.player_id == player.player_id]
             if friendly:
@@ -135,7 +135,7 @@ class RuleBasedAgent(AIAgent):
             return None
         if card.definition.effect_id in {"power_word_shield", "blessing_of_might",
                                          "hand_of_protection", "mark_of_the_wild",
-                                         "divine_spirit", "blessing_of_kings", "windfury"}:
+                                         "divine_spirit", "blessing_of_kings", "windfury", "abusive_sergeant", "dark_iron_dwarf"}:
             friendly = [target for target in legal if target.player_id == state.current_player_id]
             return self.rng.choice(friendly) if friendly else None
         enemy_targets = [target for target in legal

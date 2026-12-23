@@ -21,6 +21,7 @@ from ..effects.choices import BeginTrackingEffect
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 from .tokens import make_token, TOKEN_DEFINITIONS
 from .effect_registry import EffectBuilderRegistry
+from .classic_battlecries import register_classic_battlecries
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -311,3 +312,5 @@ EFFECT_BUILDERS.register("tracking", lambda state, player_id, card, target, rng:
 EFFECT_BUILDERS.register("gnomish_inventor", lambda state, player_id, card, target, rng: [DrawEffect(player_id)])
 EFFECT_BUILDERS.register("novice_engineer", lambda state, player_id, card, target, rng: [DrawEffect(player_id)])
 EFFECT_BUILDERS.register("shield_block", lambda state, player_id, card, target, rng: [GainArmorEffect(player_id, 5), DrawEffect(player_id)])
+
+register_classic_battlecries(EFFECT_BUILDERS)

@@ -1,5 +1,6 @@
 from ..domain.card import CardDefinition
 from .classic_keywords import CLASSIC_KEYWORD_CARDS
+from .classic_battlecries import CLASSIC_BATTLECRY_CARDS
 
 
 CARD_DEFINITIONS = [
@@ -269,6 +270,7 @@ CARD_DEFINITIONS = [
 ]
 
 CARD_DEFINITIONS.extend(CLASSIC_KEYWORD_CARDS)
+CARD_DEFINITIONS.extend(CLASSIC_BATTLECRY_CARDS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 
