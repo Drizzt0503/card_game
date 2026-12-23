@@ -143,7 +143,7 @@ class RuleBasedAgent(AIAgent):
             return None
         if card.definition.effect_id in {"power_word_shield", "blessing_of_might",
                                          "hand_of_protection", "mark_of_the_wild",
-                                         "divine_spirit", "blessing_of_kings", "windfury", "abusive_sergeant", "dark_iron_dwarf"}:
+                                         "divine_spirit", "blessing_of_kings", "windfury", "abusive_sergeant", "dark_iron_dwarf", "inner_fire", "cold_blood", "rampage", "blessed_champion"}:
             friendly = [target for target in legal if target.player_id == state.current_player_id]
             return self.rng.choice(friendly) if friendly else None
         enemy_targets = [target for target in legal
