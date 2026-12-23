@@ -46,7 +46,12 @@ class AuraStateCheck:
                 old_max = minion.max_hp
                 minion.attack = minion._base_attack + minion.buff_attack + minion.aura_attack + minion.temporary_attack
                 minion.max_hp = minion._base_max_hp + minion.buff_health + minion.aura_health
-                if minion.max_hp < old_max:
+                if minion.max_hp > old_max and minion.alive:
+                    # A newly granted health aura increases current and max
+                    # health; unchanged auras must not repeatedly restore HP.
+                    minion.hp += minion.max_hp - old_max
+                elif minion.max_hp < old_max:
+                    # Removing a health aura caps health, it is not damage.
                     minion.hp = min(minion.hp, minion.max_hp)
 
 

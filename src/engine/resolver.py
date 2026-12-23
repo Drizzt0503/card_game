@@ -1,6 +1,7 @@
 from copy import deepcopy
 
 from ..domain.game_state import GameState
+from ..auras.aura import recalculate_auras
 from ..effects.effect import Effect
 from ..events.event import Event
 from ..triggers.trigger import TriggerEngine
@@ -44,6 +45,9 @@ class EffectResolver:
             for event in emitted:
                 queue.extend(self.trigger_engine.process(state, event))
             death_events = remove_dead_minions_with_events(state)
+            # Effects in the same action (e.g. multiple summons) see the
+            # current board and its auras, not values from the last action.
+            recalculate_auras(state)
             events.extend(deepcopy(death_events))
             for event in death_events:
                 queue.extend(self.trigger_engine.process(state, event))

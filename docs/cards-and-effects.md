@@ -165,3 +165,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 武器：裝備新武器前發出舊武器摧毀事件，英雄已使用的攻擊機會不會因換武器或盜賊英雄技能重置；致命毒藥需要已裝備武器，否則不是合法出牌。
 
 - 真銀勇士劍：初代 4 Mana 4/2，英雄每次攻擊前先恢復 2 生命，滿血不保留給隨後受到的傷害。共用 Weapon.heal_on_attack 和 HealEffect，CoreWeapon 公開此能力。2013 [官方更新](https://hearthstone.blizzard.com/en-us/news/11868609) 記錄每次攻擊只觸發一次；2023 [Core 更新資料](https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/6TFP77K62FEJ1679527943503.pdf) 將治療改成 3，並非初代數值。
+
+- 生命光環：新增光環時同步增加當前和上限生命，不算治療事件；重算不會重複加血，光環移除時僅將生命限制在新的上限。以 EffectResolver 為各效果更新邊界，使同一張牌內的後續召喚也拿到正確光環。參考 [Stormwind Champion](https://hearthstone.blizzard.com/en-us/cards/753-stormwind-champion)。
