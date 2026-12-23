@@ -48,7 +48,7 @@ def can_skip_battlecry_target(state: GameState, player_id: int, card: CardInstan
 
 def build_play_effects(state: GameState, player_id: int, card: CardInstance,
                        target: TargetRef | None, rng, position: int | None = None,
-                       choice_index: int | None = None):
+                       choice_index: int | None = None, validate_target: bool = True):
     if card.definition.choice_modes:
         return build_choose_one_effects(state, player_id, card, target, choice_index, position)
     if card.definition.card_type == "MINION":
@@ -56,14 +56,14 @@ def build_play_effects(state: GameState, player_id: int, card: CardInstance,
         if card.definition.effect_id is None or (target is None and can_skip_battlecry_target(state, player_id, card)):
             return [summon]
         return [summon] + _build_card_effects(state, player_id, card, target, rng)
-    return _build_card_effects(state, player_id, card, target, rng)
+    return _build_card_effects(state, player_id, card, target, rng, validate_target)
 
 
 def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
-                        target: TargetRef | None, rng):
+                        target: TargetRef | None, rng, validate_target: bool = True):
     definition = card.definition
     rule = TargetRule(definition.target_rule)
-    if rule != TargetRule.NO_TARGET:
+    if validate_target and rule != TargetRule.NO_TARGET:
         if target is None or not TargetingService().is_legal_target(state, player_id, rule, target):
             raise ValueError("卡牌目標不合法")
 

@@ -427,7 +427,7 @@ ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸
 
 ### 秘密區
 
-CorePlayer.secrets 是完整可信狀態。玩家環境只顯示自己秘密的 CardInfo，敵方只公開 secret_count。secret_played 對對手隱藏 card_id、source_id；secret_revealed 對雙方公開卡牌。秘密以法術出牌 ID 進入區域，不能重複放同名秘密，總容量五張。攻擊前由 SecretEngine 依布置順序處理；目前實作寒冰護體、氣化、爆炸陷阱、狙擊、懺悔、冰凍陷阱、光榮犧牲、放蛇陷阱、法術反制、鏡像體、救贖、寒冰屏障、以眼還眼、誤導（其他秘密仍待逐張實作）；攻擊者於觸發後死亡則發出 attack_cancelled，不再執行戰鬥。
+CorePlayer.secrets 是完整可信狀態。玩家環境只顯示自己秘密的 CardInfo，敵方只公開 secret_count。secret_played 對對手隱藏 card_id、source_id；secret_revealed 對雙方公開卡牌。秘密以法術出牌 ID 進入區域，不能重複放同名秘密，總容量五張。攻擊前由 SecretEngine 依布置順序處理；目前實作寒冰護體、氣化、爆炸陷阱、狙擊、懺悔、冰凍陷阱、光榮犧牲、放蛇陷阱、法術反制、鏡像體、救贖、寒冰屏障、以眼還眼、誤導、法術扭曲者（參考資料中的秘密均納入，交互規則持續驗證）；攻擊者於觸發後死亡則發出 attack_cancelled，不再執行戰鬥。
 
 CardInfo.cost 為牌局中該卡實際費用（包含附魔且最低 0），牌庫/手牌各 instance 獨立。
 
@@ -445,3 +445,5 @@ CoreWeapon.immune_while_attacking 說明武器的攻擊免疫能力；damage_pre
 `PlayCardAction(hand_index, target=None, position=None, choice_index=None)`：抉擇卡必須指定 mode 的 0 或 1 索引；一般卡不可指定。CardInfo.choice_modes 提供不可變選項資料（label, target_rule），每個模式可擁有自己的目標規則。get_legal_actions 只列合法模式和目標的組合。模式與目標原子結算，不需要額外牌局回合；不同於 Tracking 的 CHOICE phase。card_played 事件公開 choice_index。v4 新增 1291–3670，保留 0–1290 的原本意義。
 
 card_countered 公開被反制的法術，包含遭反制而未成功設置的秘密。
+
+spell_redirected 公開新的法術目標 entity ID；原動作在驗證時合法才可被攔截，後續秘密可將法術導向不同陣營的手下。

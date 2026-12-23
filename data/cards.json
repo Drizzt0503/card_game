@@ -5990,5 +5990,29 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "spellbender",
+    "name": "法術扭曲者",
+    "cost": 3,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "MAGE",
+    "rarity": "EPIC",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "秘密：對手以手下為法術目標時，召喚 1/3 手下接下法術。",
+    "description_en": "Secret: Summon a 1/3 minion as the new target of an enemy spell targeting a minion.",
+    "effect_id": "spellbender",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

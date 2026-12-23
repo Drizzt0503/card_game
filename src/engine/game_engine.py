@@ -7,6 +7,7 @@ from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
 from ..effects.effect import DrawEffect, Effect, EndTurnEffect, ThawEffect, HealEffect
 from ..effects.combat import CombatDamageEffect
+from ..cards.card_effects import build_play_effects
 from ..secrets.engine import AttackContext, SecretEngine, attack_participants_alive, is_secret
 from ..targeting.target import TargetKind, TargetRef
 from ..triggers.trigger import TriggerEngine
@@ -126,9 +127,8 @@ class GameEngine:
         state.note_entity_id(card.instance_id)
         player.hand.remove(action.hand_index)
         player.mana -= card.cost
-        # The effect plan was prepared before incrementing this counter, so
-        # a Combo card cannot enable its own Combo.
-        player.cards_played_this_turn += 1
+        # The effect plan and any redirected spell use the prior card count,
+        # so a Combo card cannot enable its own Combo.
         secret = is_secret(card.card_id)
         counter = (self.secret_engine.counter_spell(state, player.player_id)
                    if card.definition.card_type == "SPELL" else [])
@@ -145,6 +145,7 @@ class GameEngine:
         )
         stream.append(play_event)
         if counter:
+            player.cards_played_this_turn += 1
             reaction_events = self._resolve(state, counter, stream)
             stream.append(Event("card_countered", source_player_id=player.player_id,
                                 source_id=card.instance_id, card_id=card.card_id))
@@ -152,12 +153,31 @@ class GameEngine:
             play_effects = self.effect_resolver.trigger_engine.process(state, play_event)
             reaction_events.extend(self._resolve(state, play_effects, stream))
             return [f"{player.name} 的 {card.name} 被反制"] + self._secret_logs(reaction_events) + self._draw_logs(state, reaction_events)
+        effect_events = []
+        if card.definition.card_type == "SPELL":
+            redirect = self.secret_engine.redirect_spell(state, player.player_id, action.target)
+            if redirect:
+                redirected_events = self._resolve(state, redirect, stream)
+                effect_events.extend(redirected_events)
+                summoned = next((e for e in redirected_events
+                                 if e.event_type == "minion_summoned" and e.card_id == "spellbender_token"), None)
+                if summoned is not None:
+                    new_target = TargetRef(TargetKind.MINION, summoned.source_player_id, summoned.source_id)
+                    stream.append(Event("spell_redirected", source_player_id=player.player_id,
+                                        source_id=card.instance_id, target_player_id=new_target.player_id,
+                                        target_id=new_target.entity_id, card_id=card.card_id))
+                    if any(m.alive and m.instance_id == new_target.entity_id for m in state.player(new_target.player_id).board):
+                        effects = build_play_effects(state, player.player_id, card, new_target, self.rng,
+                                                      action.position, action.choice_index, validate_target=False)
+                    else:
+                        effects = []
+        player.cards_played_this_turn += 1
         if card.definition.overload:
             player.overload_pending += card.definition.overload
             stream.append(Event("overload_queued", source_player_id=player.player_id,
                                 amount=card.definition.overload))
         pre_effects = self.effect_resolver.trigger_engine.process(state, play_event)
-        effect_events = self._resolve(state, pre_effects, stream)
+        effect_events.extend(self._resolve(state, pre_effects, stream))
         effect_events.extend(self._resolve(state, effects, stream))
         if card.definition.card_type == "SPELL":
             if state.phase == "CHOICE":

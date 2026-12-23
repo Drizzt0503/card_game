@@ -77,6 +77,7 @@ TOKEN_DEFINITIONS = {
     "violet_apprentice": CardDefinition("violet_apprentice", "紫羅蘭學徒", 0, 1, 1, rarity="TOKEN", collectible=False),
     "gnoll": CardDefinition("gnoll", "豺狼人", 2, 2, 2, rarity="TOKEN", collectible=False, initial_statuses=("taunt",)),
     "imp": CardDefinition("imp", "小鬼", 1, 1, 1, tribe="DEMON", rarity="TOKEN", collectible=False),
+    "spellbender_token": CardDefinition("spellbender_token", "法術扭曲者", 0, 1, 3, card_class="MAGE", rarity="TOKEN", collectible=False),
 
 }
 

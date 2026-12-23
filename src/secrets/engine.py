@@ -180,7 +180,7 @@ MINION_PLAY_REACTIONS = {"snipe": _snipe, "repentance": _repentance, "mirror_ent
 
 
 def is_secret(card_id: str) -> bool:
-    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id in {"counterspell", "redemption", "ice_block", "eye_for_an_eye"}
+    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id in {"counterspell", "redemption", "ice_block", "eye_for_an_eye", "spellbender"}
 
 
 def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
@@ -195,6 +195,16 @@ class SecretEngine:
         for secret in state.player(owner_id).secrets:
             if secret.card_id == "counterspell":
                 return [RevealSecretEffect(owner_id, secret)]
+        return []
+
+    def redirect_spell(self, state: GameState, caster_id: int, target: TargetRef | None) -> list[Effect]:
+        owner_id = 1 - caster_id
+        owner = state.player(owner_id)
+        if target is None or target.kind != TargetKind.MINION or len(owner.board) >= 7:
+            return []
+        for secret in owner.secrets:
+            if secret.card_id == "spellbender":
+                return [RevealSecretEffect(owner_id, secret), SummonTokenEffect(owner_id, "spellbender_token")]
         return []
 
     def before_attack(self, state: GameState, attack: AttackContext) -> Iterator[list[Effect]]:

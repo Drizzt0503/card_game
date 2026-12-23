@@ -427,3 +427,55 @@ class MisdirectionTests(unittest.TestCase):
         self.assertEqual(state.current_player.hand.cards[0].cost, 6)
         self.assertEqual(state.opponent.secrets, [])
         self.assertIn("attack_cancelled", [e.event_type for e in result.events])
+
+class SpellbenderTests(unittest.TestCase):
+    def prepare(self, secrets):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, i+1) for i, name in enumerate(secrets)]
+        engine = GameEngine()
+        for _ in secrets:
+            engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_spellbender_redirects_damage_and_original_target_survives(self):
+        state, engine = self.prepare(["spellbender"])
+        state.opponent.board.append(Minion.from_card(card("chillwind_yeti", 10)))
+        state.current_player.hand.add(card("fireball", 2))
+        result = engine.apply_action_with_events(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 0, 10)))
+        self.assertEqual([(m.card_id, m.hp) for m in state.opponent.board], [("chillwind_yeti", 5)])
+        self.assertEqual(state.opponent.secrets, [])
+        self.assertIn("spell_redirected", [e.event_type for e in result.events])
+
+    def test_spellbender_can_intercept_friendly_only_buff_without_revalidating_faction(self):
+        state, engine = self.prepare(["spellbender"])
+        state.current_player.board.append(Minion.from_card(card("wisp", 10)))
+        state.current_player.hand.add(card("rockbiter_weapon", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 1, 10)))
+        self.assertEqual(state.current_player.board[0].attack, 1)
+        self.assertEqual(state.opponent.board[0].attack, 4)
+
+    def test_redirected_combo_does_not_enable_itself(self):
+        state, engine = self.prepare(["spellbender"])
+        state.current_player.board.append(Minion.from_card(card("wisp", 10)))
+        state.current_player.hand.add(card("cold_blood", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 1, 10)))
+        self.assertEqual(state.opponent.board[0].attack, 3)
+
+    def test_counterspell_stops_spell_before_spellbender(self):
+        state, engine = self.prepare(["spellbender", "counterspell"])
+        state.opponent.board.append(Minion.from_card(card("chillwind_yeti", 10)))
+        state.current_player.hand.add(card("fireball", 3))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 0, 10)))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["spellbender"])
+        self.assertEqual(state.opponent.board[0].hp, 5)
+
+    def test_full_board_and_hero_target_do_not_trigger_spellbender(self):
+        state, engine = self.prepare(["spellbender"])
+        state.opponent.board.extend(Minion.from_card(card("chillwind_yeti", i)) for i in range(10, 17))
+        state.current_player.hand.add(card("fireball", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 0, 10)))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["spellbender"])
+        state.current_player.hand.add(card("frostbolt", 3))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["spellbender"])

@@ -74,6 +74,11 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="misdirection",
                    description_zh="秘密：敵方攻擊英雄時，改為攻擊另一個隨機角色。",
                    description_en="Secret: Redirect an attack on your hero to another random character."),
+    # VAN_tt_010
+    CardDefinition("spellbender", "法術扭曲者", 3, 0, 0, card_class="MAGE", rarity="EPIC",
+                   card_type="SPELL", effect_id="spellbender",
+                   description_zh="秘密：對手以手下為法術目標時，召喚 1/3 手下接下法術。",
+                   description_en="Secret: Summon a 1/3 minion as the new target of an enemy spell targeting a minion."),
 ]
 
 
