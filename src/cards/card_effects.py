@@ -48,6 +48,8 @@ from .classic_poison import register_classic_poison
 from .classic_death_enchantments import register_classic_death_enchantments
 from .classic_timed_spells import register_classic_timed_spells
 from .classic_misc_spells import register_classic_misc_spells
+from .classic_transform_cards import register_classic_transform_cards
+from ..effects.minion_copy import CopyMinionEffect
 from .play_rules import effective_target_rule
 
 
@@ -69,6 +71,10 @@ def build_play_effects(state: GameState, player_id: int, card: CardInstance,
     if card.definition.choice_modes:
         return build_choose_one_effects(state, player_id, card, target, choice_index, position)
     if card.definition.card_type == "MINION":
+        if card.card_id == "faceless_manipulator" and target is not None:
+            if not TargetingService().is_legal_target(state,player_id,TargetRule.ANY_MINION,target):
+                raise ValueError("Invalid minion to copy")
+            return [CopyMinionEffect(player_id,target.player_id,target.entity_id,card,position)]
         summon = SummonEffect(player_id, card, position)
         if not combo_active(state, player_id, card) or card.definition.effect_id is None or (target is None and can_skip_battlecry_target(state, player_id, card)):
             return [summon]
@@ -357,3 +363,4 @@ register_classic_poison(EFFECT_BUILDERS)
 register_classic_death_enchantments(EFFECT_BUILDERS)
 register_classic_timed_spells(EFFECT_BUILDERS)
 register_classic_misc_spells(EFFECT_BUILDERS)
+register_classic_transform_cards(EFFECT_BUILDERS)

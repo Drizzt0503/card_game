@@ -1,5 +1,6 @@
 """Choose One mode metadata and pure effect construction."""
-from ..domain.card import CardDefinition, ChoiceMode
+from ..domain.card import CardDefinition, CardInstance, ChoiceMode
+from .tokens import TOKEN_DEFINITIONS
 from ..effects.effect import BuffEffect, BuffFriendlyBoardEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect, HealEffect, ModifyManaEffect, SummonEffect, SummonTokenEffect
 from ..effects.silence import SilenceEffect
 
@@ -68,6 +69,12 @@ CLASSIC_CHOOSE_ONE_CARDS = [
                    choice_modes=(ChoiceMode("其他友方手下 +2/+2", "no_target"),
                                  ChoiceMode("召喚兩個樹人", "no_target"))),
 
+    # VAN_EX1_165
+    CardDefinition("druid_of_the_claw","利爪德魯伊",5,4,4,card_class="DRUID",rarity="COMMON",effect_id="druid_of_the_claw",
+                   description_zh="抉擇：4/4 衝鋒形態，或 4/6 嘲諷形態。",
+                   description_en="Choose: 4/4 Charge form or 4/6 Taunt form.",
+                   choice_modes=(ChoiceMode("衝鋒", "no_target"), ChoiceMode("嘲諷", "no_target"))),
+
 ]
 
 
@@ -103,6 +110,9 @@ def build_choose_one_effects(state, player_id, card, target, choice_index, posit
                                         source_id=card.instance_id) if choice_index == 0
                            else SilenceEffect(target.player_id, target.entity_id))
         return effects
+    if card.card_id == "druid_of_the_claw":
+        definition = TOKEN_DEFINITIONS["druid_claw_cat" if choice_index == 0 else "druid_claw_bear"]
+        return [SummonEffect(player_id, CardInstance(card.instance_id, definition), position)]
     if card.card_id == "cenarius":
         effects = [SummonEffect(player_id, card, position)]
         if choice_index == 0:

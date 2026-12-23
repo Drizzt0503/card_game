@@ -713,6 +713,10 @@ class TransformMinionEffect(Effect):
                 transformed = Minion.from_card(CardInstance(minion.instance_id, self.card))
                 transformed.summon_order = minion.summon_order
                 transformed.entered_turn = minion.entered_turn
+                transformed.attacks_made = minion.attacks_made
+                transformed.summoning_sick = minion.summoning_sick and "charge" not in transformed.statuses
+                transformed.attacks_remaining = max(0, transformed.attack_limit - transformed.attacks_made)
+                transformed.can_attack = not transformed.summoning_sick and transformed.attacks_remaining > 0
                 player.board[index] = transformed
                 return [Event("minion_transformed", target_player_id=self.target_player_id,
                               target_id=self.target_id)]

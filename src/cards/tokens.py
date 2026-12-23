@@ -95,6 +95,13 @@ TOKEN_DEFINITIONS = {
     "charge_treant": CardDefinition("charge_treant", "樹人", 1, 2, 2, card_class="DRUID", rarity="TOKEN", collectible=False,
                                     initial_statuses=("charge", "destroy_at_turn_end")),
 
+    "druid_claw_cat": CardDefinition("druid_claw_cat","利爪德魯伊（獵豹）",5,4,4,card_class="DRUID",rarity="TOKEN",collectible=False,
+                                    initial_statuses=("charge",)),
+    "druid_claw_bear": CardDefinition("druid_claw_bear","利爪德魯伊（巨熊）",5,4,6,card_class="DRUID",rarity="TOKEN",collectible=False,
+                                     initial_statuses=("taunt",)),
+    "devilsaur": CardDefinition("devilsaur","魔暴龍",5,5,5,tribe="BEAST",rarity="TOKEN",collectible=False),
+    "squirrel": CardDefinition("squirrel","松鼠",1,1,1,tribe="BEAST",rarity="TOKEN",collectible=False),
+
 }
 
 
