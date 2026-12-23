@@ -21,6 +21,8 @@ class PlayerState:
     mana: int = 0
     max_mana: int = 0
     fatigue: int = 0
+    overload_pending: int = 0
+    overload_locked: int = 0
 
     def draw(self) -> bool:
         card = self.deck.draw()

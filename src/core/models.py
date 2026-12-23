@@ -22,6 +22,7 @@ class CardInfo:
     description: str
     tribe: str | None
     rarity: str
+    overload: int = 0
 
 
 @dataclass(frozen=True)
@@ -77,6 +78,8 @@ class CorePlayer:
     mana: int
     max_mana: int
     fatigue: int
+    overload_pending: int = 0
+    overload_locked: int = 0
 
     @property
     def hand_count(self) -> int:

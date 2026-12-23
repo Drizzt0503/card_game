@@ -17,6 +17,8 @@ class PublicPlayer:
     fatigue: int
     hand_count: int
     deck_count: int
+    overload_pending: int = 0
+    overload_locked: int = 0
 
 
 @dataclass(frozen=True)
@@ -57,7 +59,7 @@ _PUBLIC_EVENTS = frozenset({
     "charge_granted", "attack_set", "health_multiplied", "minion_stolen",
     "minion_return_failed", "minion_returned", "corrupted", "frozen",
     "freeze_all_enemy_minions", "minion_transformed", "buffed", "mana_modified",
-    "destroyed", "health_set",
+    "destroyed", "health_set", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
 _PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died", "coin_granted"})
@@ -78,6 +80,7 @@ class ObservationBuilder:
             return PublicPlayer(
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
+                player.overload_pending, player.overload_locked,
             )
 
         return PlayerObservation(

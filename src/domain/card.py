@@ -22,6 +22,7 @@ class CardDefinition:
     aura_ids: tuple[str, ...] = ()
     trigger_ids: tuple[str, ...] = ()
     attack_trigger_ids: tuple[str, ...] = ()
+    overload: int = 0
 
 
 @dataclass

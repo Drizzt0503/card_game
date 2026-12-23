@@ -30,7 +30,7 @@
 
 ### Overload（過載）
 
-卡牌打出後，下一個己方回合有指定數量的 Mana 水晶不能使用。多張 Overload 的數值相加；本回合仍可使用剩餘 Mana。
+卡牌打出後，下一個己方回合有指定數量的 Mana 水晶不能使用。多張 Overload 的數值相加；本回合仍可使用剩餘 Mana。 在目前卡池，Lightning Bolt 為過載 1，初代 Feral Spirit 為過載 2（2021 Core 版本後調低為 1）。待鎖與已鎖各自記錄於玩家狀態，下一次己方回合結束後解除。參考 [Blizzard 2013 Overload 說明](https://hearthstone.blizzard.com/en-gb/news/10082117)、[Lightning Bolt](https://hearthstone.blizzard.com/en-us/cards/505)、[2021 Core 更新](https://hearthstone.blizzard.com/en-us/news/23622607)。
 
 ### Enrage（激怒）
 

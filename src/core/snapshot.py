@@ -17,7 +17,7 @@ def card_info(card: CardInstance) -> CardInfo:
     return CardInfo(
         card.instance_id, card.card_id, card.name, definition.card_type,
         definition.cost, definition.attack, definition.health,
-        definition.description_zh, definition.tribe, definition.rarity,
+        definition.description_zh, definition.tribe, definition.rarity, definition.overload,
     )
 
 
@@ -46,7 +46,7 @@ def player_info(player: PlayerState) -> CorePlayer:
         tuple(card_info(card) for card in player.hand.cards),
         tuple(card_info(card) for card in player.deck.cards),
         tuple(minion_info(minion) for minion in player.board),
-        player.mana, player.max_mana, player.fatigue,
+        player.mana, player.max_mana, player.fatigue, player.overload_pending, player.overload_locked,
     )
 
 

@@ -640,7 +640,7 @@ class ModifyManaEffect(Effect):
             amount = player.max_mana - before
         else:
             before = player.mana
-            player.mana = max(0, min(MAX_MANA, player.mana + self.amount))
+            player.mana = max(0, min(MAX_MANA - player.overload_locked, player.mana + self.amount))
             amount = player.mana - before
         return [Event("mana_modified", target_player_id=self.player_id, amount=amount,
                       data={"maximum": self.maximum})]

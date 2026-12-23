@@ -120,6 +120,10 @@ class GameEngine:
             target_id=action.target.entity_id if action.target else None,
             card_id=card.card_id, amount=card.cost,
         ))
+        if card.definition.overload:
+            player.overload_pending += card.definition.overload
+            stream.append(Event("overload_queued", source_player_id=player.player_id,
+                                amount=card.definition.overload))
         effect_events = self._resolve(state, effects, stream)
         if card.definition.card_type == "MINION":
             result = f"{player.name} 打出 {card.name} ({card.definition.attack}/{card.definition.health})"
@@ -203,6 +207,7 @@ class GameEngine:
                                         target_id=minion.instance_id, amount=minion.temporary_attack))
                     minion.attack -= minion.temporary_attack
                     minion.temporary_attack = 0
+        ending_player.overload_locked = 0
         stream.append(Event("turn_ended", source_player_id=ending_player.player_id,
                             data={"turn_number": state.turn_number}))
         state.current_player_id = 1 - state.current_player_id
@@ -264,7 +269,9 @@ class GameEngine:
                 minion.hp = 0
         death_logs = self._remove_dead_minions(state, stream)
         player.max_mana = min(rules.MAX_MANA, player.max_mana + 1)
-        player.mana = player.max_mana
+        player.overload_locked = min(player.max_mana, player.overload_pending)
+        player.overload_pending = 0
+        player.mana = player.max_mana - player.overload_locked
         player.hero.hero_power_used = False
         player.hero.hero_attack_used = False
         player.hero.temporary_attack = 0
@@ -273,6 +280,8 @@ class GameEngine:
             player.hero.hero_attack_used = True
         stream.append(Event("turn_started", source_player_id=player_id,
                             data={"turn_number": state.turn_number, "mana": player.mana}))
+        if player.overload_locked:
+            stream.append(Event("overload_locked", target_player_id=player_id, amount=player.overload_locked))
         draw_events = self._resolve(state, [DrawEffect(player_id)], stream)
         for minion in player.board:
             if "frozen" in minion.statuses:
