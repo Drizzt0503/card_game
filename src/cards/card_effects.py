@@ -148,7 +148,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(target, 1, player_id),
                 FreezeEffect(target.player_id, target.entity_id, target.kind.value)]
     if definition.effect_id == "bloodlust":
-        return [BuffEffect(player_id, "minion", minion.instance_id, attack=3)
+        return [BuffEffect(player_id, "minion", minion.instance_id, attack=3, temporary=True)
                 for minion in state.player(player_id).board]
     if definition.effect_id == "feral_spirit":
         base_id = _next_entity_id(state)
@@ -245,7 +245,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
                            attack=2, health=2, status="taunt")]
     if definition.effect_id == "savage_roar":
         effects = [BuffEffect(player_id, "hero", attack=2, temporary=True)]
-        effects.extend(BuffEffect(player_id, "minion", minion.instance_id, attack=2)
+        effects.extend(BuffEffect(player_id, "minion", minion.instance_id, attack=2, temporary=True)
                        for minion in state.player(player_id).board)
         return effects
     if definition.effect_id == "swipe":

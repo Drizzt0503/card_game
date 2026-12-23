@@ -33,6 +33,7 @@ class CoreMinion:
     can_attack: bool
     attacks_remaining: int
     statuses: tuple[str, ...]
+    temporary_attack: int = 0
 
     @property
     def instance_id(self) -> int:

@@ -139,7 +139,7 @@ CARD_DEFINITIONS = [
                    effect_id="frost_shock", target_rule="enemy_character",
                    description_zh="造成 1 點傷害，並使其凍結。", description_en="Deal 1 damage and Freeze it."),
     CardDefinition("bloodlust", "嗜血", 5, 0, 0, card_class="SHAMAN", card_type="SPELL",
-                   effect_id="bloodlust", description_zh="使你的手下獲得 +3 攻擊力。", description_en="Give your minions +3 Attack."),
+                   effect_id="bloodlust", description_zh="本回合使你的手下獲得 +3 攻擊力。", description_en="Give your minions +3 Attack this turn."),
     CardDefinition("feral_spirit", "野性之魂", 3, 0, 0, card_class="SHAMAN", card_type="SPELL",
                    effect_id="feral_spirit", description_zh="召喚兩個 2/3 並具有嘲諷的幽靈狼。", description_en="Summon two 2/3 Spirit Wolves with Taunt."),
     CardDefinition("mortal_coil", "死亡纏繞", 1, 0, 0, card_class="WARLOCK", card_type="SPELL",

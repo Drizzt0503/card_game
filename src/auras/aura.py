@@ -44,7 +44,7 @@ class AuraStateCheck:
         for player in state.players:
             for minion in player.board:
                 old_max = minion.max_hp
-                minion.attack = minion._base_attack + minion.buff_attack + minion.aura_attack
+                minion.attack = minion._base_attack + minion.buff_attack + minion.aura_attack + minion.temporary_attack
                 minion.max_hp = minion._base_max_hp + minion.buff_health + minion.aura_health
                 if minion.max_hp < old_max:
                     minion.hp = min(minion.hp, minion.max_hp)

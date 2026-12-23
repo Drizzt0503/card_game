@@ -68,3 +68,8 @@
 ## 目前缺少的全域規則
 
 - 更完整的死亡同時發生、排序與優先權規則尚未獨立整理。
+
+## 回合限定攻擊力
+
+- 暫時攻擊力與永久 Buff、Aura 分開累計，回合結束時只移除暫時攻擊力。
+- Bloodlust 與 Savage Roar 在本回合內有效。參考 [Bloodlust](https://hearthstone.blizzard.com/en-us/cards/1171)、[Savage Roar](https://hearthstone.blizzard.com/en-gb/cards/742-savage-roar/)。

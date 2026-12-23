@@ -342,7 +342,7 @@ class SetAttackEffect(Effect):
         if minion is None:
             return []
         minion._base_attack = self.attack
-        minion.attack = self.attack + minion.buff_attack + minion.aura_attack
+        minion.attack = self.attack + minion.buff_attack + minion.aura_attack + minion.temporary_attack
         return [Event("attack_set", target_player_id=self.target_player_id,
                       target_id=self.target_id, amount=self.attack)]
 
@@ -609,7 +609,10 @@ class BuffEffect(Effect):
             target = next((m for m in player.board if m.instance_id == self.target_id), None)
             if target is None:
                 return []
-            target.buff_attack += self.attack
+            if self.temporary:
+                target.temporary_attack += self.attack
+            else:
+                target.buff_attack += self.attack
             target.attack += self.attack
             if self.health:
                 target.buff_health += self.health

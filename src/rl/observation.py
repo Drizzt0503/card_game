@@ -52,7 +52,7 @@ _PUBLIC_EVENTS = frozenset({
     "damage_dealt", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "fatigue_damage",
     "hero_died", "game_over", "healed", "heal_all_friendly_characters",
-    "armor_gained", "temporary_attack_gained", "weapon_equipped",
+    "armor_gained", "temporary_attack_gained", "temporary_attack_expired", "weapon_equipped",
     "weapon_modified", "weapon_destroyed", "weapon_durability_changed",
     "charge_granted", "attack_set", "health_multiplied", "minion_stolen",
     "minion_return_failed", "minion_returned", "corrupted", "frozen",

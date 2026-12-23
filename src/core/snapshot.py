@@ -30,7 +30,7 @@ def minion_info(minion: Minion) -> CoreMinion:
     else:
         card = card_info(CardInstance(minion.instance_id, definition))
     return CoreMinion(card, minion.attack, minion.hp, minion.max_hp,
-                      minion.can_attack, minion.attacks_remaining, tuple(sorted(minion.statuses)))
+                      minion.can_attack, minion.attacks_remaining, tuple(sorted(minion.statuses)), minion.temporary_attack)
 
 
 def hero_info(hero: Hero) -> CoreHero:

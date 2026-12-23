@@ -190,7 +190,19 @@ class GameEngine:
 
     def _end_turn(self, state: GameState, stream: list[Event]) -> list[str]:
         ending_player = state.current_player
-        ending_player.hero.temporary_attack = 0
+        if ending_player.hero.temporary_attack:
+            stream.append(Event("temporary_attack_expired", target_player_id=ending_player.player_id,
+                                amount=ending_player.hero.temporary_attack))
+            ending_player.hero.temporary_attack = 0
+        # Expire turn-bound attack on either board, even if a minion changed
+        # controller since receiving the buff.
+        for player in state.players:
+            for minion in player.board:
+                if minion.temporary_attack:
+                    stream.append(Event("temporary_attack_expired", target_player_id=player.player_id,
+                                        target_id=minion.instance_id, amount=minion.temporary_attack))
+                    minion.attack -= minion.temporary_attack
+                    minion.temporary_attack = 0
         stream.append(Event("turn_ended", source_player_id=ending_player.player_id,
                             data={"turn_number": state.turn_number}))
         state.current_player_id = 1 - state.current_player_id

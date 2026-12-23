@@ -21,6 +21,7 @@ class Minion:
     trigger_ids: tuple[str, ...] = ()
     attack_trigger_ids: tuple[str, ...] = ()
     attacks_remaining: int = 1
+    temporary_attack: int = 0
 
     def __post_init__(self) -> None:
         self._base_attack = self.attack
