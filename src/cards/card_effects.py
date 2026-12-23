@@ -37,6 +37,7 @@ from .classic_adjacent_battlecries import register_classic_adjacent_battlecries
 from .classic_removal_battlecries import register_classic_removal_battlecries
 from .classic_resource_battlecries import register_classic_resource_battlecries
 from .classic_weapon_battlecries import register_classic_weapon_battlecries
+from .classic_conditional_damage import register_classic_conditional_damage
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -334,3 +335,4 @@ register_classic_adjacent_battlecries(EFFECT_BUILDERS)
 register_classic_removal_battlecries(EFFECT_BUILDERS)
 register_classic_resource_battlecries(EFFECT_BUILDERS)
 register_classic_weapon_battlecries(EFFECT_BUILDERS)
+register_classic_conditional_damage(EFFECT_BUILDERS)
