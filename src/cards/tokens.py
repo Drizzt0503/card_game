@@ -9,20 +9,20 @@ TOKEN_DEFINITIONS = {
     ),
     "healing_totem": CardDefinition(
         "healing_totem", "Healing Totem", 1, 0, 2,
-        card_class="SHAMAN", rarity="TOKEN", collectible=False,
+        tribe="TOTEM", card_class="SHAMAN", rarity="TOKEN", collectible=False,
     ),
     "stoneclaw_totem": CardDefinition(
         "stoneclaw_totem", "Stoneclaw Totem", 1, 0, 2,
-        card_class="SHAMAN", rarity="TOKEN", collectible=False,
+        tribe="TOTEM", card_class="SHAMAN", rarity="TOKEN", collectible=False,
         description_zh="嘲諷。", description_en="Taunt.", initial_statuses=("taunt",),
     ),
     "searing_totem": CardDefinition(
         "searing_totem", "Searing Totem", 1, 1, 1,
-        card_class="SHAMAN", rarity="TOKEN", collectible=False,
+        tribe="TOTEM", card_class="SHAMAN", rarity="TOKEN", collectible=False,
     ),
     "wrath_of_air_totem": CardDefinition(
         "wrath_of_air_totem", "Wrath of Air Totem", 1, 0, 2,
-        card_class="SHAMAN", rarity="TOKEN", collectible=False, spell_power=1,
+        tribe="TOTEM", card_class="SHAMAN", rarity="TOKEN", collectible=False, spell_power=1,
     ),
     "silver_hand_recruit": CardDefinition(
         "silver_hand_recruit", "Silver Hand Recruit", 1, 1, 1,

@@ -218,7 +218,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
                                       make_token("frog", target.entity_id).definition)]
     if definition.effect_id == "totemic_might":
         return [BuffEffect(player_id, "minion", minion.instance_id, health=2)
-                for minion in state.player(player_id).board]
+                for minion in state.player(player_id).board if minion.tribe == "TOTEM"]
     if definition.effect_id == "windfury":
         return [BuffEffect(target.player_id, "minion", target.entity_id, status="windfury")]
     if definition.effect_id == "dread_infernal":
