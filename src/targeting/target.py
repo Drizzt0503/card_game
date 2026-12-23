@@ -17,6 +17,10 @@ class TargetRule(str, Enum):
     FRIENDLY_BEAST = "friendly_beast"
     ENEMY_MINION = "enemy_minion"
     ANY_MINION = "any_minion"
+    ANY_MURLOC = "any_murloc"
+    ENEMY_TAUNT = "enemy_taunt"
+    ANY_MINION_ATTACK_GE_7 = "any_minion_attack_ge_7"
+    ENEMY_MINION_ATTACK_LE_2 = "enemy_minion_attack_le_2"
     FRIENDLY_CHARACTER = "friendly_character"
     ENEMY_CHARACTER = "enemy_character"
     ANY_CHARACTER = "any_character"
@@ -92,6 +96,18 @@ class TargetingService:
             if rule == TargetRule.ALL_ENEMY_MINIONS:
                 return all_enemy_minions
             return [friendly_hero, enemy_hero] + friendly_minions + all_enemy_minions
+        if rule in (TargetRule.ANY_MURLOC, TargetRule.ANY_MINION_ATTACK_GE_7,
+                    TargetRule.ENEMY_TAUNT, TargetRule.ENEMY_MINION_ATTACK_LE_2):
+            candidates = enemy_minions if rule in (TargetRule.ENEMY_TAUNT, TargetRule.ENEMY_MINION_ATTACK_LE_2) else friendly_minions + enemy_minions
+            def qualifies(minion):
+                if rule == TargetRule.ANY_MURLOC:
+                    return minion.tribe == "MURLOC"
+                if rule == TargetRule.ANY_MINION_ATTACK_GE_7:
+                    return minion.attack >= 7
+                if rule == TargetRule.ENEMY_TAUNT:
+                    return "taunt" in minion.statuses
+                return minion.attack <= 2
+            return [t for t in candidates if qualifies(next(m for m in state.player(t.player_id).board if m.instance_id == t.entity_id))]
         if rule in (TargetRule.ANY_MINION_ATTACK_LE_3, TargetRule.ANY_MINION_ATTACK_GE_5,
                     TargetRule.UNDAMAGED_MINION, TargetRule.DAMAGED_MINION):
             def matches(minion):

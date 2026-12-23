@@ -22,6 +22,7 @@ from .classic_cost_auras import CLASSIC_COST_AURAS
 from .classic_timed_costs import CLASSIC_TIMED_COSTS
 from .classic_adjacent_battlecries import CLASSIC_ADJACENT_BATTLECRIES
 from .classic_summon_listeners import CLASSIC_SUMMON_LISTENERS
+from .classic_removal_battlecries import CLASSIC_REMOVAL_BATTLECRIES
 
 
 CARD_DEFINITIONS = [
@@ -313,6 +314,7 @@ CARD_DEFINITIONS.extend(CLASSIC_COST_AURAS)
 CARD_DEFINITIONS.extend(CLASSIC_TIMED_COSTS)
 CARD_DEFINITIONS.extend(CLASSIC_ADJACENT_BATTLECRIES)
 CARD_DEFINITIONS.extend(CLASSIC_SUMMON_LISTENERS)
+CARD_DEFINITIONS.extend(CLASSIC_REMOVAL_BATTLECRIES)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

@@ -1,6 +1,6 @@
 """Reproducible untargeted damage to a living enemy character."""
 from ..targeting.target import TargetKind, TargetRef
-from .effect import Effect, DamageEffect
+from .effect import Effect, DamageEffect, DestroyEffect
 
 
 class RandomEnemyDamageEffect(Effect):
@@ -18,3 +18,16 @@ class RandomEnemyDamageEffect(Effect):
         return DamageEffect(target.player_id, self.amount, target_kind=target.kind.value,
                             target_id=target.entity_id, source_player_id=self.owner,
                             source_id=self.source_id).apply(state)
+
+
+class RandomEnemyDestroyEffect(Effect):
+    def __init__(self, owner, rng, max_attack=None):
+        self.owner, self.rng, self.max_attack = owner, rng, max_attack
+
+    def apply(self, state):
+        enemy = state.player(1-self.owner)
+        choices = [m for m in enemy.board if m.alive and
+                   (self.max_attack is None or m.attack <= self.max_attack)]
+        if not choices:
+            return []
+        return DestroyEffect(enemy.player_id, self.rng.choice(choices).instance_id).apply(state)
