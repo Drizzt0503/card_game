@@ -405,8 +405,12 @@ class SetAttackEffect(Effect):
                        if m.instance_id == self.target_id), None)
         if minion is None:
             return []
+        # A stat setter overrides earlier enchantments on that stat, while
+        # continuous auras are re-applied to the new base value.
         minion._base_attack = self.attack
-        minion.attack = self.attack + minion.buff_attack + minion.aura_attack + minion.temporary_attack
+        minion.buff_attack = 0
+        minion.temporary_attack = 0
+        minion.attack = self.attack + minion.aura_attack
         return [Event("attack_set", target_player_id=self.target_player_id,
                       target_id=self.target_id, amount=self.attack)]
 
@@ -422,10 +426,12 @@ class MultiplyHealthEffect(Effect):
                        if m.instance_id == self.target_id), None)
         if minion is None:
             return []
-        old_health = minion.max_hp
-        minion._base_max_hp *= self.multiplier
-        minion.max_hp = minion._base_max_hp + minion.buff_health + minion.aura_health
-        minion.hp += old_health
+        if not minion.alive or self.multiplier < 1:
+            return []
+        increase = minion.hp * (self.multiplier - 1)
+        minion.buff_health += increase
+        minion.max_hp += increase
+        minion.hp += increase
         return [Event("health_multiplied", target_player_id=self.target_player_id,
                       target_id=self.target_id, amount=self.multiplier)]
 
@@ -813,9 +819,12 @@ class SetHealthEffect(Effect):
                        if m.instance_id == self.target_id), None)
         if minion is None:
             return []
+        if not minion.alive:
+            return []
         minion._base_max_hp = self.health
-        minion.max_hp = self.health
-        minion.hp = min(minion.hp, self.health)
+        minion.buff_health = 0
+        minion.max_hp = self.health + minion.aura_health
+        minion.hp = minion.max_hp
         return [Event("health_set", target_player_id=self.target_player_id,
                       target_id=self.target_id, amount=self.health)]
 

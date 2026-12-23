@@ -66,13 +66,14 @@ class TemporaryAttackTests(unittest.TestCase):
         self.assertEqual(player.hero.attack, 0)
         self.assertEqual([m.attack for m in player.board], [3, 3])
 
-    def test_set_attack_and_aura_recalculation_keep_temporary_amount(self):
+    def test_set_attack_overrides_prior_temporary_amount_without_later_subtraction(self):
         state = fixture("SHAMAN")
         minion = state.current_player.board[0]
         BuffEffect(0, "minion", minion.instance_id, attack=3, temporary=True).apply(state)
         SetAttackEffect(0, minion.instance_id, 1).apply(state)
         recalculate_auras(state)
-        self.assertEqual(minion.attack, 4)
+        self.assertEqual(minion.attack, 1)
+        self.assertEqual(minion.temporary_attack, 0)
         GameEngine().apply_action(state, EndTurnAction())
         self.assertEqual(minion.attack, 1)
 

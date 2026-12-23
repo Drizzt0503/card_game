@@ -138,7 +138,7 @@ class RuleBasedAgent(AIAgent):
             return self.rng.choice(friendly) if friendly else None
         enemy_targets = [target for target in legal
                          if target.player_id != state.current_player.player_id]
-        if card.definition.effect_id in {"backstab", "shadow_word_pain", "shadow_word_death", "shadow_bolt"} and not enemy_targets:
+        if card.definition.effect_id in {"backstab", "shadow_word_pain", "shadow_word_death", "shadow_bolt", "hunters_mark", "humility"} and not enemy_targets:
             return None
         if enemy_targets:
             enemy_minions = [target for target in enemy_targets if target.kind.value == "minion"]
