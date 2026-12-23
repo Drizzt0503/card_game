@@ -29,3 +29,30 @@ class CatalogAuditTests(unittest.TestCase):
             "card_id": "chillwind_yeti", "reference_id": "VAN_YETI",
             "field": "tribe", "actual": None, "expected": "BEAST",
         }])
+
+    def test_corrected_classic_race_and_rarity(self):
+        tribes = {
+            "magma_rager": None, "razorfen_hunter": None,
+            "silverback_patriarch": "BEAST", "tundra_rhino": "BEAST",
+            "voidwalker": "DEMON", "felguard": "DEMON", "dread_infernal": "DEMON",
+        }
+        for card_id, expected in tribes.items():
+            self.assertEqual(CARD_REGISTRY[card_id].tribe, expected, card_id)
+        for card_id in ("eviscerate", "lightning_bolt", "battle_rage", "divine_spirit",
+                        "blood_imp", "northshire_cleric", "vanish"):
+            self.assertEqual(CARD_REGISTRY[card_id].rarity, "COMMON", card_id)
+        for card_id in ("feral_spirit", "holy_fire", "felguard"):
+            self.assertEqual(CARD_REGISTRY[card_id].rarity, "RARE", card_id)
+
+    def test_card_json_matches_runtime_definitions(self):
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / "data" / "cards.json"
+        rows = {row["card_id"]: row for row in json.loads(path.read_text(encoding="utf-8"))}
+        self.assertEqual(set(rows), set(CARD_REGISTRY))
+        for card_id, card in CARD_REGISTRY.items():
+            actual = rows[card_id]
+            for field, expected in asdict(card).items():
+                value = actual.get(field, 0 if field == "overload" else None)
+                self.assertEqual(value, list(expected) if isinstance(expected, tuple) else expected,
+                                 f"{card_id}: {field}")

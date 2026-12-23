@@ -32,3 +32,5 @@ python -m tools.audit_classic_catalog /tmp/classic-77662.json
 這不是完整遊戲規則驗證。腳本只檢查可直接比對的 cost、class、type、tribe、spell power、rarity、基本 keywords 及手下攻擊/生命。武器 stats 存於 runtime Weapon，卡牌能力、時間順序、目標與觸發規則需要獨立遊戲測試。尚未實作的卡牌不會被加入可玩的牌組；優先完成現有卡牌與必要共用機制，再分批擴充卡池。
 
 下一步：修正種族、稀有度及 Mana/生命差異，檢查其對技能與牌組的影響。
+
+功能 46 完成：全部 7 筆種族與 10 筆稀有度差異依參考資料校正。新增 runtime registry 與 data/cards.json 一致性測試，剩餘 2 筆靜態差異為 Soulfire 和 Warsong Commander。
