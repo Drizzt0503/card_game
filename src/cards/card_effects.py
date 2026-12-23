@@ -53,6 +53,7 @@ from .classic_combat_auras import register_classic_combat_auras
 from .classic_hero_replacements import register_classic_hero_replacements
 from .classic_random_battlecries import register_classic_random_battlecries
 from .classic_dream_cards import register_classic_dream_cards
+from .classic_promo_spells import register_classic_promo_spells
 from ..effects.minion_copy import CopyMinionEffect
 from .play_rules import effective_target_rule
 
@@ -372,3 +373,4 @@ register_classic_combat_auras(EFFECT_BUILDERS)
 register_classic_hero_replacements(EFFECT_BUILDERS)
 register_classic_random_battlecries(EFFECT_BUILDERS)
 register_classic_dream_cards(EFFECT_BUILDERS)
+register_classic_promo_spells(EFFECT_BUILDERS)

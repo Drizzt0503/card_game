@@ -122,6 +122,14 @@ TOKEN_DEFINITIONS = {
                                 target_rule="any_minion",description_zh="手下 +5/+5，於你的下回合開始時死亡。",
                                 description_en="Give a minion +5/+5; destroy it at the start of your next turn."),
 
+    "i_am_murloc": CardDefinition("i_am_murloc","我是魚人",4,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",
+                                  effect_id="i_am_murloc",description_zh="召喚三至五個 1/1 魚人。",description_en="Summon 3, 4 or 5 1/1 Murlocs."),
+    "rogues_do_it": CardDefinition("rogues_do_it","盜賊從背後來",4,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",
+                                  effect_id="rogues_do_it",target_rule="any_character",description_zh="造成 4 傷害，抽一張牌。",description_en="Deal 4 damage and draw a card."),
+    "power_of_the_horde": CardDefinition("power_of_the_horde","部落的力量",4,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",
+                                        effect_id="power_of_the_horde",description_zh="召喚隨機部落戰士。",description_en="Summon a random Horde Warrior."),
+    "power_chord_murloc": CardDefinition("power_chord_murloc","魚人",0,1,1,tribe="MURLOC",rarity="TOKEN",collectible=False),
+
 }
 
 
