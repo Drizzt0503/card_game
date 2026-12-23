@@ -171,3 +171,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 戰歌指揮官：初代 3 Mana 2/3，召喚攻擊力不超過 3 的手下時觸發賦予衝鋒，非持續 Aura；指揮官離場不移除已授予的 Charge。參考 [官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/1009-warsong-commander/)。
 
 - 連擊：PlayerState 追蹤當回合成功出的卡牌數，效果計畫使用出牌前的值。幸運幣會啟用 Combo；攻擊、英雄技能不會。剔骨 (VAN_EX1_124) 基礎 2、連擊 4 傷害，法傷另外計算；Core/RL 公開 cards_played_this_turn。
+
+- 古拉巴什狂暴者 (VAN_CS2_226)：每次實際受到傷害，透過 DamageAttackBuffTrigger 永久獲得 +3 攻擊力；治療、聖盾吸收及零傷害不觸發。

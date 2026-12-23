@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 import random
 
 from ..domain.game_state import GameState
-from ..effects.effect import (DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
+from ..effects.effect import (BuffEffect, DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
                               RandomOtherFriendlyHealthBuffEffect)
 from ..events.event import Event
 
@@ -28,6 +28,8 @@ class TriggerEngine:
             triggers.append(WarsongCommanderTrigger())
         if event.event_type == "healed":
             triggers.append(NorthshireClericTrigger())
+        if event.event_type == "damage_dealt":
+            triggers.append(DamageAttackBuffTrigger())
         if event.event_type == "turn_ended":
             triggers.append(EndTurnHealthBuffTrigger(self.rng))
         for trigger in triggers:
@@ -96,3 +98,16 @@ class EndTurnHealthBuffTrigger(Trigger):
                 effects.append(HealAllFriendlyMinionsEffect(
                     player.player_id, 1, source_id=minion.instance_id))
         return effects
+
+
+class DamageAttackBuffTrigger(Trigger):
+    def matches(self, state: GameState, event: Event) -> bool:
+        return (event.event_type == "damage_dealt" and event.data.get("target_kind") == "minion"
+                and event.amount is not None and event.amount > 0)
+
+    def create_effects(self, state: GameState, event: Event) -> list[Effect]:
+        player = state.player(event.target_player_id)
+        minion = next((m for m in player.board if m.instance_id == event.target_id), None)
+        if minion is None or not minion.alive or "gain_3_attack_on_damage" not in minion.trigger_ids:
+            return []
+        return [BuffEffect(player.player_id, "minion", minion.instance_id, attack=3)]
