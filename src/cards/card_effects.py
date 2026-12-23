@@ -26,6 +26,7 @@ from .classic_silence import register_classic_silence
 from .classic_damage_spells import register_classic_damage_spells
 from .classic_destroy_spells import register_classic_destroy_spells
 from .classic_freeze_spells import register_classic_freeze_spells
+from .classic_heal_spells import register_classic_heal_spells
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -322,3 +323,4 @@ register_classic_silence(EFFECT_BUILDERS)
 register_classic_damage_spells(EFFECT_BUILDERS)
 register_classic_destroy_spells(EFFECT_BUILDERS)
 register_classic_freeze_spells(EFFECT_BUILDERS)
+register_classic_heal_spells(EFFECT_BUILDERS)
