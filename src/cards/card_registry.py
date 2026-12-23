@@ -37,7 +37,7 @@ CARD_DEFINITIONS = [
     CardDefinition("oasis_snapjaw", "綠洲鉗嘴龜", 4, 2, 7, tribe="BEAST"),
     CardDefinition("ogre_magi", "食人魔法師", 4, 4, 4, spell_power=1),
     CardDefinition("raid_leader", "團隊隊長", 3, 2, 2, aura_ids=("buff_other_minions_attack",)),
-    CardDefinition("razorfen_hunter", "剃刀沼澤獵人", 3, 2, 3, effect_id="razorfen_hunter", description_zh="戰吼：召喚一個 1/1 並具有衝鋒的野豬。", description_en="Battlecry: Summon a 1/1 Boar with Charge."),
+    CardDefinition("razorfen_hunter", "剃刀沼澤獵人", 3, 2, 3, effect_id="razorfen_hunter", description_zh="戰吼：召喚一個 1/1 野豬。", description_en="Battlecry: Summon a 1/1 Boar."),
     CardDefinition("reckless_rocketeer", "魯莽火箭手", 6, 5, 2, description_zh="衝鋒。", description_en="Charge.", initial_statuses=("charge",)),
     CardDefinition("river_crocolisk", "闊步鱷魚", 2, 2, 3, tribe="BEAST"),
     CardDefinition("senjin_shieldmasta", "森金御盾大師", 4, 3, 5, initial_statuses=("taunt",)),

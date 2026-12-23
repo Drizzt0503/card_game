@@ -38,7 +38,6 @@ TOKEN_DEFINITIONS = {
     ),
     "boar": CardDefinition(
         "boar", "野豬", 1, 1, 1, tribe="BEAST", rarity="TOKEN", collectible=False,
-        description_zh="衝鋒。", description_en="Charge.", initial_statuses=("charge",),
     ),
     "mechanical_dragonling": CardDefinition(
         "mechanical_dragonling", "機械幼龍", 1, 2, 1,
