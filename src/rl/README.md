@@ -353,3 +353,18 @@ python -m src.rl.self_play --seed 7 --policies heuristic random --verify-codec
 Policy 介面為 `policy(PlayerObservation, legal_action_ids, rng) -> action_id`，提供 random 與 heuristic。規則型對手只根據公開場面、自己的牌和合法動作挑選攻擊、解場、出牌或結束回合；不依賴 Engine 私有狀態。Gymnasium 可設定 `opponent_policy="heuristic"`。真人 CLI 的 AI 同樣由公開視角 policy 選擇動作。
 
 小規模基準（seed 101–118，兩側交換策略，36 場）：heuristic 對 random 勝 36 場，無截斷、2,017 個動作；這只是對隨機策略的 sanity check，不代表對真人或訓練模型的實力。
+
+### 九職業固定測試牌組
+
+```sh
+python -m src.rl.self_play --classes DRUID ROGUE --policies heuristic heuristic --preset-decks --verify-codec
+```
+
+```python
+from src.cards.classic_presets import preset_decks
+from src.core import GameConfig
+classes = ("DRUID", "ROGUE")
+config = GameConfig(seed=4, player_classes=classes, deck_lists=preset_decks(classes))
+```
+
+以 2014 Classic 常見 archetype 為靈感、自行組成九副 30 張的固定回歸牌組（參考 [Classic meta report](https://www.vicioussyndicate.com/classic-vs-data-reaper-report-1/)），不是保證最強或特定賽事原始牌表。九職業兩兩有序配對 81 場，雙方使用 heuristic、各場逐步核對 Action Mask/codec：81 場正常結束，7,134 個動作，零截斷。

@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from collections.abc import Callable, Sequence
 
 from ..cards.starter_decks import CLASSES
+from ..cards.classic_presets import preset_decks
 from ..core import GameConfig
 from .player_environment import PlayerGameEnv
 from .action_codec import ActionCodec
@@ -32,8 +33,9 @@ def run_policy_match(
     trace: Callable[[str], None] | None = None,
     verify_codec: bool = False,
     policies=(random_policy,random_policy),
+    deck_lists=None,
 ) -> MatchSummary:
-    env = PlayerGameEnv(GameConfig(seed=seed, player_classes=player_classes), max_steps=max_steps)
+    env = PlayerGameEnv(GameConfig(seed=seed, player_classes=player_classes, deck_lists=deck_lists), max_steps=max_steps)
     policy_rng = [random.Random(seed * 2 + player_id) for player_id in (0, 1)]
     observation = env.reset()
     steps = 0
@@ -78,6 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--classes", nargs=2, choices=CLASSES, default=("MAGE", "WARRIOR"))
     parser.add_argument("--max-steps", type=int, default=500)
     parser.add_argument("--policies",nargs=2,choices=POLICIES,default=("random","random"))
+    parser.add_argument("--preset-decks",action="store_true",help="Use fixed Classic archetype fixtures")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--verify-codec", action="store_true")
     parser.add_argument("--json", action="store_true", help="Print one JSON match summary")
@@ -91,6 +94,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.seed, tuple(args.classes), args.max_steps,
         trace=print if args.verbose else None, verify_codec=args.verify_codec,
         policies=tuple(POLICIES[name] for name in args.policies),
+        deck_lists=preset_decks(args.classes) if args.preset_decks else None,
     )
     if args.json:
         print(json.dumps(asdict(result), ensure_ascii=False, sort_keys=True))
