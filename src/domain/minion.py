@@ -55,8 +55,16 @@ class Minion:
         return self.hp > 0
 
     @property
+    def enraged(self) -> bool:
+        return self.alive and self.hp < self.max_hp and any(tag.startswith("enrage_") for tag in self.aura_ids)
+
+    @property
+    def has_windfury(self) -> bool:
+        return "windfury" in self.statuses or (self.enraged and "enrage_windfury_attack_1" in self.aura_ids)
+
+    @property
     def attack_limit(self) -> int:
-        return 0 if "cannot_attack" in self.statuses else (2 if "windfury" in self.statuses else 1)
+        return 0 if "cannot_attack" in self.statuses else (2 if self.has_windfury else 1)
 
     @property
     def targetable_by_enemy(self) -> bool:

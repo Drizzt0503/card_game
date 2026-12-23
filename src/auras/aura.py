@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from ..domain.game_state import GameState
 from .classic_stat_auras import apply_classic_stat_auras
+from .dynamic_minion_stats import apply_dynamic_attack
 
 
 class AuraStateCheck:
@@ -66,6 +67,7 @@ class AuraStateCheck:
                 elif minion.max_hp < old_max:
                     # Removing a health aura caps health, it is not damage.
                     minion.hp = min(minion.hp, minion.max_hp)
+                apply_dynamic_attack(minion)
 
 
 def recalculate_auras(state: GameState) -> None:
