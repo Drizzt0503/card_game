@@ -1,0 +1,89 @@
+"""Headless terminal entry point for reproducible random-policy matches."""
+import argparse
+import json
+import random
+from dataclasses import asdict, dataclass
+from collections.abc import Callable, Sequence
+
+from ..cards.starter_decks import CLASSES
+from ..core import GameConfig
+from .player_environment import PlayerGameEnv
+
+
+@dataclass(frozen=True)
+class MatchSummary:
+    seed: int
+    player_classes: tuple[str, str]
+    steps: int
+    turns: int
+    terminated: bool
+    truncated: bool
+    winner_id: int | None
+    rewards: tuple[float, float]
+
+
+def run_random_match(
+    seed: int = 7,
+    player_classes: tuple[str, str] = ("MAGE", "WARRIOR"),
+    max_steps: int = 500,
+    *,
+    trace: Callable[[str], None] | None = None,
+) -> MatchSummary:
+    env = PlayerGameEnv(GameConfig(seed=seed, player_classes=player_classes), max_steps=max_steps)
+    policy_rng = [random.Random(seed * 2 + player_id) for player_id in (0, 1)]
+    observation = env.reset()
+    steps = 0
+
+    while True:
+        player_id = observation.player_id
+        action_ids = env.get_legal_action_ids(player_id)
+        if not action_ids:
+            raise RuntimeError("No legal action in a non-terminal episode")
+        # Baseline only: no access to the full state or opponent's hidden cards.
+        action_id = policy_rng[player_id].choice(action_ids)
+        result = env.step_id(player_id, action_id)
+        steps += 1
+        if trace is not None:
+            event_types = ",".join(event.event_type for event in result.events)
+            trace(f"step={steps} player={player_id} action={action_id} events={event_types}")
+        if result.done:
+            return MatchSummary(
+                seed, player_classes, steps, result.observation.turn_number,
+                result.terminated, result.truncated, result.observation.winner_id, result.rewards,
+            )
+        observation = env.observe(result.next_player_id)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--classes", nargs=2, choices=CLASSES, default=("MAGE", "WARRIOR"))
+    parser.add_argument("--max-steps", type=int, default=500)
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--json", action="store_true", help="Print one JSON match summary")
+    args = parser.parse_args(argv)
+    if args.max_steps <= 0:
+        parser.error("--max-steps must be positive")
+    if args.json and args.verbose:
+        parser.error("--json and --verbose cannot be combined")
+
+    result = run_random_match(
+        args.seed, tuple(args.classes), args.max_steps,
+        trace=print if args.verbose else None,
+    )
+    if args.json:
+        print(json.dumps(asdict(result), ensure_ascii=False, sort_keys=True))
+    else:
+        print(f"Seed: {result.seed} | {result.player_classes[0]} vs {result.player_classes[1]}")
+        print(f"Steps: {result.steps} | Turns: {result.turns}")
+        outcome = (
+            "Truncated" if result.truncated
+            else "Draw" if result.winner_id is None
+            else f"Player {result.winner_id} wins"
+        )
+        print(f"Result: {outcome} | Rewards: {result.rewards}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

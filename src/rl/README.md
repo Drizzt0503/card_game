@@ -124,6 +124,19 @@ result = env.step_id(obs.player_id, ids[0])
 
 `ActionCodec.encode(action, observation)` 與 `decode(action_id, observation)` 使用公開 observation 轉換目標實體。decode 僅解碼，不代表行動合法；step_id 仍由 GameCore 重新驗證。固定長度 observation tensor 與特定 RL 框架 adapter 尚未實作。
 
+## Terminal 自我對戰
+
+不需要額外套件、圖形介面或模型：
+
+```sh
+python -m src.rl.self_play --seed 7 --classes MAGE WARRIOR --max-steps 500
+python -m src.rl.self_play --seed 7 --json
+python -m src.rl.self_play --seed 7 --verbose
+python -m unittest discover -s tests -v
+```
+
+Random baseline 僅從目前玩家的合法 Action ID 中取樣，雙方 policy 使用獨立且可重現的 RNG。每局輸出步數、回合、終止/截斷、勝者及 reward；`--json` 只輸出一筆 JSON 結果，方便測試或外部訓練工具讀取。舊的人類互動 Terminal 仍可用 `python -m src.cli.main`。
+
 ## Observation 規劃
 
 第一版的目標是讓 Agent 根據目前場面和手上資源做決策，不先加入歷史行動紀錄。
