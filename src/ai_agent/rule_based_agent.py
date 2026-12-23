@@ -121,6 +121,16 @@ class RuleBasedAgent(AIAgent):
         card = state.current_player.hand.cards[hand_index]
         rule = TargetRule(card.definition.target_rule)
         legal = self.targeting.legal_targets(state, state.current_player.player_id, rule)
+        if card.definition.effect_id in {"healing_touch", "holy_light", "voodoo_doctor", "ancestral_healing"}:
+            player = state.current_player
+            friendly = [target for target in legal if target.player_id == player.player_id]
+            if friendly:
+                def missing_health(target):
+                    character = player.hero if target.kind.value == "hero" else next(
+                        minion for minion in player.board if minion.instance_id == target.entity_id)
+                    return character.max_hp - character.hp
+                return max(friendly, key=missing_health)
+            return None
         enemy_targets = [target for target in legal
                          if target.player_id != state.current_player.player_id]
         if enemy_targets:
