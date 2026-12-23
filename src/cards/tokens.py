@@ -88,6 +88,8 @@ TOKEN_DEFINITIONS = {
     "taunt_treant": CardDefinition("taunt_treant", "樹人", 2, 2, 2, card_class="DRUID", rarity="TOKEN",
                                    collectible=False, initial_statuses=("taunt",)),
 
+    "defias_bandit": CardDefinition("defias_bandit", "迪菲亞強盜", 1, 2, 1, card_class="ROGUE", rarity="TOKEN", collectible=False),
+
 }
 
 

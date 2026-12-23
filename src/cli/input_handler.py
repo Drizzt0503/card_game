@@ -2,6 +2,7 @@ from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, Mulligan
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.starter_decks import CLASSES
+from ..cards.play_rules import effective_target_rule
 from ..heroes.hero_powers import hero_power_for
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 
@@ -118,7 +119,7 @@ def read_hero_power_target(state):
 
 def read_card_target(state, hand_index, target_rule=None):
     card = state.current_player.hand.cards[hand_index]
-    rule = TargetRule(target_rule if target_rule is not None else card.definition.target_rule)
+    rule = TargetRule(target_rule) if target_rule is not None else effective_target_rule(state, state.current_player_id, card)
     if rule == TargetRule.NO_TARGET:
         return None
     player = state.current_player

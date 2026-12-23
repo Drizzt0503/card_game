@@ -6,6 +6,7 @@ from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, 
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
+from ..cards.play_rules import effective_target_rule
 from ..heroes.hero_powers import hero_power_for
 from ..targeting.target import TargetRef, TargetRule, TargetingService
 from .validation import ActionValidation, validate_action
@@ -48,7 +49,7 @@ class LegalActionGenerator:
 
         for index, card in enumerate(player.hand.cards):
             modes = card.definition.choice_modes
-            choices = [(i, mode.target_rule) for i, mode in enumerate(modes)] if modes else [(None, card.definition.target_rule)]
+            choices = [(i, mode.target_rule) for i, mode in enumerate(modes)] if modes else [(None, effective_target_rule(state, player.player_id, card))]
             for choice, rule in choices:
                 targets = tuple(self._targets(state, rule))
                 # Let the shared validator decide whether a no-target play is legal.

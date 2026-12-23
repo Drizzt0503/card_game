@@ -4,6 +4,7 @@ from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, 
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects
+from ..cards.play_rules import effective_target_rule
 from ..heroes.hero_powers import hero_power_for
 from ..engine.validation import validate_action
 from ..auras.card_cost import effective_card_cost
@@ -131,7 +132,7 @@ class RuleBasedAgent(AIAgent):
 
     def _card_target(self, state, hand_index):
         card = state.current_player.hand.cards[hand_index]
-        rule = TargetRule(card.definition.target_rule)
+        rule = effective_target_rule(state, state.current_player_id, card)
         legal = self.targeting.legal_targets(state, state.current_player.player_id, rule)
         if card.definition.effect_id in {"healing_touch", "holy_light", "voodoo_doctor", "ancestral_healing", "earthen_ring_farseer", "lay_on_hands"}:
             player = state.current_player

@@ -6,6 +6,7 @@ from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, 
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects, can_skip_battlecry_target
+from ..cards.play_rules import effective_target_rule
 from ..domain.game_state import GameState
 from ..auras.card_cost import effective_card_cost
 from ..domain.minion import Minion
@@ -136,7 +137,7 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
         else:
             if action.choice_index is not None:
                 raise InvalidAction("此卡牌沒有抉擇模式", "INVALID_CHOICE")
-            rule = TargetRule(card.definition.target_rule)
+            rule = effective_target_rule(state, player.player_id, card)
         try:
             skip_target = (
                 card.definition.card_type == "MINION" and rule != TargetRule.NO_TARGET
