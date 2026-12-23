@@ -378,7 +378,7 @@ class GameEngine:
         # Resolve at the spell caster's next turn, not the target owner's.
         for owner in state.players:
             for minion in owner.board:
-                if player_id in minion.corrupted_by:
+                if player_id in minion.corrupted_by or f"nightmare_until_{player_id}" in minion.statuses:
                     minion.hp = 0
         death_logs = self._remove_dead_minions(state, stream)
         if not all(p.alive for p in state.players):

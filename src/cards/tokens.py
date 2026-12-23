@@ -110,6 +110,18 @@ TOKEN_DEFINITIONS = {
                               effect_id="bananas",target_rule="any_minion",description_zh="一個手下 +1/+1。",
                               description_en="Give a minion +1/+1."),
 
+    "laughing_sister": CardDefinition("laughing_sister","歡笑姊妹",3,3,5,rarity="TOKEN",collectible=False,
+                                     initial_statuses=("cant_be_targeted_by_spells","cant_be_targeted_by_hero_powers")),
+    "ysera_awakens": CardDefinition("ysera_awakens","伊瑟拉甦醒",2,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",
+                                    effect_id="ysera_awakens",description_zh="除伊瑟拉外所有角色受到 5 傷害。",
+                                    description_en="Deal 5 damage to all characters except Ysera."),
+    "emerald_drake": CardDefinition("emerald_drake","翡翠幼龍",4,7,6,tribe="DRAGON",rarity="TOKEN",collectible=False),
+    "dream": CardDefinition("dream","夢境",0,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",effect_id="dream",
+                            target_rule="any_minion",description_zh="將手下返回手牌。",description_en="Return a minion to hand."),
+    "nightmare": CardDefinition("nightmare","夢魘",0,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",effect_id="nightmare",
+                                target_rule="any_minion",description_zh="手下 +5/+5，於你的下回合開始時死亡。",
+                                description_en="Give a minion +5/+5; destroy it at the start of your next turn."),
+
 }
 
 

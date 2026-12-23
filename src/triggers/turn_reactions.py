@@ -1,10 +1,12 @@
 """Turn-boundary reactions in original summon order."""
 from ..domain.game_state import GameState
 from ..domain.card import CardInstance
+from ..cards.tokens import TOKEN_DEFINITIONS
+from ..cards.classic_dream_cards import DREAM_TOKEN_IDS
 from ..effects.minion_copy import minion_definition
 from ..effects.composite import CompositeEffect, LivingSourceEffect
 from ..effects.random_target import RandomEnemyDamageEffect
-from ..effects.effect import (BuffEffect, DamageAllOtherCharactersEffect, DamageEffect, DestroyEffect, DrawEffect, Effect, HealEffect, HealAllFriendlyMinionsEffect,
+from ..effects.effect import (BuffEffect, DamageAllOtherCharactersEffect, DamageEffect, DestroyEffect, DrawEffect, Effect, GenerateCardEffect, RandomChoiceEffect, HealEffect, HealAllFriendlyMinionsEffect,
                               RandomOtherFriendlyHealthBuffEffect, SummonEffect, SummonTokenEffect)
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
@@ -32,6 +34,8 @@ def end_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
             add(HealAllFriendlyMinionsEffect(owner, 1, source_id=minion.instance_id))
         if "end_turn_buff_if_secret" in triggers and state.player(owner).secrets:
             add(SecretDependentBuffEffect(owner, minion.instance_id))
+        if "end_turn_generate_dream" in triggers:
+            add(RandomChoiceEffect([GenerateCardEffect(owner,TOKEN_DEFINITIONS[k]) for k in DREAM_TOKEN_IDS],rng))
         if "end_turn_draw" in triggers:
             add(DrawEffect(owner))
         if "end_turn_summon_gnoll" in triggers:

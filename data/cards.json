@@ -8872,5 +8872,31 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "ysera",
+    "name": "伊瑟拉",
+    "cost": 9,
+    "attack": 4,
+    "health": 12,
+    "tribe": "DRAGON",
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "你的回合結束時，隨機獲得一張夢境牌。",
+    "description_en": "At the end of your turn, add a random Dream Card to your hand.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "end_turn_generate_dream"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]
