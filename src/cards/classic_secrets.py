@@ -29,6 +29,11 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="repentance",
                    description_zh="秘密：對手打出手下後，使其生命變為 1。",
                    description_en="Secret: Set a minion's Health to 1 after the opponent plays it."),
+    # VAN_EX1_611
+    CardDefinition("freezing_trap", "冰凍陷阱", 2, 0, 0, card_class="HUNTER", rarity="COMMON",
+                   card_type="SPELL", effect_id="freezing_trap",
+                   description_zh="秘密：將進攻的敵方手下退回手牌，使其費用增加 2。",
+                   description_en="Secret: Return an attacking enemy minion to hand; it costs 2 more."),
 ]
 
 

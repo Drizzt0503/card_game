@@ -29,6 +29,7 @@ class CardDefinition:
 class CardInstance:
     instance_id: int
     definition: CardDefinition
+    cost_delta: int = 0
 
     @property
     def card_id(self) -> str:
@@ -40,4 +41,4 @@ class CardInstance:
 
     @property
     def cost(self) -> int:
-        return self.definition.cost
+        return max(0, self.definition.cost + self.cost_delta)

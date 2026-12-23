@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
-from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, SetHealthEffect
+from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -48,6 +48,12 @@ def _explosive_trap(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
     return [DamageAllEnemiesEffect(defender.player_id, 2)] if defender.kind == TargetKind.HERO else []
 
 
+def _freezing_trap(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+    if attacker.kind == TargetKind.MINION:
+        return [ReturnToHandEffect(defender.player_id, attacker.player_id, attacker.entity_id, cost_delta=2)]
+    return []
+
+
 def attack_participants_alive(state: GameState, attacker: TargetRef, defender: TargetRef) -> bool:
     if not all(p.alive for p in state.players):
         return False
@@ -62,6 +68,7 @@ ATTACK_REACTIONS = {
     "ice_barrier": _ice_barrier,
     "vaporize": _vaporize,
     "explosive_trap": _explosive_trap,
+    "freezing_trap": _freezing_trap,
 }
 
 

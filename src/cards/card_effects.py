@@ -29,6 +29,7 @@ from .classic_freeze_spells import register_classic_freeze_spells
 from .classic_heal_spells import register_classic_heal_spells
 from .classic_adjacent_spells import register_classic_adjacent_spells
 from .classic_secrets import register_classic_secrets
+from .classic_cost_spells import register_classic_cost_spells
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -327,3 +328,4 @@ register_classic_freeze_spells(EFFECT_BUILDERS)
 register_classic_heal_spells(EFFECT_BUILDERS)
 register_classic_adjacent_spells(EFFECT_BUILDERS)
 register_classic_secrets(EFFECT_BUILDERS)
+register_classic_cost_spells(EFFECT_BUILDERS)

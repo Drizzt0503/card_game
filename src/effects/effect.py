@@ -135,9 +135,10 @@ class DamageEffect(Effect):
 
 
 class DrawEffect(Effect):
-    def __init__(self, player_id: int, amount: int = 1):
+    def __init__(self, player_id: int, amount: int = 1, cost_delta: int = 0):
         self.player_id = player_id
         self.amount = amount
+        self.cost_delta = cost_delta
 
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.player_id)
@@ -156,6 +157,7 @@ class DrawEffect(Effect):
                 ))
                 continue
             state.note_entity_id(card.instance_id)
+            card.cost_delta += self.cost_delta
             received = player.hand.add(card)
             events.append(Event(
                 event_type="card_drawn" if received else "card_burned",
@@ -496,17 +498,18 @@ class CopyRandomHandCardEffect(Effect):
             return []
         card = self.rng.choice(enemy_hand)
         source = state.player(self.source_player_id)
-        received = source.hand.add(CardInstance(state.allocate_entity_id(), card.definition))
+        received = source.hand.add(CardInstance(state.allocate_entity_id(), card.definition, card.cost_delta))
         return [Event("card_copied" if received else "card_burned",
                       target_player_id=self.source_player_id, card_id=card.card_id,
                       data={"reason": "copy"} if not received else {})]
 
 
 class ReturnToHandEffect(Effect):
-    def __init__(self, source_player_id: int, target_player_id: int, target_id: int):
+    def __init__(self, source_player_id: int, target_player_id: int, target_id: int, cost_delta: int = 0):
         self.source_player_id = source_player_id
         self.target_player_id = target_player_id
         self.target_id = target_id
+        self.cost_delta = cost_delta
 
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.target_player_id)
@@ -514,10 +517,12 @@ class ReturnToHandEffect(Effect):
             if minion.instance_id == self.target_id:
                 from ..cards.card_registry import CARD_REGISTRY
                 from ..cards.tokens import TOKEN_DEFINITIONS
-                definition = CARD_REGISTRY.get(minion.card_id) or TOKEN_DEFINITIONS.get(minion.card_id)
-                if definition is None:
+                definition = CARD_REGISTRY.get(minion.card_id)
+                if definition is None or definition.card_type != "MINION":
+                    definition = TOKEN_DEFINITIONS.get(minion.card_id)
+                if definition is None or definition.card_type != "MINION":
                     return []
-                if not player.hand.add(CardInstance(minion.instance_id, definition)):
+                if not player.hand.add(CardInstance(minion.instance_id, definition, self.cost_delta)):
                     # An attempted bounce into a full hand destroys the minion.
                     # Leave death processing to the normal effect resolver.
                     minion.hp = 0

@@ -16,13 +16,15 @@ def card_info(card: CardInstance) -> CardInfo:
     definition = card.definition
     return CardInfo(
         card.instance_id, card.card_id, card.name, definition.card_type,
-        definition.cost, definition.attack, definition.health,
+        card.cost, definition.attack, definition.health,
         definition.description_zh, definition.tribe, definition.rarity, definition.overload,
     )
 
 
 def minion_info(minion: Minion) -> CoreMinion:
-    definition = CARD_REGISTRY.get(minion.card_id) or TOKEN_DEFINITIONS.get(minion.card_id)
+    definition = CARD_REGISTRY.get(minion.card_id)
+    if definition is None or definition.card_type != "MINION":
+        definition = TOKEN_DEFINITIONS.get(minion.card_id)
     if definition is None:
         # Custom test scenarios may contain a minion not in the card catalog.
         card = CardInfo(minion.instance_id, minion.card_id, minion.name, "MINION",
