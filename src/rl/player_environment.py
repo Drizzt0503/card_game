@@ -3,6 +3,7 @@ from dataclasses import dataclass, replace
 
 from ..core import CoreAction, CoreError, CoreEvent, GameConfig, GameCore
 from .observation import ObservationBuilder, PlayerObservation, VisibleEvent
+from .action_codec import ActionCodec
 
 
 class InvalidPlayerAction(ValueError):
@@ -65,6 +66,26 @@ class PlayerGameEnv:
         if type(player_id) is not int or player_id not in (0, 1):
             raise ValueError("player_id must be 0 or 1")
         return () if self.done else self._core.get_legal_actions(player_id)
+
+    def get_legal_action_ids(self, player_id: int) -> tuple[int, ...]:
+        return ActionCodec().legal_ids(self.get_legal_actions(player_id), self.observe(player_id))
+
+    def get_action_mask(self, player_id: int) -> tuple[bool, ...]:
+        return ActionCodec().action_mask(self.get_legal_actions(player_id), self.observe(player_id))
+
+    def step_id(self, player_id: int, action_id: int) -> PlayerStep:
+        state = self._core.get_state()
+        if self.done:
+            raise RuntimeError("The episode is already done; call reset()")
+        if type(player_id) is not int or player_id != state.current_player_id:
+            raise InvalidPlayerAction(CoreError("NOT_CURRENT_PLAYER", "Not the acting player"))
+        observation = ObservationBuilder.build(state, player_id)
+        try:
+            action = ActionCodec().decode(action_id, observation)
+        except ValueError as error:
+            raise InvalidPlayerAction(CoreError("INVALID_ACTION_ID", str(error))) from None
+        # step() revalidates every decoded action through GameCore.
+        return self.step(player_id, action)
 
     def last_events_for_player(self, player_id: int) -> tuple[VisibleEvent, ...]:
         self._core.get_state()

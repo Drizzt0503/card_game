@@ -12,3 +12,7 @@ __all__ = ["CardGameEnv", "EnvStep"]
 from .player_environment import PlayerGameEnv, PlayerStep, InvalidPlayerAction
 
 __all__ += ["PlayerGameEnv", "PlayerStep", "InvalidPlayerAction"]
+
+from .action_codec import ActionCodec, ACTION_SPACE_SIZE, ACTION_SPACE_VERSION
+
+__all__ += ["ActionCodec", "ACTION_SPACE_SIZE", "ACTION_SPACE_VERSION"]

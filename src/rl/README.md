@@ -100,6 +100,30 @@ while True:
 - 非法行動與非當前玩家操作會拋 InvalidPlayerAction，帶 CoreError，不扣步數、不改 State。
 - 由可信的 match runner 呼叫 observe(player_id) / last_events_for_player(player_id)，只把相應玩家資料傳給該玩家。這是 API 資訊隔離，不是 Python process 安全隔離；不可信 Agent 不應拿到整個 env 或 core 物件。
 
+## 固定 Action ID / Mask（v1）
+
+`ACTION_SPACE_VERSION = 1`、`ACTION_SPACE_SIZE = 268`，Action 空間長度不受牌局變化影響。
+
+| ID | 行動 |
+| --- | --- |
+| 0 | 結束回合 |
+| 1–16 | 開局換牌：4-bit 子集加 1 |
+| 17–186 | 出牌：10 手牌槽 × 17 目標槽 |
+| 187–242 | 手下攻擊：7 我方手下槽 × 8 敵方目標槽 |
+| 243–250 | 英雄攻擊：8 敵方目標槽 |
+| 251–267 | 英雄技能：17 目標槽 |
+
+17 個指定目標槽依序為不指定、自己英雄、對方英雄、自己手下 0–6、對方手下 0–6；攻擊的 8 個槽依序為敵方英雄、敵方手下 0–6。不存在的槽位或不合法的動作由 mask 標記 False。ID 的語意是相對於當前玩家的槽位，不是永久的卡牌 entity ID；每個 step 後重新取得 mask。
+
+```python
+obs = env.reset(seed=7)
+mask = env.get_action_mask(obs.player_id)  # tuple[bool, ...], length 268
+ids = env.get_legal_action_ids(obs.player_id)
+result = env.step_id(obs.player_id, ids[0])
+```
+
+`ActionCodec.encode(action, observation)` 與 `decode(action_id, observation)` 使用公開 observation 轉換目標實體。decode 僅解碼，不代表行動合法；step_id 仍由 GameCore 重新驗證。固定長度 observation tensor 與特定 RL 框架 adapter 尚未實作。
+
 ## Observation 規劃
 
 第一版的目標是讓 Agent 根據目前場面和手上資源做決策，不先加入歷史行動紀錄。
