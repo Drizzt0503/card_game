@@ -134,7 +134,7 @@ CARD_DEFINITIONS = [
                    effect_id="lightning_bolt", target_rule="enemy_character",
                    description_zh="造成 3 點傷害。超載：(1)。", description_en="Deal 3 damage. Overload: (1).", overload=1),
     CardDefinition("rockbiter_weapon", "石化武器", 1, 0, 0, card_class="SHAMAN", card_type="SPELL",
-                   effect_id="rockbiter_weapon", description_zh="本回合使你的英雄獲得 +3 攻擊力。", description_en="Give your hero +3 Attack this turn."),
+                   effect_id="rockbiter_weapon", target_rule="friendly_character", description_zh="本回合使一個友方角色獲得 +3 攻擊力。", description_en="Give a friendly character +3 Attack this turn."),
     CardDefinition("frost_shock", "冰霜震擊", 1, 0, 0, card_class="SHAMAN", card_type="SPELL",
                    effect_id="frost_shock", target_rule="enemy_character",
                    description_zh="造成 1 點傷害，並使其凍結。", description_en="Deal 1 damage and Freeze it."),

@@ -148,7 +148,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "lightning_bolt":
         return [_damage_from_target(target, 3, player_id)]
     if definition.effect_id == "rockbiter_weapon":
-        return [BuffEffect(player_id, "hero", attack=3, temporary=True)]
+        return [BuffEffect(target.player_id, target.kind.value, target.entity_id, attack=3, temporary=True)]
     if definition.effect_id == "frost_shock":
         return [_damage_from_target(target, 1, player_id),
                 FreezeEffect(target.player_id, target.entity_id, target.kind.value)]

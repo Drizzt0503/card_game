@@ -129,3 +129,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 ### 2014 版本校正
 
 - Hex：3 Mana，將任一手下變成 0/1、具嘲諷的野獸青蛙。Fiery War Axe 的現有 2 Mana 已符合初代成本。參考 [2017 平衡更新](https://hearthstone.blizzard.com/en-gb/news/21029448/upcoming-balance-changes-update-91-9-5-2017)、[Hex](https://hearthstone.blizzard.com/en-us/cards/766-hex)、[Frog](https://hearthstone.blizzard.com/en-us/cards/548/)。
+
+- Rockbiter Weapon：初代 1 Mana，可指定友方英雄或手下，本回合攻擊 +3。參考 [2016 平衡更新](https://hearthstone.blizzard.com/en-gb/news/20303030)、[官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/239-rockbiter-weapon/)。
