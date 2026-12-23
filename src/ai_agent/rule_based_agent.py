@@ -131,6 +131,11 @@ class RuleBasedAgent(AIAgent):
                     return character.max_hp - character.hp
                 return max(friendly, key=missing_health)
             return None
+        if card.definition.effect_id in {"power_word_shield", "blessing_of_might",
+                                         "hand_of_protection", "mark_of_the_wild",
+                                         "divine_spirit", "blessing_of_kings", "windfury"}:
+            friendly = [target for target in legal if target.player_id == state.current_player_id]
+            return self.rng.choice(friendly) if friendly else None
         enemy_targets = [target for target in legal
                          if target.player_id != state.current_player.player_id]
         if enemy_targets:
