@@ -496,12 +496,12 @@ class DamageThenDrawIfKilledEffect(Effect):
     def apply(self, state: GameState) -> list[Event]:
         minion = next((m for m in state.player(self.target_player_id).board
                        if m.instance_id == self.target_id), None)
-        if minion is None:
+        if minion is None or not minion.alive:
             return []
-        minion.take_damage(self.amount)
-        events = [Event("damage_dealt", source_player_id=self.source_player_id,
-                        target_player_id=self.target_player_id, target_id=self.target_id,
-                        amount=self.amount, data={"target_kind": "minion"})]
+        events = DamageEffect(
+            self.target_player_id, self.amount, target_kind="minion",
+            target_id=self.target_id, source_player_id=self.source_player_id, spell_damage=True,
+        ).apply(state)
         if not minion.alive:
             events.extend(DrawEffect(self.source_player_id).apply(state))
         return events

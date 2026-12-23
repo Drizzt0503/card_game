@@ -137,3 +137,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - Frostwolf Warlord：依其他友方手下數量各加 1 攻擊與生命；出牌前場上已有的手下不需再扣掉自己。參考 [官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/496-frostwolf-warlord/)。
 
 - Arcane Missiles：法術傷害增加 1 點飛彈的數量，而非每發傷害；每發重新選擇存活目標。Multi-Shot、Cleave 需至少兩個存活敵方手下，隨機選兩個不同手下各造成傷害；參考 [Multi-Shot](https://hearthstone.blizzard.com/en-us/cards/292)、[Cleave](https://hearthstone.blizzard.com/en-us/cards/940-cleave/)。多次飛彈目前仍在同一 EffectResolver batch 結尾處理死亡。
+
+- Mortal Coil：可指定任一手下，傷害由共用 DamageEffect 結算；套用法術傷害及聖盾，目標因本次效果死亡才抽牌。參考 [官方卡牌](https://hearthstone.blizzard.com/en-us/cards/1092-mortal-coil)。
