@@ -13,6 +13,7 @@ class TargetRule(str, Enum):
     NO_TARGET = "no_target"
     SELF_HERO = "self_hero"
     ENEMY_HERO = "enemy_hero"
+    ANY_HERO = "any_hero"
     FRIENDLY_MINION = "friendly_minion"
     FRIENDLY_BEAST = "friendly_beast"
     ENEMY_MINION = "enemy_minion"
@@ -72,6 +73,8 @@ class TargetingService:
             return [friendly_hero]
         if rule == TargetRule.ENEMY_HERO:
             return [enemy_hero]
+        if rule == TargetRule.ANY_HERO:
+            return [friendly_hero, enemy_hero]
         if rule == TargetRule.FRIENDLY_MINION:
             return friendly_minions
         if rule == TargetRule.FRIENDLY_BEAST:

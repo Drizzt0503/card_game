@@ -5,7 +5,7 @@ from ..effects.effect import Effect, SummonTokenEffect
 
 CLASSIC_SUMMON_CARDS = [
     # VAN_CS2_151
-    CardDefinition("silver_hand_knight", "白銀之手騎士", 5, 4, 4, effect_id="silver_hand_knight",
+    CardDefinition("silver_hand_knight", "白銀之手騎士", 5, 4, 4, rarity="COMMON", effect_id="silver_hand_knight",
                    description_zh="戰吼：召喚一個 2/2 侍從。", description_en="Battlecry: Summon a 2/2 Squire."),
     # VAN_EX1_116
     CardDefinition("leeroy_jenkins", "炸雞勇者", 4, 6, 2, rarity="LEGENDARY", effect_id="leeroy_jenkins",

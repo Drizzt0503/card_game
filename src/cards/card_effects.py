@@ -42,6 +42,7 @@ from .classic_random_spells import register_classic_random_spells
 from .classic_sacrifice_spells import register_classic_sacrifice_spells
 from .classic_deck_resources import register_classic_deck_resources
 from .classic_summon_cards import register_classic_summon_cards
+from .classic_special_battlecries import register_classic_special_battlecries
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -344,3 +345,4 @@ register_classic_random_spells(EFFECT_BUILDERS)
 register_classic_sacrifice_spells(EFFECT_BUILDERS)
 register_classic_deck_resources(EFFECT_BUILDERS)
 register_classic_summon_cards(EFFECT_BUILDERS)
+register_classic_special_battlecries(EFFECT_BUILDERS)
