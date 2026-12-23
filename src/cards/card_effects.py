@@ -7,7 +7,7 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               DamageAllEnemyMinionsEffect, DamageEffect,
                               DamageThenDrawIfKilledEffect, DestroyEffect, DestroyWeaponEffect,
                               DiscardRandomEffect, DrawEffect, EquipWeaponEffect, FreezeAllEnemyMinionsEffect,
-                              FreezeEffect, RandomChoiceEffect, RandomEnemyDamageEffect,
+                              FreezeEffect, RandomChoiceEffect, RandomEnemyMinionDamageEffect, SplitEnemyDamageEffect,
                               GainArmorEffect, GenerateCardEffect, HealAllFriendlyCharactersEffect, HealEffect,
                               DrawPerDamagedFriendlyMinionEffect, GrantChargeEffect,
                               ModifyManaEffect, ModifyWeaponEffect, SetHealthEffect,
@@ -181,7 +181,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "soulfire":
         return [_damage_from_target(target, 4, player_id), DiscardRandomEffect(player_id, rng)]
     if definition.effect_id == "arcane_missiles":
-        return [RandomEnemyDamageEffect(player_id, 1, 3, rng)]
+        return [SplitEnemyDamageEffect(player_id, 3, rng)]
     if definition.effect_id == "arcane_explosion":
         return [DamageAllEnemyMinionsEffect(player_id, 1)]
     if definition.effect_id == "frost_nova":
@@ -192,7 +192,9 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "flamestrike":
         return [DamageAllEnemyMinionsEffect(player_id, 4)]
     if definition.effect_id == "multi_shot":
-        return [RandomEnemyDamageEffect(player_id, 3, 2, rng, minions_only=True)]
+        if sum(minion.alive for minion in state.player(1 - player_id).board) < 2:
+            raise ValueError("Requires two enemy minions")
+        return [RandomEnemyMinionDamageEffect(player_id, 3, 2, rng)]
     if definition.effect_id == "kill_command":
         return [_damage_from_target(target, 3, player_id)]
     if definition.effect_id == "animal_companion":
@@ -276,7 +278,9 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "whirlwind":
         return [DamageAllMinionsEffect(player_id, 1)]
     if definition.effect_id == "cleave":
-        return [RandomEnemyDamageEffect(player_id, 2, 2, rng, minions_only=True)]
+        if sum(minion.alive for minion in state.player(1 - player_id).board) < 2:
+            raise ValueError("Requires two enemy minions")
+        return [RandomEnemyMinionDamageEffect(player_id, 2, 2, rng)]
     if definition.effect_id == "battle_rage":
         return [DrawPerDamagedFriendlyMinionEffect(player_id)]
     raise ValueError(f"Unsupported card effect: {definition.effect_id}")

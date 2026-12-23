@@ -135,3 +135,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - Totemic Might：0 Mana，僅友方圖騰 +2 生命；基本圖騰及 Flametongue Totem 的種族標記為 TOTEM。參考 [官方卡牌](https://hearthstone.blizzard.com/en-us/cards/830-totemic-might) 與 [官方牌組頁的 0 Mana 資料](https://hearthstone.blizzard.com/en-us/deckbuilder/AAECAaoIAvAH5qUDDvkDgQS%2BBuIGkwmdowPapQP5pQP9pwO1rQO2rQP5rgPbuAOWuQMA/)。
 
 - Frostwolf Warlord：依其他友方手下數量各加 1 攻擊與生命；出牌前場上已有的手下不需再扣掉自己。參考 [官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/496-frostwolf-warlord/)。
+
+- Arcane Missiles：法術傷害增加 1 點飛彈的數量，而非每發傷害；每發重新選擇存活目標。Multi-Shot、Cleave 需至少兩個存活敵方手下，隨機選兩個不同手下各造成傷害；參考 [Multi-Shot](https://hearthstone.blizzard.com/en-us/cards/292)、[Cleave](https://hearthstone.blizzard.com/en-us/cards/940-cleave/)。多次飛彈目前仍在同一 EffectResolver batch 結尾處理死亡。

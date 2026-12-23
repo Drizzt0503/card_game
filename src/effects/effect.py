@@ -522,33 +522,46 @@ class DiscardRandomEffect(Effect):
                       card_id=card.card_id)]
 
 
-class RandomEnemyDamageEffect(Effect):
-    def __init__(self, source_player_id: int, amount: int, hits: int, rng,
-                 minions_only: bool = False):
+class SplitEnemyDamageEffect(Effect):
+    """Split total spell damage into individual one-point random hits."""
+    def __init__(self, source_player_id: int, amount: int, rng):
         self.source_player_id = source_player_id
         self.amount = amount
-        self.hits = hits
         self.rng = rng
-        self.minions_only = minions_only
 
     def apply(self, state: GameState) -> list[Event]:
         enemy = state.player(1 - self.source_player_id)
-        targets = [("minion", m.instance_id) for m in enemy.board]
-        if not self.minions_only:
-            targets.append(("hero", None))
+        hits = self.amount + sum(m.spell_power for m in state.player(self.source_player_id).board)
         events = []
-        for _ in range(self.hits):
+        for _ in range(hits):
+            targets = _minion_targets(enemy)
+            if enemy.hero.alive:
+                targets.append(TargetRef(TargetKind.HERO, enemy.player_id))
             if not targets:
                 break
-            kind, target_id = self.rng.choice(targets)
+            target = self.rng.choice(targets)
             events.extend(DamageEffect(
-                enemy.player_id, self.amount, target_kind=kind,
-                target_id=target_id, source_player_id=self.source_player_id,
-                spell_damage=True,
+                target.player_id, 1, target_kind=target.kind.value,
+                target_id=target.entity_id, source_player_id=self.source_player_id,
             ).apply(state))
-            targets = [(k, i) for k, i in targets
-                       if k == "hero" or next((m for m in enemy.board if m.instance_id == i), None)]
         return events
+
+
+class RandomEnemyMinionDamageEffect(Effect):
+    """Select distinct minions, then resolve the damage as one batch."""
+    def __init__(self, source_player_id: int, amount: int, count: int, rng):
+        self.source_player_id = source_player_id
+        self.amount = amount
+        self.count = count
+        self.rng = rng
+
+    def apply(self, state: GameState) -> list[Event]:
+        enemy = state.player(1 - self.source_player_id)
+        targets = _minion_targets(enemy)
+        if len(targets) < self.count:
+            return []
+        selected = self.rng.sample(targets, self.count)
+        return _damage_batch(state, selected, self.amount, self.source_player_id, spell_damage=True)
 
 
 class FreezeAllEnemyMinionsEffect(Effect):
