@@ -58,7 +58,11 @@ TOKEN_DEFINITIONS = {
     "misha": CardDefinition("misha", "米莎", 3, 4, 4, tribe="BEAST", rarity="TOKEN", collectible=False,
                             description_zh="嘲諷。", description_en="Taunt.", initial_statuses=("taunt",)),
     "leokk": CardDefinition("leokk", "雷歐克", 3, 2, 4, tribe="BEAST", rarity="TOKEN", collectible=False),
-    "frog": CardDefinition("frog", "青蛙", 1, 0, 1, rarity="TOKEN", collectible=False),
+    "frog": CardDefinition(
+        "frog", "青蛙", 1, 0, 1, tribe="BEAST", card_class="SHAMAN",
+        rarity="TOKEN", collectible=False, initial_statuses=("taunt",),
+        description_zh="嘲諷。", description_en="Taunt.",
+    ),
 }
 
 

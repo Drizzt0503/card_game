@@ -125,3 +125,7 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 
 - 幸運幣 (`the_coin`)：0 費，這回合獲得 1 點 Mana。
 - Token 另見 `src/cards/tokens.py`，不會進入隨機牌組池。
+
+### 2014 版本校正
+
+- Hex：3 Mana，將任一手下變成 0/1、具嘲諷的野獸青蛙。Fiery War Axe 的現有 2 Mana 已符合初代成本。參考 [2017 平衡更新](https://hearthstone.blizzard.com/en-gb/news/21029448/upcoming-balance-changes-update-91-9-5-2017)、[Hex](https://hearthstone.blizzard.com/en-us/cards/766-hex)、[Frog](https://hearthstone.blizzard.com/en-us/cards/548/)。
