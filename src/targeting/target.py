@@ -18,6 +18,7 @@ class TargetRule(str, Enum):
     ENEMY_MINION = "enemy_minion"
     ANY_MINION = "any_minion"
     ANY_MURLOC = "any_murloc"
+    ANY_DEMON = "any_demon"
     ENEMY_TAUNT = "enemy_taunt"
     ANY_MINION_ATTACK_GE_7 = "any_minion_attack_ge_7"
     ENEMY_MINION_ATTACK_LE_2 = "enemy_minion_attack_le_2"
@@ -96,12 +97,14 @@ class TargetingService:
             if rule == TargetRule.ALL_ENEMY_MINIONS:
                 return all_enemy_minions
             return [friendly_hero, enemy_hero] + friendly_minions + all_enemy_minions
-        if rule in (TargetRule.ANY_MURLOC, TargetRule.ANY_MINION_ATTACK_GE_7,
+        if rule in (TargetRule.ANY_MURLOC, TargetRule.ANY_DEMON, TargetRule.ANY_MINION_ATTACK_GE_7,
                     TargetRule.ENEMY_TAUNT, TargetRule.ENEMY_MINION_ATTACK_LE_2):
             candidates = enemy_minions if rule in (TargetRule.ENEMY_TAUNT, TargetRule.ENEMY_MINION_ATTACK_LE_2) else friendly_minions + enemy_minions
             def qualifies(minion):
                 if rule == TargetRule.ANY_MURLOC:
                     return minion.tribe == "MURLOC"
+                if rule == TargetRule.ANY_DEMON:
+                    return minion.tribe == "DEMON"
                 if rule == TargetRule.ANY_MINION_ATTACK_GE_7:
                     return minion.attack >= 7
                 if rule == TargetRule.ENEMY_TAUNT:

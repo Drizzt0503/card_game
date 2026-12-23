@@ -39,6 +39,7 @@ from .classic_resource_battlecries import register_classic_resource_battlecries
 from .classic_weapon_battlecries import register_classic_weapon_battlecries
 from .classic_conditional_damage import register_classic_conditional_damage
 from .classic_random_spells import register_classic_random_spells
+from .classic_sacrifice_spells import register_classic_sacrifice_spells
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -338,3 +339,4 @@ register_classic_resource_battlecries(EFFECT_BUILDERS)
 register_classic_weapon_battlecries(EFFECT_BUILDERS)
 register_classic_conditional_damage(EFFECT_BUILDERS)
 register_classic_random_spells(EFFECT_BUILDERS)
+register_classic_sacrifice_spells(EFFECT_BUILDERS)
