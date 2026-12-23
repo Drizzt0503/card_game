@@ -253,6 +253,7 @@ class GameEngine:
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
         target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
+        striking_weapon = hero.weapon
         self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
         if target is None:
             events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
@@ -260,12 +261,16 @@ class GameEngine:
             events = [f"{player.name} 的 Hero 攻擊 {target.name}，互相造成傷害"]
 
         hero.record_attack()
-        if hero.weapon is not None:
-            hero.weapon.lose_durability()
-            weapon = hero.weapon
-            stream.append(Event("weapon_durability_changed", target_player_id=player.player_id,
-                                amount=weapon.durability, data={"weapon_id": weapon.weapon_id}))
-            if hero.weapon.destroyed:
+        if striking_weapon is not None and hero.weapon is striking_weapon:
+            weapon = striking_weapon
+            if weapon.attack_loss_on_minion and defender.kind == TargetKind.MINION:
+                weapon.attack = max(0, weapon.attack - 1)
+                stream.append(Event("weapon_modified", target_player_id=player.player_id, amount=-1))
+            else:
+                weapon.lose_durability()
+                stream.append(Event("weapon_durability_changed", target_player_id=player.player_id,
+                                    amount=weapon.durability, data={"weapon_id": weapon.weapon_id}))
+            if weapon.destroyed:
                 stream.append(Event("weapon_destroyed", target_player_id=player.player_id,
                                     data={"weapon_id": weapon.weapon_id}))
                 hero.weapon = None

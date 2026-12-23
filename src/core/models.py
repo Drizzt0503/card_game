@@ -60,6 +60,7 @@ class CoreWeapon:
     durability: int
     heal_on_attack: int = 0
     windfury: bool = False
+    attack_loss_on_minion: bool = False
 
 
 @dataclass(frozen=True)

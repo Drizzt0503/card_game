@@ -1,7 +1,7 @@
 """Printed weapon stats are the source of truth for equipped weapons."""
 from ..domain.card import CardDefinition
 from ..domain.weapon import Weapon
-from ..effects.effect import EquipWeaponEffect
+from ..effects.effect import EquipWeaponEffect, ModifyWeaponEffect
 
 
 CLASSIC_WEAPON_CARDS = [
@@ -19,6 +19,16 @@ CLASSIC_WEAPON_CARDS = [
                    card_type="WEAPON", effect_id="doomhammer", durability=8, overload=2,
                    initial_statuses=("windfury",), description_zh="風怒。超載：(2)。",
                    description_en="Windfury. Overload: (2)."),
+    # VAN_EX1_411
+    CardDefinition("gorehowl", "血吼之斧", 7, 7, 0, card_class="WARRIOR", rarity="EPIC",
+                   card_type="WEAPON", effect_id="gorehowl", durability=1,
+                   description_zh="攻擊手下時消耗 1 點攻擊力而非耐久。",
+                   description_en="Spend 1 Attack instead of Durability when attacking minions."),
+    # VAN_EX1_409
+    CardDefinition("upgrade", "升級！", 1, 0, 0, card_class="WARRIOR", rarity="RARE",
+                   card_type="SPELL", effect_id="upgrade",
+                   description_zh="武器獲得 +1/+1；沒有武器時裝備 1/3 武器。",
+                   description_en="Give your weapon +1/+1, or equip a 1/3 weapon if you have none."),
 ]
 
 
@@ -30,6 +40,7 @@ WEAPON_PROFILES = {
     "assassins_blade": ("Assassin's Blade", 0),
     "stormforged_axe": ("Stormforged Axe", 0),
     "doomhammer": ("Doomhammer", 0),
+    "gorehowl": ("Gorehowl", 0),
 }
 
 
@@ -39,9 +50,17 @@ def _equip(state, player_id, card, target, rng):
     return [EquipWeaponEffect(player_id, Weapon(card.card_id, name,
                                                definition.attack, definition.durability,
                                                heal_on_attack=heal_on_attack,
-                                               windfury="windfury" in definition.initial_statuses))]
+                                               windfury="windfury" in definition.initial_statuses,
+                                               attack_loss_on_minion=card.card_id == "gorehowl"))]
+
+
+def _upgrade(state, player_id, card, target, rng):
+    if state.player(player_id).hero.weapon is not None:
+        return [ModifyWeaponEffect(player_id, 1, durability=1)]
+    return [EquipWeaponEffect(player_id, Weapon("heavy_axe", "Heavy Axe", 1, 3))]
 
 
 def register_classic_weapons(registry):
     for card_id in WEAPON_PROFILES:
         registry.register(card_id, _equip)
+    registry.register("upgrade", _upgrade)

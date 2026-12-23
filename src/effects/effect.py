@@ -230,17 +230,25 @@ class EquipWeaponEffect(Effect):
 
 
 class ModifyWeaponEffect(Effect):
-    def __init__(self, player_id: int, attack: int):
+    def __init__(self, player_id: int, attack: int, durability: int = 0):
         self.player_id = player_id
         self.attack = attack
+        self.durability = durability
 
     def apply(self, state: GameState) -> list[Event]:
         weapon = state.player(self.player_id).hero.weapon
         if weapon is None:
             return []
-        weapon.attack += self.attack
-        return [Event("weapon_modified", target_player_id=self.player_id,
-                      amount=self.attack)]
+        weapon.attack = max(0, weapon.attack + self.attack)
+        weapon.durability = max(0, weapon.durability + self.durability)
+        events = [Event("weapon_modified", target_player_id=self.player_id,
+                        amount=self.attack)] if self.attack else []
+        if self.durability:
+            events.append(Event("weapon_durability_changed", target_player_id=self.player_id,
+                                amount=weapon.durability, data={"weapon_id": weapon.weapon_id}))
+        if weapon.destroyed:
+            events.extend(DestroyWeaponEffect(self.player_id).apply(state))
+        return events
 
 
 class DestroyWeaponEffect(Effect):
