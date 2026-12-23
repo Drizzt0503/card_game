@@ -1,4 +1,5 @@
 from ..domain.card import CardDefinition
+from .classic_keywords import CLASSIC_KEYWORD_CARDS
 
 
 CARD_DEFINITIONS = [
@@ -266,6 +267,8 @@ CARD_DEFINITIONS = [
     CardDefinition("northshire_cleric", "北郡教士", 1, 1, 3, rarity="COMMON", card_class="PRIEST", trigger_ids=("draw_on_minion_healed",), description_zh="每當一個手下被治療時，抽一張牌。", description_en="Whenever a minion is healed, draw a card."),
     CardDefinition("vanish", "消失", 6, 0, 0, rarity="COMMON", card_class="ROGUE", card_type="SPELL", effect_id="vanish", description_zh="將所有手下移回其擁有者的手牌。", description_en="Return all minions to their owners' hands."),
 ]
+
+CARD_DEFINITIONS.extend(CLASSIC_KEYWORD_CARDS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

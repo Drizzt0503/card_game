@@ -12,18 +12,18 @@
 
 ## 目前數量
 
-目前 registry 共有 134 個定義：
+目前 registry 共有 152 個定義：
 
 | 分類 | 數量 |
 |---|---:|
-| 可放入牌組 | 133 |
+| 可放入牌組 | 151 |
 | 不可收集幸運幣 | 1 |
-| 中立卡定義（含幸運幣） | 44 |
-| 每個職業卡 | 10 |
-| 手下 | 57 |
+| 中立卡定義（含幸運幣） | 60 |
+| 職業卡 | 各 10（獵人、戰士各 11） |
+| 手下 | 75 |
 | 法術 | 73 |
 | 武器 | 4 |
-| 有 `effect_id` 的卡 | 94 |
+| 有 `effect_id` 的卡 | 95 |
 
 九個職業為：Druid、Hunter、Mage、Paladin、Priest、Rogue、Shaman、Warlock、Warrior。牌組從「中立卡 + 自己職業卡」中隨機產生 30 張。
 
@@ -105,11 +105,11 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 
 完整數值與效果以 `src/cards/card_registry.py` 為準；以下是目前 registry 的名稱與 id 索引。
 
-### NEUTRAL（43 張）
+### 原始子集 NEUTRAL（43 張；後續新增見下方）
 
 酸性沼澤軟泥怪 (`acidic_swamp_ooze`)、大法師 (`archmage`)、血沼迅猛龍 (`bloodfen_raptor`)、藍鰓戰士 (`bluegill_warrior`)、石拳巨魔 (`boulderfist_ogre`)、冰風雪人 (`chillwind_yeti`)、熔核犬 (`core_hound`)、達拉然法師 (`dalaran_mage`)、暗鱗治療者 (`darkscale_healer`)、機械幼龍技師 (`dragonling_mechanic`)、精靈弓箭手 (`elven_archer`)、藏寶海灣保鏢 (`booty_bay_bodyguard`)、霜狼步兵 (`frostwolf_grunt`)、霜狼督軍 (`frostwolf_warlord`)、侏儒發明家 (`gnomish_inventor`)、閃金鎮步兵 (`goldshire_footman`)、魚人招潮者 (`grimscale_oracle`)、古拉巴什狂暴者 (`gurubashi_berserker`)、鐵爐堡火槍手 (`ironforge_rifleman`)、鐵皮灰熊 (`ironfur_grizzly`)、狗頭人地卜師 (`kobold_geomancer`)、競技場之王 (`lord_of_the_arena`)、熔岩暴怒者 (`magma_rager`)、魚人斥候 (`murloc_raider`)、魚人海潮術士 (`murloc_tidehunter`)、夜刃刺客 (`nightblade`)、見習工程師 (`novice_engineer`)、綠洲鉗嘴龜 (`oasis_snapjaw`)、食人魔法師 (`ogre_magi`)、團隊隊長 (`raid_leader`)、剃刀沼澤獵人 (`razorfen_hunter`)、魯莽火箭手 (`reckless_rocketeer`)、闊步鱷魚 (`river_crocolisk`)、森金御盾大師 (`senjin_shieldmasta`)、破碎之日教士 (`shattered_sun_cleric`)、銀背族長 (`silverback_patriarch`)、石牙野豬 (`stonetusk_boar`)、霜狼步兵隊長 (`stormpike_commando`)、暴風城勇士 (`stormwind_champion`)、暴風城騎士 (`stormwind_knight`)、巫醫 (`voodoo_doctor`)、戰爭魔像 (`war_golem`)、狼騎兵 (`wolfrider`)
 
-### 職業卡（各 10 張）
+### 原始子集職業卡（各 10 張；後續新增見下方）
 
 - **DRUID**：啟動 (`innervate`)、野性成長 (`wild_growth`)、治療之觸 (`healing_touch`)、爪擊 (`claw`)、月火術 (`moonfire`)、野性印記 (`mark_of_the_wild`)、野蠻咆哮 (`savage_roar`)、揮擊 (`swipe`)、星火術 (`starfire`)、鐵木樹皮守護者 (`ironbark_protector`)
 - **HUNTER**：秘法射擊 (`arcane_shot`)、獵人印記 (`hunters_mark`)、追蹤 (`tracking`)、動物夥伴 (`animal_companion`)、森林狼 (`timber_wolf`)、餓狼 (`starving_buzzard`)、多重射擊 (`multi_shot`)、馴犬者 (`houndmaster`)、苔原犀牛 (`tundra_rhino`)、殺戮命令 (`kill_command`)
@@ -195,3 +195,8 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 心靈控制：轉移控制權保留手下 ID、Buff 與狀態，重新計算攻擊資格；無衝鋒者本回合不能攻擊。主動施法前需要空場格，若其他觸發效果結算時場已滿則摧毀目標。爐石的回手目標為當前控制者，而非對局開局時的原始持有者。
 
 - 純召喚法術：鏡像、動物夥伴、野性之魂需要至少一個空場格；場滿不可出牌，有一格仍可施放但只召喚放得下的手下。Token JSON 也加入原本已有的 Excess Mana，並用測試確保與 runtime 定義一致。
+
+
+### 新增卡組：內建關鍵字手下（功能 63）
+
+`src/cards/classic_keywords.py` 新增 18 張：幽光、沼地蠕行者、拉文霍德刺客、小龍鷹、銀白侍從、狼人滲透者、叢林豹、血色十字軍、索爾瑪先知、銀月看守者、荊棘谷猛虎、日行者、風怒鷹身人、銀白指揮官、魔古山看守者、執盾兵、克洛許王、柯爾克隆精英。沿用現有 Charge/Taunt/Stealth/Divine Shield/Windfury 與傳說牌組限制。
