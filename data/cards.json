@@ -5194,5 +5194,83 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "scavenging_hyena",
+    "name": "食腐土狼",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "tribe": "BEAST",
+    "card_class": "HUNTER",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "友方野獸死亡時，獲得 +2/+1。",
+    "description_en": "Gain +2/+1 whenever a friendly Beast dies.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "buff_on_friendly_beast_death"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "cult_master",
+    "name": "教派宗師",
+    "cost": 4,
+    "attack": 4,
+    "health": 2,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "友方手下死亡後，抽一張牌。",
+    "description_en": "Draw a card after a friendly minion dies.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "draw_on_friendly_minion_death"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "flesheating_ghoul",
+    "name": "食肉食屍鬼",
+    "cost": 3,
+    "attack": 2,
+    "health": 3,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "任何手下死亡時，獲得 +1 攻擊。",
+    "description_en": "Gain +1 Attack whenever a minion dies.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "gain_attack_on_minion_death"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]
