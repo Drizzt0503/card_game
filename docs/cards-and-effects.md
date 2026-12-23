@@ -141,3 +141,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - Mortal Coil：可指定任一手下，傷害由共用 DamageEffect 結算；套用法術傷害及聖盾，目標因本次效果死亡才抽牌。參考 [官方卡牌](https://hearthstone.blizzard.com/en-us/cards/1092-mortal-coil)。
 
 - 治療：共用 HealEffect 只在存活角色實際恢復生命時發出 healed 事件；群體治療各角色逐一產生事件，保留群體摘要。北郡教士對任一方手下實際受治療觸發抽牌，每位存活教士各抽一張；英雄治療及滿血不觸發。參考 [Northshire Cleric](https://hearthstone.blizzard.com/en-us/cards/1650-northshire-cleric)。
+
+- 神聖新星：初代 5 Mana，傷害涵蓋敵方英雄與手下，治療友方角色；與奉獻共用 DamageAllEnemiesEffect，法傷一次計算、聖盾依目標處理，等範圍傷害完成才移除死亡手下。參考 [Blizzard 17.0 更新的原卡牌規則](https://hearthstone.blizzard.com/en-us/news/23357896/ashes-of-outland-17-0-patch-notes-march-26)。

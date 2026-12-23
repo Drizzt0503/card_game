@@ -741,6 +741,20 @@ class DamageAllEnemyMinionsEffect(Effect):
                                amount=self.amount)]
 
 
+class DamageAllEnemiesEffect(Effect):
+    def __init__(self, source_player_id: int, amount: int):
+        self.source_player_id = source_player_id
+        self.amount = amount
+
+    def apply(self, state: GameState) -> list[Event]:
+        enemy = state.player(1 - self.source_player_id)
+        targets = [TargetRef(TargetKind.HERO, enemy.player_id)] + _minion_targets(enemy)
+        events = _damage_batch(state, targets, self.amount,
+                               self.source_player_id, spell_damage=True)
+        return events + [Event("damage_all_enemies", source_player_id=self.source_player_id,
+                               amount=self.amount)]
+
+
 class HealAllFriendlyCharactersEffect(Effect):
     def __init__(self, player_id: int, amount: int):
         self.player_id = player_id

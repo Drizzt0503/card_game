@@ -4,7 +4,7 @@ from ..domain.player_state import MAX_MANA
 from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               DamageAllOtherCharactersEffect,
                               DamageAllMinionsEffect, DamageOtherEnemyCharactersEffect,
-                              DamageAllEnemyMinionsEffect, DamageEffect,
+                              DamageAllEnemyMinionsEffect, DamageAllEnemiesEffect, DamageEffect,
                               DamageThenDrawIfKilledEffect, DestroyEffect, DestroyWeaponEffect,
                               DiscardRandomEffect, DrawEffect, EquipWeaponEffect, FreezeAllEnemyMinionsEffect,
                               FreezeEffect, RandomChoiceEffect, RandomEnemyMinionDamageEffect, SplitEnemyDamageEffect,
@@ -105,15 +105,14 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "shadow_word_pain":
         return [DestroyEffect(target.player_id, target.entity_id)]
     if definition.effect_id == "holy_nova":
-        return [DamageAllEnemyMinionsEffect(player_id, 2),
+        return [DamageAllEnemiesEffect(player_id, 2),
                 HealAllFriendlyCharactersEffect(player_id, 2)]
     if definition.effect_id == "blessing_of_might":
         return [BuffEffect(target.player_id, "minion", target.entity_id, attack=3)]
     if definition.effect_id == "holy_light":
         return [HealEffect(target.player_id, 6, target.kind.value, target.entity_id)]
     if definition.effect_id == "consecration":
-        return [DamageAllEnemyMinionsEffect(player_id, 2),
-                _damage_from_target(TargetRef(TargetKind.HERO, 1 - player_id), 2, player_id)]
+        return [DamageAllEnemiesEffect(player_id, 2)]
     if definition.effect_id == "hammer_of_wrath":
         return [_damage_from_target(target, 3, player_id), DrawEffect(player_id)]
     if definition.effect_id == "hand_of_protection":

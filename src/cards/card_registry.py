@@ -105,7 +105,7 @@ CARD_DEFINITIONS = [
                    effect_id="shadow_word_pain", target_rule="enemy_minion_attack_le_3",
                    description_zh="摧毀一個攻擊力小於或等於 3 的敵方手下。", description_en="Destroy an enemy minion with 3 or less Attack."),
     CardDefinition("holy_nova", "神聖新星", 5, 0, 0, card_class="PRIEST", card_type="SPELL",
-                   effect_id="holy_nova", description_zh="對所有敵方手下造成 2 點傷害，並恢復友方角色 2 點生命。", description_en="Deal 2 damage to enemy minions and restore 2 Health to friendly characters."),
+                   effect_id="holy_nova", description_zh="對所有敵方角色造成 2 點傷害，並恢復友方角色 2 點生命。", description_en="Deal 2 damage to all enemies and restore 2 Health to friendly characters."),
     CardDefinition("blessing_of_might", "力量祝福", 1, 0, 0, card_class="PALADIN", card_type="SPELL",
                    effect_id="blessing_of_might", target_rule="friendly_minion",
                    description_zh="使一個手下獲得 +3 攻擊力。", description_en="Give a minion +3 Attack."),
