@@ -1,0 +1,76 @@
+"""Enumerate canonical action candidates and filter through shared validation."""
+from collections.abc import Callable, Iterator
+from itertools import combinations
+
+from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.hero_attack import HeroAttackAction
+from ..actions.hero_power import HeroPowerAction
+from ..domain.game_state import GameState
+from ..heroes.hero_powers import hero_power_for
+from ..targeting.target import TargetRef, TargetRule, TargetingService
+from .validation import ActionValidation, validate_action
+
+
+class LegalActionGenerator:
+    def __init__(
+        self,
+        validator: Callable[[GameState, Action], ActionValidation] = validate_action,
+    ) -> None:
+        self._validate = validator
+        self._targeting = TargetingService()
+
+    def get_legal_actions(self, state: GameState, player_id: int) -> list[Action]:
+        """Return a deterministic list of legal actions for the acting player."""
+        if type(player_id) is not int or player_id not in (0, 1):
+            raise ValueError("player_id must be 0 or 1")
+        if state.game_over or player_id != state.current_player_id:
+            return []
+        return [
+            action for action in self._candidates(state)
+            if self._validate(state, action).is_legal
+        ]
+
+    def _candidates(self, state: GameState) -> Iterator[Action]:
+        player = state.current_player
+        if state.phase == "MULLIGAN":
+            # Enumerate each unique subset of opening-hand indices.
+            for count in range(len(player.hand) + 1):
+                for indices in combinations(range(len(player.hand)), count):
+                    yield MulliganAction(indices)
+            return
+        if state.phase != "ACTION":
+            return
+
+        for index, card in enumerate(player.hand.cards):
+            yield from (
+                PlayCardAction(index, target)
+                for target in self._targets(state, card.definition.target_rule)
+            )
+
+        attack_targets = ["hero"] + [
+            f"minion:{index}" for index in range(len(state.opponent.board))
+        ]
+        for index in range(len(player.board)):
+            for target in attack_targets:
+                yield AttackAction(index, target)
+        for target in attack_targets:
+            yield HeroAttackAction(target)
+
+        try:
+            power = hero_power_for(player.player_class)
+        except ValueError:
+            pass
+        else:
+            for target in self._targets(state, power.target_rule):
+                yield HeroPowerAction(target)
+        yield EndTurnAction()
+
+    def _targets(self, state: GameState, rule: TargetRule | str) -> Iterator[TargetRef | None]:
+        try:
+            rule = TargetRule(rule)
+        except ValueError:
+            return
+        if rule == TargetRule.NO_TARGET:
+            yield None
+        else:
+            yield from self._targeting.legal_targets(state, state.current_player_id, rule)

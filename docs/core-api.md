@@ -144,6 +144,8 @@ Core 必須處理 Mana、手牌、出牌目標、手下攻擊、攻擊目標、�
 
 對外的 `GameCore.get_legal_actions()` 由內部的 `LegalActionGenerator` 提供結果。Generator 從 State 產生各類 Action 的候選，再交給 `GameEngine.validate_action()` 驗證；合法性規則只由 Engine 維護一份。
 
+目前已實作 `LegalActionGenerator.get_legal_actions(state, player_id)` 及 `CardGameEnv.get_legal_actions(player_id=None)`；Core 對外 facade 尚待接上。
+
 ### validate_action
 
 對外部提供的單一 Action 進行合法性檢查：

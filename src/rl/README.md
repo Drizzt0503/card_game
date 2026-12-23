@@ -52,6 +52,15 @@ while state.phase == "MULLIGAN":
 
 開局階段只能執行 MulliganAction，兩位玩家各選一次。先後手手牌分別是 3/4 張，雙方確認後才發幸運幣並開始第一回合。預設 reset 不停在換牌階段，仍會自動保留全部起手牌。
 
+## 合法行動
+
+```python
+actions = env.get_legal_actions()
+result = env.step(actions[0])
+```
+
+`get_legal_actions(player_id=None)` 根據目前玩家與遊戲階段回傳固定順序的合法 Action 列表，包含換牌、出牌、各種攻擊、英雄技能及結束回合。明確指定非當前玩家、或牌局已結束時回傳空列表。每次執行 Action 後應重新取得列表。候選產生與規則驗證分離，沿用 Engine 的共用驗證，不消耗 RNG，也不修改 State；固定長度 Action ID / mask 仍是後續功能。
+
 ## Observation 規劃
 
 第一版的目標是讓 Agent 根據目前場面和手上資源做決策，不先加入歷史行動紀錄。

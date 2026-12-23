@@ -13,6 +13,7 @@ from typing import Any
 from ..actions.action import Action
 from ..domain.game_state import GameState
 from ..engine.game_engine import GameEngine
+from ..engine.legal_actions import LegalActionGenerator
 from ..session.game_session import new_game
 
 
@@ -87,6 +88,16 @@ class CardGameEnv:
 
         self.done = self.state.game_over
         return self.state
+
+    def get_legal_actions(self, player_id: int | None = None) -> list[Action]:
+        """List legal actions for the acting player (or the specified player)."""
+        if self.state is None or self.engine is None:
+            raise RuntimeError("Call reset() before get_legal_actions()")
+        if player_id is None:
+            player_id = self.state.current_player_id
+        return LegalActionGenerator(self.engine.validate_action).get_legal_actions(
+            self.state, player_id,
+        )
 
     def step(self, action: Action) -> EnvStep:
         """Apply one existing game ``Action`` and return the updated state.
