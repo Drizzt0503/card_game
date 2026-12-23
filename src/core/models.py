@@ -26,6 +26,7 @@ class CardInfo:
     overload: int = 0
     durability: int = 0
     choice_modes: tuple[ChoiceMode, ...] = ()
+    spell_power: int = 0
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class CoreMinion:
     charge_from_aura: bool = False
     summon_order: int = 0
     entered_turn: int | None = None
+    spell_power: int = 0
 
     @property
     def instance_id(self) -> int:

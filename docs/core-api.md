@@ -451,3 +451,5 @@ spell_redirected 公開新的法術目標 entity ID；原動作在驗證時合�
 手牌 CardInfo.cost 現包含板面費用光環及個別卡費用附魔；不以原始牌面費用判斷合法行動。
 
 PublicPlayer.next_spell_discount / next_secret_free / spells_free_turn 公開剩餘限時費用修正，CLI、合法行動與觀察皆依實際成本。
+
+CardInfo.spell_power 為原始牌面值；CoreMinion.spell_power 為目前值（含戰吼附魔，受沉默影響）。

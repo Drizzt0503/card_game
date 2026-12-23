@@ -33,6 +33,7 @@ from .classic_weapons import register_classic_weapons
 from .classic_choose_one import build_choose_one_effects
 from .classic_stat_spells import register_classic_stat_spells
 from .classic_timed_costs import register_classic_timed_costs
+from .classic_adjacent_battlecries import register_classic_adjacent_battlecries
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -326,3 +327,4 @@ register_classic_cost_spells(EFFECT_BUILDERS)
 register_classic_weapons(EFFECT_BUILDERS)
 register_classic_stat_spells(EFFECT_BUILDERS)
 register_classic_timed_costs(EFFECT_BUILDERS)
+register_classic_adjacent_battlecries(EFFECT_BUILDERS)

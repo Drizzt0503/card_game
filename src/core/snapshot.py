@@ -18,7 +18,7 @@ def card_info(card: CardInstance, cost: int | None = None) -> CardInfo:
     return CardInfo(
         card.instance_id, card.card_id, card.name, definition.card_type,
         card.cost if cost is None else cost, definition.attack, definition.health,
-        definition.description_zh, definition.tribe, definition.rarity, definition.overload, definition.durability, definition.choice_modes,
+        definition.description_zh, definition.tribe, definition.rarity, definition.overload, definition.durability, definition.choice_modes, definition.spell_power,
     )
 
 
@@ -35,7 +35,7 @@ def minion_info(minion: Minion) -> CoreMinion:
     return CoreMinion(card, minion.attack, minion.hp, minion.max_hp,
                       minion.can_attack, minion.attacks_remaining, tuple(sorted(minion.statuses)),
                       minion.temporary_attack, tuple(sorted(minion.corrupted_by)), minion.attacks_made,
-                      minion.summoning_sick, minion.charge_from_aura, minion.summon_order, minion.entered_turn)
+                      minion.summoning_sick, minion.charge_from_aura, minion.summon_order, minion.entered_turn, minion.spell_power)
 
 
 def hero_info(hero: Hero) -> CoreHero:
