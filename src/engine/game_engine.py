@@ -6,7 +6,9 @@ from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
-from ..effects.effect import DamageEffect, DrawEffect, Effect, EndTurnEffect, ThawEffect
+from ..effects.effect import DrawEffect, Effect, EndTurnEffect, ThawEffect
+from ..effects.combat import CombatDamageEffect
+from ..targeting.target import TargetKind, TargetRef
 from ..triggers.trigger import TriggerEngine
 from ..domain.minion import Minion
 from ..events.event import Event
@@ -157,49 +159,13 @@ class GameEngine:
             attacker.statuses.remove("stealth")
             stream.append(Event("stealth_lost", target_player_id=player.player_id,
                                 target_id=attacker.instance_id))
+        defender = TargetRef(TargetKind.HERO if target is None else TargetKind.MINION,
+                             enemy.player_id, target.instance_id if target else None)
+        self._resolve(state, [CombatDamageEffect(
+            TargetRef(TargetKind.MINION, player.player_id, attacker.instance_id), defender)], stream)
         if target is None:
-            damage_events = self._resolve(state, [DamageEffect(
-                enemy.player_id,
-                attacker.attack,
-                target_kind="hero",
-                source_player_id=player.player_id,
-                source_id=attacker.instance_id,
-            )], stream)
-            if enemy.hero.alive and "freeze_attack_target" in attacker.attack_trigger_ids and any(
-                event.event_type == "damage_dealt" and event.source_id == attacker.instance_id
-                and event.target_player_id == enemy.player_id and event.target_id is None
-                for event in damage_events
-            ):
-                enemy.hero.statuses.add("frozen")
-                stream.append(Event("frozen", target_player_id=enemy.player_id))
             events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
         else:
-            target_attack = target.attack
-            damage_events = self._resolve(state, [
-                DamageEffect(
-                    enemy.player_id,
-                    attacker.attack,
-                    target_kind="minion",
-                    target_id=target.instance_id,
-                    source_player_id=player.player_id,
-                    source_id=attacker.instance_id,
-                ),
-                DamageEffect(
-                    player.player_id,
-                    target_attack,
-                    target_kind="minion",
-                    target_id=attacker.instance_id,
-                    source_player_id=enemy.player_id,
-                    source_id=target.instance_id,
-                ),
-            ], stream)
-            if target.alive and "freeze_attack_target" in attacker.attack_trigger_ids and any(
-                event.event_type == "damage_dealt" and event.source_id == attacker.instance_id
-                and event.target_id == target.instance_id for event in damage_events
-            ):
-                target.statuses.add("frozen")
-                target.can_attack = False
-                stream.append(Event("frozen", target_player_id=enemy.player_id, target_id=target.instance_id))
             events = [f"{attacker.name} 與 {target.name} 互相造成傷害"]
         attacker.attacks_made += 1
         attacker.attacks_remaining = max(0, attacker.attack_limit - attacker.attacks_made)
@@ -241,32 +207,13 @@ class GameEngine:
                             target_player_id=enemy.player_id,
                             target_id=target.instance_id if target else None,
                             data={"source_kind": "hero", "target_kind": "minion" if target else "hero"}))
+        defender = TargetRef(TargetKind.HERO if target is None else TargetKind.MINION,
+                             enemy.player_id, target.instance_id if target else None)
+        self._resolve(state, [CombatDamageEffect(TargetRef(TargetKind.HERO, player.player_id),
+                                                defender)], stream)
         if target is None:
-            self._resolve(state, [DamageEffect(
-                enemy.player_id,
-                hero.attack,
-                target_kind="hero",
-                source_player_id=player.player_id,
-            )], stream)
             events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
         else:
-            target_attack = target.attack
-            self._resolve(state, [
-                DamageEffect(
-                    enemy.player_id,
-                    hero.attack,
-                    target_kind="minion",
-                    target_id=target.instance_id,
-                    source_player_id=player.player_id,
-                ),
-                DamageEffect(
-                    player.player_id,
-                    target_attack,
-                    target_kind="hero",
-                    source_player_id=enemy.player_id,
-                    source_id=target.instance_id,
-                ),
-            ], stream)
             events = [f"{player.name} 的 Hero 攻擊 {target.name}，互相造成傷害"]
 
         hero.hero_attack_used = True

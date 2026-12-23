@@ -159,3 +159,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 風怒：每回合最多兩次攻擊；已攻擊一次可立即增加一次機會，重複賦予不重置已用次數，不解除召喚疲勞或凍結。可指定任一手下，衝鋒也不會重置已用攻擊次數。CoreMinion.attacks_made 公開已用次數。[官方風怒](https://hearthstone.blizzard.com/en-us/cards/51)。
 
 - 凍結：不再在回合開始時移除，而是該角色因凍結錯過可用攻擊機會後，於自身回合結束解凍。已攻擊完才凍結、剛召喚且無衝鋒的手下均會保留至下次可攻擊回合。風怒有剩餘攻擊時可在本回合末解凍；公開 summoning_sick 和 thawed 事件。[官方 Mage 說明](https://hearthstone.blizzard.com/en-gb/heroes/mage?trait=freeze)。
+
+- 戰鬥傷害：CombatDamageEffect 用同一批次處理攻擊及反擊，先擷取雙方攻擊值，再結算聖盾與凍結，最後由 Resolver 處理死亡。水元素在防守時造成的實際傷害也會凍結對方（包含英雄），即使水元素同次戰鬥死亡。
