@@ -145,3 +145,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 神聖新星：初代 5 Mana，傷害涵蓋敵方英雄與手下，治療友方角色；與奉獻共用 DamageAllEnemiesEffect，法傷一次計算、聖盾依目標處理，等範圍傷害完成才移除死亡手下。參考 [Blizzard 17.0 更新的原卡牌規則](https://hearthstone.blizzard.com/en-us/news/23357896/ashes-of-outland-17-0-patch-notes-march-26)。
 
 - 殺戮命令：基礎 3 傷害，只有自己控制存活野獸才提升為 5 點，另套用法術傷害。參考 [Kill Command](https://hearthstone.blizzard.com/en-us/cards/296-kill-command)。
+
+- 腐蝕術：記住施法者，敵方有完整一個回合可使用受腐蝕手下；施法者下一回合開始時才摧毀，並跟隨手下換邊。Core/RL 公開 `CoreMinion.corrupted_by` 為施法者 ID tuple，離場或變形會移除標記。

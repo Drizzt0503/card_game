@@ -471,7 +471,8 @@ class ReturnAllMinionsEffect(Effect):
 
 
 class CorruptEffect(Effect):
-    def __init__(self, target_player_id: int, target_id: int):
+    def __init__(self, source_player_id: int, target_player_id: int, target_id: int):
+        self.source_player_id = source_player_id
         self.target_player_id = target_player_id
         self.target_id = target_id
 
@@ -481,8 +482,9 @@ class CorruptEffect(Effect):
         if minion is None:
             return []
         minion.statuses.add("corrupted")
-        return [Event("corrupted", target_player_id=self.target_player_id,
-                      target_id=self.target_id)]
+        minion.corrupted_by.add(self.source_player_id)
+        return [Event("corrupted", source_player_id=self.source_player_id,
+                      target_player_id=self.target_player_id, target_id=self.target_id)]
 
 
 class DamageThenDrawIfKilledEffect(Effect):

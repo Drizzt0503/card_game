@@ -272,9 +272,12 @@ class GameEngine:
 
     def _start_turn(self, state: GameState, player_id: int, stream: list[Event]) -> list[str]:
         player = state.player(player_id)
-        for minion in player.board:
-            if "corrupted" in minion.statuses:
-                minion.hp = 0
+        # Corruption follows the target, even if its controller changes.
+        # Resolve at the spell caster's next turn, not the target owner's.
+        for owner in state.players:
+            for minion in owner.board:
+                if player_id in minion.corrupted_by:
+                    minion.hp = 0
         death_logs = self._remove_dead_minions(state, stream)
         player.max_mana = min(rules.MAX_MANA, player.max_mana + 1)
         player.overload_locked = min(player.max_mana, player.overload_pending)

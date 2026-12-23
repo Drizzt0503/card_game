@@ -219,7 +219,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "vanish":
         return [ReturnAllMinionsEffect(player_id)]
     if definition.effect_id == "corruption":
-        return [CorruptEffect(target.player_id, target.entity_id)]
+        return [CorruptEffect(player_id, target.player_id, target.entity_id)]
     if definition.effect_id == "ancestral_healing":
         return [HealEffect(target.player_id, 99, "minion", target.entity_id),
                 BuffEffect(target.player_id, "minion", target.entity_id, status="taunt")]

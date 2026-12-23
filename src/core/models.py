@@ -35,6 +35,7 @@ class CoreMinion:
     attacks_remaining: int
     statuses: tuple[str, ...]
     temporary_attack: int = 0
+    corrupted_by: tuple[int, ...] = ()
 
     @property
     def instance_id(self) -> int:

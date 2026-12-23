@@ -22,6 +22,7 @@ class Minion:
     attack_trigger_ids: tuple[str, ...] = ()
     attacks_remaining: int = 1
     temporary_attack: int = 0
+    corrupted_by: set[int] = field(default_factory=set)
 
     def __post_init__(self) -> None:
         self._base_attack = self.attack
