@@ -137,12 +137,15 @@ class GameEngine:
                                 amount=card.definition.overload))
         effect_events = self._resolve(state, effects, stream)
         if card.definition.card_type == "MINION":
+            played = TargetRef(TargetKind.MINION, player.player_id, card.instance_id)
+            for reaction in self.secret_engine.after_minion_play(state, played):
+                effect_events.extend(self._resolve(state, reaction, stream))
             result = f"{player.name} 打出 {card.name} ({card.definition.attack}/{card.definition.health})"
         elif secret:
             result = f"{player.name} 打出一張秘密"
         else:
             result = f"{player.name} 打出 {card.name}"
-        return [result] + self._draw_logs(state, effect_events)
+        return [result] + self._secret_logs(effect_events) + self._draw_logs(state, effect_events)
 
     @staticmethod
     def _draw_logs(state: GameState, effect_events: list[Event]) -> list[str]:

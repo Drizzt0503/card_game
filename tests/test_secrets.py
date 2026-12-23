@@ -144,3 +144,41 @@ class AttackCancelSecretTests(unittest.TestCase):
         self.assertEqual(state.opponent.hero.hp, 26)
         self.assertEqual(state.current_player.board[0].hp, 3)
         self.assertNotIn("attack_cancelled", [e.event_type for e in result.events])
+
+class MinionPlaySecretTests(unittest.TestCase):
+    def prepare(self, secrets, played):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, idx+1) for idx, name in enumerate(secrets)]
+        engine = GameEngine()
+        for _ in secrets:
+            engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        state.current_player.hand.add(card(played, 10))
+        return state, engine
+
+    def test_snipe_waits_for_battlecry_and_does_not_hit_summoned_token(self):
+        state, engine = self.prepare(["snipe"], "razorfen_hunter")
+        result = engine.apply_action_with_events(state, PlayCardAction(0))
+        self.assertEqual([m.card_id for m in state.current_player.board], ["boar"])
+        self.assertEqual(state.opponent.secrets, [])
+        token_summon = next(i for i, e in enumerate(result.events) if e.event_type == "minion_summoned" and e.source_id != 10)
+        reveal = next(i for i, e in enumerate(result.events) if e.event_type == "secret_revealed")
+        self.assertLess(token_summon, reveal)
+
+    def test_repentance_only_targets_played_minion_does_not_consume_shield(self):
+        state, engine = self.prepare(["repentance"], "silvermoon_guardian")
+        engine.apply_action(state, PlayCardAction(0))
+        minion = state.current_player.board[0]
+        self.assertEqual((minion.hp, minion.max_hp), (1, 1))
+        self.assertIn("divine_shield", minion.statuses)
+
+    def test_snipe_cancels_later_repentance_if_minion_dies(self):
+        state, engine = self.prepare(["snipe", "repentance"], "wisp")
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["repentance"])
+
+    def test_summon_spell_does_not_trigger_minion_play_secret(self):
+        state, engine = self.prepare(["snipe"], "mirror_image")
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(len(state.current_player.board), 2)
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["snipe"])

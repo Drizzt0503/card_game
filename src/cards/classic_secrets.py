@@ -19,6 +19,16 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="explosive_trap",
                    description_zh="秘密：英雄被攻擊時對所有敵人造成 2 點傷害。",
                    description_en="Secret: Deal 2 damage to enemies when your hero is attacked."),
+    # VAN_EX1_609
+    CardDefinition("snipe", "狙擊", 2, 0, 0, card_class="HUNTER", rarity="COMMON",
+                   card_type="SPELL", effect_id="snipe",
+                   description_zh="秘密：對手打出手下後，對其造成 4 點傷害。",
+                   description_en="Secret: Deal 4 damage to a minion after the opponent plays it."),
+    # VAN_EX1_379
+    CardDefinition("repentance", "懺悔", 1, 0, 0, card_class="PALADIN", rarity="COMMON",
+                   card_type="SPELL", effect_id="repentance",
+                   description_zh="秘密：對手打出手下後，使其生命變為 1。",
+                   description_en="Secret: Set a minion's Health to 1 after the opponent plays it."),
 ]
 
 

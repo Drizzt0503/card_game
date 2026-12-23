@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
-from ..effects.effect import DamageAllEnemiesEffect, DestroyEffect, Effect, GainArmorEffect
+from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, SetHealthEffect
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -65,8 +65,20 @@ ATTACK_REACTIONS = {
 }
 
 
+def _snipe(owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
+    return [DamageEffect(played.player_id, 4, target_kind="minion", target_id=played.entity_id,
+                         source_player_id=owner_id, source_id=secret.instance_id, spell_damage=True)]
+
+
+def _repentance(owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
+    return [SetHealthEffect(played.player_id, played.entity_id, 1)]
+
+
+MINION_PLAY_REACTIONS = {"snipe": _snipe, "repentance": _repentance}
+
+
 def is_secret(card_id: str) -> bool:
-    return card_id in ATTACK_REACTIONS
+    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS
 
 
 def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
@@ -88,3 +100,17 @@ class SecretEngine:
             reaction = handler(attacker, defender)
             if reaction:
                 yield [RevealSecretEffect(defender.player_id, secret), *reaction]
+
+
+    def after_minion_play(self, state: GameState, played: TargetRef) -> Iterator[list[Effect]]:
+        """Wait for the played minion's Battlecry, not each token summon."""
+        owner_id = 1 - played.player_id
+        for secret in tuple(state.player(owner_id).secrets):
+            if not all(p.alive for p in state.players) or not any(
+                m.alive and m.instance_id == played.entity_id
+                for m in state.player(played.player_id).board
+            ):
+                break
+            handler = MINION_PLAY_REACTIONS.get(secret.card_id)
+            if handler is not None:
+                yield [RevealSecretEffect(owner_id, secret), *handler(owner_id, secret, played)]
