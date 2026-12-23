@@ -103,3 +103,42 @@ class StartTurnListenerTests(unittest.TestCase):
         self.assertTrue(state.game_over)
         self.assertEqual(state.winner_id, 0)
         self.assertEqual(len(state.player(0).hand), 0)
+
+class EndTurnDamageTests(unittest.TestCase):
+    def test_ragnaros_cannot_attack_but_deals_damage_and_silence_allows_attack(self):
+        from src.actions.action import AttackAction
+        from src.engine.legal_actions import LegalActionGenerator
+        from src.effects.silence import SilenceEffect
+        state = fixture()
+        resolver = EffectResolver()
+        resolver.resolve(state, [SummonEffect(0, card("ragnaros_the_firelord", 1))])
+        state.current_player_id = 1
+        engine = GameEngine(random.Random(7))
+        engine.apply_action(state, EndTurnAction())
+        self.assertNotIn(AttackAction(0, "hero"), LegalActionGenerator().get_legal_actions(state, 0))
+        engine.apply_action(state, EndTurnAction())
+        self.assertEqual(state.player(1).hero.hp, 22)
+        engine.apply_action(state, EndTurnAction())
+        resolver.resolve(state, [SilenceEffect(0, 1)])
+        self.assertIn(AttackAction(0, "hero"), LegalActionGenerator().get_legal_actions(state, 0))
+
+    def test_barons_damage_is_nonspell_and_excludes_self(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("baron_geddon", 1)),
+                                         SummonEffect(0, card("kobold_geomancer", 2)),
+                                         SummonEffect(1, card("chillwind_yeti", 3))])
+        GameEngine().apply_action(state, EndTurnAction())
+        self.assertEqual(state.player(0).board[0].hp, 5)
+        self.assertEqual(len(state.player(0).board), 1)
+        self.assertEqual(state.player(1).board[0].hp, 3)
+        self.assertEqual([p.hero.hp for p in state.players], [28, 28])
+
+    def test_imp_master_summons_after_lethal_self_damage_frees_slot(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("imp_master", 1))] +
+                                 [SummonEffect(0, card("wisp", i)) for i in range(10, 16)])
+        state.player(0).board[0].hp = 1
+        GameEngine().apply_action(state, EndTurnAction())
+        self.assertEqual(len(state.player(0).board), 7)
+        self.assertEqual(state.player(0).board[-1].card_id, "imp")
+        self.assertNotIn("imp_master", [m.card_id for m in state.player(0).board])

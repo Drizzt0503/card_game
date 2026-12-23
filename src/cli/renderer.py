@@ -9,6 +9,7 @@ STATUS_NAMES_ZH = {
     "windfury": "風怒",
     "stealth": "潛行",
     "silenced": "沉默",
+    "cannot_attack": "無法攻擊",
 }
 
 

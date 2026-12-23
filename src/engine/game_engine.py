@@ -317,7 +317,7 @@ class GameEngine:
             minion.attacks_made = 0
             minion.summoning_sick = False
             minion.attacks_remaining = minion.attack_limit
-            minion.can_attack = "frozen" not in minion.statuses
+            minion.can_attack = minion.attacks_remaining > 0 and "frozen" not in minion.statuses
         event = Event("turn_started", source_player_id=player_id,
                       data={"turn_number": state.turn_number, "mana": player.mana})
         stream.append(event)

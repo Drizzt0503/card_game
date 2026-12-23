@@ -1,7 +1,7 @@
 """Turn-boundary reactions in original summon order."""
 from ..domain.game_state import GameState
 from ..effects.composite import CompositeEffect
-from ..effects.effect import (BuffEffect, DamageEffect, DestroyEffect, DrawEffect, Effect, HealEffect, HealAllFriendlyMinionsEffect,
+from ..effects.effect import (BuffEffect, DamageAllOtherCharactersEffect, DamageEffect, DestroyEffect, DrawEffect, Effect, HealEffect, HealAllFriendlyMinionsEffect,
                               RandomOtherFriendlyHealthBuffEffect, SummonTokenEffect)
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
@@ -43,6 +43,13 @@ def end_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
             add(DrawEffect(owner))
         if "end_turn_summon_gnoll" in triggers:
             add(SummonTokenEffect(owner, "gnoll"))
+        if "end_turn_damage_all_other_2" in triggers:
+            add(DamageAllOtherCharactersEffect(owner, minion.instance_id, 2))
+        if "end_turn_random_enemy_damage_8" in triggers:
+            add(RandomEnemyDamageEffect(owner, minion.instance_id, 8, rng))
+        if "end_turn_damage_self_summon_imp" in triggers:
+            reaction = ImpMasterDamageEffect(owner, minion.instance_id)
+            effects.extend([reaction, ImpMasterSummonEffect(reaction)])
     return effects
 
 
@@ -113,3 +120,24 @@ def start_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
         if "start_turn_destroy_all" in triggers:
             add(DestroyAllMinionsEffect())
     return effects
+
+
+class ImpMasterDamageEffect(Effect):
+    def __init__(self, owner, source_id):
+        self.owner, self.source_id = owner, source_id
+        self.triggered = False
+
+    def apply(self, state):
+        if not any(m.alive and m.instance_id == self.source_id for m in state.player(self.owner).board):
+            return []
+        self.triggered = True
+        return DamageEffect(self.owner, 1, target_kind="minion", target_id=self.source_id,
+                            source_player_id=self.owner, source_id=self.source_id).apply(state)
+
+
+class ImpMasterSummonEffect(Effect):
+    def __init__(self, reaction):
+        self.reaction = reaction
+
+    def apply(self, state):
+        return SummonTokenEffect(self.reaction.owner, "imp").apply(state) if self.reaction.triggered else []

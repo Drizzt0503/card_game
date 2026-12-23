@@ -36,7 +36,7 @@ class SummonEffect(Effect):
         if len(player.board) >= 7:
             return []
         minion = Minion.from_card(self.card)
-        minion.can_attack = "charge" in minion.statuses
+        minion.can_attack = "charge" in minion.statuses and minion.attack_limit > 0
         minion.summoning_sick = not minion.can_attack
         minion.attacks_remaining = minion.attack_limit
         minion.summon_order = state.allocate_summon_order()
@@ -479,7 +479,7 @@ class StealMinionEffect(Effect):
                 minion.charge_from_aura = False
                 minion.attacks_made = 0
                 minion.attacks_remaining = minion.attack_limit
-                minion.can_attack = not minion.summoning_sick and "frozen" not in minion.statuses
+                minion.can_attack = minion.attacks_remaining > 0 and not minion.summoning_sick and "frozen" not in minion.statuses
                 return [Event("minion_stolen", source_player_id=self.source_player_id,
                               target_player_id=self.target_player_id, target_id=self.target_id)]
         return []

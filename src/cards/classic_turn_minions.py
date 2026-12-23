@@ -48,4 +48,19 @@ CLASSIC_TURN_MINIONS = [
                    trigger_ids=("start_turn_destroy_all",),
                    description_zh="己方回合開始時，摧毀全部手下。",
                    description_en="Destroy all minions at your turn start."),
+    # VAN_EX1_249
+    CardDefinition("baron_geddon", "迦頓男爵", 7, 7, 5, rarity="LEGENDARY",
+                   trigger_ids=("end_turn_damage_all_other_2",),
+                   description_zh="己方回合結束時，對所有其他角色造成 2 傷害。",
+                   description_en="At your turn end, deal 2 damage to all other characters."),
+    # VAN_EX1_298
+    CardDefinition("ragnaros_the_firelord", "『炎魔』拉格納羅斯", 8, 8, 8, rarity="LEGENDARY",
+                   initial_statuses=("cannot_attack",), trigger_ids=("end_turn_random_enemy_damage_8",),
+                   description_zh="無法攻擊。己方回合結束時，對隨機敵人造成 8 傷害。",
+                   description_en="Cannot attack. At your turn end, deal 8 damage to a random enemy."),
+    # VAN_EX1_597
+    CardDefinition("imp_master", "小鬼召喚師", 3, 1, 5, rarity="RARE",
+                   trigger_ids=("end_turn_damage_self_summon_imp",),
+                   description_zh="己方回合結束時，受到 1 傷害並召喚 1/1 小鬼。",
+                   description_en="At your turn end, take 1 damage and summon a 1/1 Imp."),
 ]

@@ -36,6 +36,9 @@ class Minion:
         self._base_max_hp = self.max_hp
         if self.can_attack:
             self.summoning_sick = False
+        if "cannot_attack" in self.statuses:
+            self.can_attack = False
+            self.attacks_remaining = 0
 
     @classmethod
     def from_card(cls, card, can_attack: bool = False) -> "Minion":
@@ -53,7 +56,7 @@ class Minion:
 
     @property
     def attack_limit(self) -> int:
-        return 2 if "windfury" in self.statuses else 1
+        return 0 if "cannot_attack" in self.statuses else (2 if "windfury" in self.statuses else 1)
 
     @property
     def targetable_by_enemy(self) -> bool:

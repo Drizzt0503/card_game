@@ -5740,5 +5740,85 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "baron_geddon",
+    "name": "迦頓男爵",
+    "cost": 7,
+    "attack": 7,
+    "health": 5,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "己方回合結束時，對所有其他角色造成 2 傷害。",
+    "description_en": "At your turn end, deal 2 damage to all other characters.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "end_turn_damage_all_other_2"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "ragnaros_the_firelord",
+    "name": "『炎魔』拉格納羅斯",
+    "cost": 8,
+    "attack": 8,
+    "health": 8,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "無法攻擊。己方回合結束時，對隨機敵人造成 8 傷害。",
+    "description_en": "Cannot attack. At your turn end, deal 8 damage to a random enemy.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [
+      "cannot_attack"
+    ],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "end_turn_random_enemy_damage_8"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "imp_master",
+    "name": "小鬼召喚師",
+    "cost": 3,
+    "attack": 1,
+    "health": 5,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "己方回合結束時，受到 1 傷害並召喚 1/1 小鬼。",
+    "description_en": "At your turn end, take 1 damage and summon a 1/1 Imp.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "end_turn_damage_self_summon_imp"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]
