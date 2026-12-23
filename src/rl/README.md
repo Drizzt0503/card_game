@@ -307,3 +307,20 @@ game.close()
 ```
 
 依照 [PettingZoo AEC API](https://pettingzoo.farama.org/api/aec/) 與 [Action Masking](https://pettingzoo.farama.org/tutorials/custom_environment/3-action-masking/)；固定 Discrete(3671) Action Space。Observation 是 `{"observation": int32[2238], "action_mask": int8[3671]}`，flatten 順序及切片取自 `FLAT_FIELDS`、`FLAT_OFFSETS`。同一玩家可連續行動，結束回合才切換 agent；終止時各玩家仍取得最後 reward 並使用 `step(None)` 完成 AEC 清理。沒有引入訓練演算法、GPU 或網路依賴；不安裝額外套件仍可直接使用 Core、CLI 或 PlayerGameEnv。
+
+## Gymnasium 單智能體介面（可選）
+
+```python
+from src.rl.gymnasium_env import HearthstoneGymEnv
+from src.core import GameConfig
+
+game = HearthstoneGymEnv(GameConfig(seed=7), player_id=0, max_steps=500)
+obs, info = game.reset(seed=7)
+while True:
+    action = game.action_space.sample(obs["action_mask"])
+    obs, reward, terminated, truncated, info = game.step(action)
+    if terminated or truncated:
+        break
+```
+
+符合 [Gymnasium Env API](https://gymnasium.farama.org/api/env/)。對手預設只從玩家自己的合法 Action Mask 隨機取樣，可傳入 `opponent_policy(observation, rng) -> int`，其中 observation 僅包括對手自己的向量與 Mask，無全知狀態。每次 learner step 後，若輪到對手則自動行動，直到輪回 learner 或終局。Reward 以 learner 視角計算；其步數或全局引擎步數達上限時回傳 truncated。提供 `action_masks()` 給 MaskablePPO 類的演算法；此環境要求合法動作，無視 Mask 的隨機 sampling/check_env 不適用，非法動作將拒絕且不改狀態。
