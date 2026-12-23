@@ -1,7 +1,11 @@
 import random
 
 from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
-from ..ai_agent import RuleBasedAgent
+from ..core.snapshot import state_snapshot
+from ..engine.legal_actions import LegalActionGenerator
+from ..rl.observation import ObservationBuilder
+from ..rl.action_codec import ActionCodec
+from ..rl.policies import heuristic_policy
 from ..cards.starter_decks import CLASSES
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
@@ -37,7 +41,7 @@ def main() -> None:
         engine.apply_action(state, action)
     clear_screen()
     input("換牌完成，請將畫面交給先手。按 Enter 開始...")
-    agent = RuleBasedAgent() if player2_is_ai else None
+    policy_rng = random.Random()
     turn_clock = TurnClock()
     first_player = state.player(state.current_player_id)
     second_player = state.player(1 - state.current_player_id)
@@ -49,7 +53,10 @@ def main() -> None:
         if player2_is_ai and state.current_player_id == 1:
             ai_logs = ["AI 回合開始。"]
             while not state.game_over and state.current_player_id == 1:
-                action = agent.choose_action(state)
+                observation=ObservationBuilder.build(state_snapshot(state),state.current_player_id)
+                codec=ActionCodec()
+                legal=LegalActionGenerator(engine.validate_action).get_legal_actions(state,state.current_player_id)
+                action=codec.decode(heuristic_policy(observation,codec.legal_ids(legal,observation),policy_rng),observation)
                 target_text = describe_ai_target(state, action)
                 try:
                     action_logs = engine.apply_action(state, action)
@@ -59,6 +66,7 @@ def main() -> None:
                 except InvalidAction as error:
                     ai_logs.append(f"AI 行動失敗：{error}")
                     action = EndTurnAction()
+                    ai_logs.extend(engine.apply_action(state,action))
                 if isinstance(action, EndTurnAction):
                     break
             pending_logs.extend(ai_logs)

@@ -12,6 +12,7 @@ from .action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
 from .observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
 from .numpy_observation import as_arrays,observation_space
 from .player_environment import PlayerGameEnv
+from .policies import POLICIES
 
 
 def random_opponent(observation,rng):
@@ -39,6 +40,9 @@ class HearthstoneGymEnv(gym.Env):
         self.player_id,self.max_steps=player_id,max_steps
         self.render_mode=render_mode
         self._runner=PlayerGameEnv(self.config,max_steps=max_engine_steps)
+        if isinstance(opponent_policy,str) and opponent_policy not in POLICIES:
+            raise ValueError("Unknown named opponent policy")
+        self._named_opponent=POLICIES.get(opponent_policy) if isinstance(opponent_policy,str) else None
         self._opponent=opponent_policy or random_opponent
         self.observation_space=observation_space()
         self.action_space=spaces.Discrete(ACTION_SPACE_SIZE)
@@ -62,8 +66,11 @@ class HearthstoneGymEnv(gym.Env):
     def _advance_opponent(self,acting,last=None):
         n=0
         while acting!=self.player_id and (last is None or not last.done):
-            observed=as_arrays(self._runner.encode_observation(acting))
-            action=self._opponent(observed,self.np_random)
+            if self._named_opponent is not None:
+                action=self._named_opponent(self._runner.observe(acting),self._runner.get_legal_action_ids(acting),self.np_random)
+            else:
+                observed=as_arrays(self._runner.encode_observation(acting))
+                action=self._opponent(observed,self.np_random)
             if isinstance(action,(bool,np.bool_)) or not isinstance(action,Integral):
                 raise ValueError("Opponent must return a discrete action ID")
             last=self._runner.step_id(acting,int(action))

@@ -343,3 +343,13 @@ python -B -m tools.replay_match verify match.json
 保存 seed、職業、可選牌組設定、schema 與卡池 SHA-256、每個行動 ID、行動前後玩家視角與事件摘要 Hash、reward 和終止旗標。verify 僅依記錄的 Action ID 推進同一 Core；發生差異時報出第一個有問題的 step 與欄位。record 不覆蓋現有檔案，驗證不一致時 exit code 1。
 
 Replay 用於離線問題重現；即使不儲存原始隱藏手牌，seed 和完整行動紀錄仍可能還原它們，所以不要把進行中的 replay 發給對手 Agent。
+
+## 公開視角規則型對手
+
+```sh
+python -m src.rl.self_play --seed 7 --policies heuristic random --verify-codec
+```
+
+Policy 介面為 `policy(PlayerObservation, legal_action_ids, rng) -> action_id`，提供 random 與 heuristic。規則型對手只根據公開場面、自己的牌和合法動作挑選攻擊、解場、出牌或結束回合；不依賴 Engine 私有狀態。Gymnasium 可設定 `opponent_policy="heuristic"`。真人 CLI 的 AI 同樣由公開視角 policy 選擇動作。
+
+小規模基準（seed 101–118，兩側交換策略，36 場）：heuristic 對 random 勝 36 場，無截斷、2,017 個動作；這只是對隨機策略的 sanity check，不代表對真人或訓練模型的實力。
