@@ -25,9 +25,20 @@ from .effect_registry import EffectBuilderRegistry
 EFFECT_BUILDERS = EffectBuilderRegistry()
 
 
+def can_skip_battlecry_target(state: GameState, player_id: int, card: CardInstance) -> bool:
+    """A targeted battlecry minion can be played if there is no valid target."""
+    definition = card.definition
+    if definition.card_type != "MINION" or definition.effect_id is None:
+        return False
+    rule = TargetRule(definition.target_rule)
+    return rule != TargetRule.NO_TARGET and not TargetingService().legal_targets(state, player_id, rule)
+
+
 def build_play_effects(state: GameState, player_id: int, card: CardInstance,
                        target: TargetRef | None, rng):
     if card.definition.card_type == "MINION" and card.definition.effect_id is not None:
+        if target is None and can_skip_battlecry_target(state, player_id, card):
+            return [SummonEffect(player_id, card)]
         return [SummonEffect(player_id, card)] + _build_card_effects(
             state, player_id, card, target, rng
         )

@@ -3,7 +3,7 @@ from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.starter_decks import CLASSES
 from ..heroes.hero_powers import hero_power_for
-from ..targeting.target import TargetKind, TargetRef, TargetRule
+from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 
 
 def read_class(player_name: str) -> str:
@@ -138,23 +138,16 @@ def read_card_target(state, hand_index):
     if rule == TargetRule.NO_TARGET:
         return None
     player = state.current_player
-    enemy = state.opponent
-    choices = []
-    if rule in (TargetRule.FRIENDLY_CHARACTER, TargetRule.ANY_CHARACTER):
-        choices.append(TargetRef(TargetKind.HERO, player.player_id))
-        choices.extend(TargetRef(TargetKind.MINION, player.player_id, minion.instance_id)
-                       for minion in player.board)
-    if rule in (TargetRule.ENEMY_CHARACTER, TargetRule.ANY_CHARACTER):
-        choices.append(TargetRef(TargetKind.HERO, enemy.player_id))
-        choices.extend(TargetRef(TargetKind.MINION, enemy.player_id, minion.instance_id)
-                       for minion in enemy.board)
+    choices = TargetingService().legal_targets(state, player.player_id, rule)
+    if not choices:
+        return None
     print(f"目標（{card.name}）：")
     for index, target in enumerate(choices):
         owner = "自己的" if target.player_id == player.player_id else "敵方"
         if target.kind == TargetKind.HERO:
             label = f"{owner} Hero"
         else:
-            minion = next(m for owner_state in state.players for m in owner_state.board
+            minion = next(m for m in state.player(target.player_id).board
                           if m.instance_id == target.entity_id)
             label = f"{owner} {minion.name}"
         print(f"  {index}. {label}")

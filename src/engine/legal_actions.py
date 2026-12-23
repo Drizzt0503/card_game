@@ -42,10 +42,10 @@ class LegalActionGenerator:
             return
 
         for index, card in enumerate(player.hand.cards):
-            yield from (
-                PlayCardAction(index, target)
-                for target in self._targets(state, card.definition.target_rule)
-            )
+            targets = tuple(self._targets(state, card.definition.target_rule))
+            # Let the shared validator decide whether a no-target play is legal.
+            for target in targets or (None,):
+                yield PlayCardAction(index, target)
 
         attack_targets = ["hero"] + [
             f"minion:{index}" for index in range(len(state.opponent.board))

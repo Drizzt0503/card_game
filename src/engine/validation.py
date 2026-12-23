@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
-from ..cards.card_effects import build_play_effects
+from ..cards.card_effects import build_play_effects, can_skip_battlecry_target
 from ..domain.game_state import GameState
 from ..domain.minion import Minion
 from ..domain.player_state import PlayerState
@@ -113,7 +113,8 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
         if card.definition.card_type == "MINION" and len(player.board) >= MAX_BOARD_SIZE:
             raise InvalidAction("場上已經有 7 個手下", "BOARD_FULL")
         try:
-            _check_target(state, action.target, TargetRule(card.definition.target_rule))
+            if action.target is not None or not can_skip_battlecry_target(state, player.player_id, card):
+                _check_target(state, action.target, TargetRule(card.definition.target_rule))
             return PreparedAction(effects=build_play_effects(
                 state, player.player_id, card, action.target, rng,
             ))
