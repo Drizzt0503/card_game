@@ -100,3 +100,47 @@ class SecretTests(unittest.TestCase):
         state.current_player.secrets[:] = [card("wisp", n) for n in range(10, 15)]
         self.assertFalse(engine.validate_action(state, PlayCardAction(0)).is_legal)
         self.assertEqual(state.current_player.mana, 7)
+
+class AttackCancelSecretTests(unittest.TestCase):
+    def prepare(self, secrets):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, idx+1) for idx, name in enumerate(secrets)]
+        engine = GameEngine()
+        for _ in secrets:
+            engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_vaporize_destroys_attacker_and_later_secret_stays_armed(self):
+        state, engine = self.prepare(["vaporize", "ice_barrier"])
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 3), can_attack=True))
+        result = engine.apply_action_with_events(state, AttackAction(0, "hero"))
+        self.assertEqual(state.current_player.board, [])
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["ice_barrier"])
+        self.assertIn("attack_cancelled", [e.event_type for e in result.events])
+        self.assertNotIn("damage_dealt", [e.event_type for e in result.events])
+
+    def test_vaporize_does_not_trigger_on_hero_attack(self):
+        state, engine = self.prepare(["vaporize"])
+        engine.apply_action(state, HeroAttackAction("hero"))
+        self.assertEqual(state.opponent.hero.hp, 27)
+        self.assertEqual(len(state.opponent.secrets), 1)
+
+    def test_explosive_trap_kills_attacker_and_damages_other_enemies(self):
+        state, engine = self.prepare(["explosive_trap"])
+        state.current_player.board.extend(Minion.from_card(card(name, idx), can_attack=True)
+                                          for name, idx in [("wisp", 3), ("chillwind_yeti", 4)])
+        result = engine.apply_action_with_events(state, AttackAction(0, "hero"))
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.current_player.hero.hp, 28)
+        self.assertEqual([m.hp for m in state.current_player.board], [3])
+        self.assertIn("attack_cancelled", [e.event_type for e in result.events])
+
+    def test_explosive_trap_surviving_attacker_continues(self):
+        state, engine = self.prepare(["explosive_trap"])
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 3), can_attack=True))
+        result = engine.apply_action_with_events(state, AttackAction(0, "hero"))
+        self.assertEqual(state.opponent.hero.hp, 26)
+        self.assertEqual(state.current_player.board[0].hp, 3)
+        self.assertNotIn("attack_cancelled", [e.event_type for e in result.events])

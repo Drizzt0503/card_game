@@ -54,7 +54,7 @@ class VisibleEvent:
 # Explicitly allow only known public events. Unknown future events are not
 # forwarded until their visibility is defined.
 _PUBLIC_EVENTS = frozenset({
-    "attack_declared", "card_played", "minion_summoned", "minion_died",
+    "attack_declared", "attack_cancelled", "card_played", "minion_summoned", "minion_died",
     "choice_opened", "choice_resolved", "secret_revealed",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
     "damage_dealt", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",

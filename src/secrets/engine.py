@@ -1,7 +1,9 @@
 """Hidden secret zone and pre-combat reaction dispatch."""
+from collections.abc import Iterator
+
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
-from ..effects.effect import Effect, GainArmorEffect
+from ..effects.effect import DamageAllEnemiesEffect, DestroyEffect, Effect, GainArmorEffect
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -36,9 +38,31 @@ def _ice_barrier(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
     return [GainArmorEffect(defender.player_id, 8)] if defender.kind == TargetKind.HERO else []
 
 
+def _vaporize(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+    if attacker.kind == TargetKind.MINION and defender.kind == TargetKind.HERO:
+        return [DestroyEffect(attacker.player_id, attacker.entity_id)]
+    return []
+
+
+def _explosive_trap(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+    return [DamageAllEnemiesEffect(defender.player_id, 2)] if defender.kind == TargetKind.HERO else []
+
+
+def attack_participants_alive(state: GameState, attacker: TargetRef, defender: TargetRef) -> bool:
+    if not all(p.alive for p in state.players):
+        return False
+    return all(ref.kind == TargetKind.HERO or any(
+        m.instance_id == ref.entity_id and m.alive for m in state.player(ref.player_id).board
+    ) for ref in (attacker, defender))
+
+
 # Attack handlers return the effects that follow a successful reveal. No effect
 # means the secret remains armed. New event families can register separately.
-ATTACK_REACTIONS = {"ice_barrier": _ice_barrier}
+ATTACK_REACTIONS = {
+    "ice_barrier": _ice_barrier,
+    "vaporize": _vaporize,
+    "explosive_trap": _explosive_trap,
+}
 
 
 def is_secret(card_id: str) -> bool:
@@ -51,16 +75,16 @@ def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
 
 
 class SecretEngine:
-    def before_attack(self, state: GameState, attacker: TargetRef, defender: TargetRef) -> list[Effect]:
-        """Produce reactions in original secret play order; no mutation here."""
+    def before_attack(self, state: GameState, attacker: TargetRef, defender: TargetRef) -> Iterator[list[Effect]]:
+        """Yield one reaction at a time so cancellation can stop later secrets."""
         if attacker.player_id == defender.player_id or defender.player_id == state.current_player_id:
-            return []
-        effects = []
-        for secret in state.player(defender.player_id).secrets:
+            return
+        for secret in tuple(state.player(defender.player_id).secrets):
+            if not attack_participants_alive(state, attacker, defender):
+                break
             handler = ATTACK_REACTIONS.get(secret.card_id)
             if handler is None:
                 continue
             reaction = handler(attacker, defender)
             if reaction:
-                effects.extend([RevealSecretEffect(defender.player_id, secret), *reaction])
-        return effects
+                yield [RevealSecretEffect(defender.player_id, secret), *reaction]
