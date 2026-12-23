@@ -161,3 +161,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 凍結：不再在回合開始時移除，而是該角色因凍結錯過可用攻擊機會後，於自身回合結束解凍。已攻擊完才凍結、剛召喚且無衝鋒的手下均會保留至下次可攻擊回合。風怒有剩餘攻擊時可在本回合末解凍；公開 summoning_sick 和 thawed 事件。[官方 Mage 說明](https://hearthstone.blizzard.com/en-gb/heroes/mage?trait=freeze)。
 
 - 戰鬥傷害：CombatDamageEffect 用同一批次處理攻擊及反擊，先擷取雙方攻擊值，再結算聖盾與凍結，最後由 Resolver 處理死亡。水元素在防守時造成的實際傷害也會凍結對方（包含英雄），即使水元素同次戰鬥死亡。
+
+- 武器：裝備新武器前發出舊武器摧毀事件，英雄已使用的攻擊機會不會因換武器或盜賊英雄技能重置；致命毒藥需要已裝備武器，否則不是合法出牌。

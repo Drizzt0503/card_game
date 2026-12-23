@@ -221,11 +221,12 @@ class EquipWeaponEffect(Effect):
 
     def apply(self, state: GameState) -> list[Event]:
         hero = state.player(self.player_id).hero
+        events = DestroyWeaponEffect(self.player_id).apply(state)
         hero.weapon = self.weapon
-        hero.hero_attack_used = False
-        return [Event("weapon_equipped", target_player_id=self.player_id,
-                      amount=self.weapon.attack,
-                      data={"weapon_id": self.weapon.weapon_id})]
+        # A new weapon does not reset the hero's once-per-turn attack.
+        return events + [Event("weapon_equipped", target_player_id=self.player_id,
+                               amount=self.weapon.attack,
+                               data={"weapon_id": self.weapon.weapon_id})]
 
 
 class ModifyWeaponEffect(Effect):

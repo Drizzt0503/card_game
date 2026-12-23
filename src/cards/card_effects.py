@@ -118,6 +118,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "hand_of_protection":
         return [BuffEffect(target.player_id, "minion", target.entity_id, status="divine_shield")]
     if definition.effect_id == "deadly_poison":
+        if state.player(player_id).hero.weapon is None:
+            raise ValueError("Requires an equipped weapon")
         return [ModifyWeaponEffect(player_id, 2)]
     if definition.effect_id == "eviscerate":
         return [_damage_from_target(target, 2, player_id)]
