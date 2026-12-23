@@ -2,6 +2,12 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class ChoiceMode:
+    label: str
+    target_rule: str
+
+
+@dataclass(frozen=True)
 class CardDefinition:
     card_id: str
     name: str
@@ -24,6 +30,7 @@ class CardDefinition:
     attack_trigger_ids: tuple[str, ...] = ()
     overload: int = 0
     durability: int = 0
+    choice_modes: tuple[ChoiceMode, ...] = ()
 
 
 @dataclass

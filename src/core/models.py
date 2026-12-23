@@ -1,5 +1,6 @@
 """Value objects exposed by the game core, independent of engine objects."""
 from dataclasses import dataclass, field
+from ..domain.card import ChoiceMode
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,7 @@ class CardInfo:
     rarity: str
     overload: int = 0
     durability: int = 0
+    choice_modes: tuple[ChoiceMode, ...] = ()
 
 
 @dataclass(frozen=True)

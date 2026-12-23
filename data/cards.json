@@ -4730,5 +4730,104 @@
     "attack_trigger_ids": [],
     "overload": 0,
     "durability": 2
+  },
+  {
+    "card_id": "wrath",
+    "name": "憤怒",
+    "cost": 2,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "COMMON",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "抉擇：對手下造成 3 傷害；或造成 1 傷害並抽牌。",
+    "description_en": "Choose: 3 damage to a minion, or 1 damage and draw.",
+    "effect_id": "wrath",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "造成 3 傷害",
+        "target_rule": "any_minion"
+      },
+      {
+        "label": "造成 1 傷害並抽牌",
+        "target_rule": "any_minion"
+      }
+    ]
+  },
+  {
+    "card_id": "mark_of_nature",
+    "name": "自然印記",
+    "cost": 3,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "COMMON",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "抉擇：手下 +4 攻擊，或 +4 生命及嘲諷。",
+    "description_en": "Choose: +4 Attack, or +4 Health and Taunt.",
+    "effect_id": "mark_of_nature",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "+4 攻擊",
+        "target_rule": "any_minion"
+      },
+      {
+        "label": "+4 生命及嘲諷",
+        "target_rule": "any_minion"
+      }
+    ]
+  },
+  {
+    "card_id": "starfall",
+    "name": "星殞術",
+    "cost": 5,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "RARE",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "抉擇：對手下造成 5 傷害；或對所有敵方手下造成 2 傷害。",
+    "description_en": "Choose: 5 damage to one minion, or 2 to enemy minions.",
+    "effect_id": "starfall",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "單體 5 傷害",
+        "target_rule": "any_minion"
+      },
+      {
+        "label": "敵方群體 2 傷害",
+        "target_rule": "no_target"
+      }
+    ]
   }
 ]

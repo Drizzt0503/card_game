@@ -47,14 +47,16 @@ class LegalActionGenerator:
             return
 
         for index, card in enumerate(player.hand.cards):
-            targets = tuple(self._targets(state, card.definition.target_rule))
-            # Let the shared validator decide whether a no-target play is legal.
-            for target in targets or (None,):
-                yield PlayCardAction(index, target)
-                # The rightmost placement is already represented by None.
-                if card.definition.card_type == "MINION":
-                    for position in range(len(player.board)):
-                        yield PlayCardAction(index, target, position)
+            modes = card.definition.choice_modes
+            choices = [(i, mode.target_rule) for i, mode in enumerate(modes)] if modes else [(None, card.definition.target_rule)]
+            for choice, rule in choices:
+                targets = tuple(self._targets(state, rule))
+                # Let the shared validator decide whether a no-target play is legal.
+                for target in targets or (None,):
+                    yield PlayCardAction(index, target, choice_index=choice)
+                    if card.definition.card_type == "MINION":
+                        for position in range(len(player.board)):
+                            yield PlayCardAction(index, target, position, choice)
 
         attack_targets = ["hero"] + [
             f"minion:{index}" for index in range(len(state.opponent.board))

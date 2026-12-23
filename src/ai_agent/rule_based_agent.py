@@ -6,6 +6,7 @@ from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects
 from ..heroes.hero_powers import hero_power_for
 from ..engine.validation import validate_action
+from ..engine.legal_actions import LegalActionGenerator
 from ..targeting.target import TargetRule, TargetingService
 from .base import AIAgent
 from .card_knowledge import AREA_CLEAR_CARDS, DAMAGE_BY_CARD, HERO_POWER_DAMAGE, REMOVAL_WEAPONS
@@ -29,17 +30,24 @@ class RuleBasedAgent(AIAgent):
                 continue
             if card.definition.card_type == "MINION" and len(player.board) >= 7:
                 continue
+            if card.definition.choice_modes:
+                choices = [a for a in LegalActionGenerator().get_legal_actions(state, player.player_id)
+                           if isinstance(a, PlayCardAction) and a.hand_index == index]
+                if choices:
+                    chosen = self.rng.choice(choices)
+                    affordable_cards.append((0, card.cost, chosen))
+                continue
             target = self._card_target(state, index)
             try:
                 build_play_effects(state, player.player_id, card, target, self.rng)
                 removal_priority = self._removal_priority(state, card, target)
-                affordable_cards.append((removal_priority, card.cost, index, target))
+                affordable_cards.append((removal_priority, card.cost, PlayCardAction(index, target)))
             except ValueError:
                 continue
         if affordable_cards:
             # Generic mana rule: spend the largest affordable card first.
-            _, _, index, target = max(affordable_cards, key=lambda item: (item[0], item[1]))
-            return PlayCardAction(index, target)
+            _, _, chosen = max(affordable_cards, key=lambda item: (item[0], item[1]))
+            return chosen
 
         taunts = [
             index for index, minion in enumerate(state.opponent.board)

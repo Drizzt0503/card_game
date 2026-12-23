@@ -1,4 +1,4 @@
-"""Stable version-3 action indices derived only from player-visible slots."""
+"""Stable version-4 action indices derived only from player-visible slots."""
 from collections.abc import Iterable
 
 from ..core import (
@@ -8,7 +8,7 @@ from ..core import (
 from .observation import PlayerObservation
 
 # Keep these fixed for compatibility with trained policies.
-ACTION_SPACE_VERSION = 3
+ACTION_SPACE_VERSION = 4
 MAX_HAND_SLOTS = 10
 MAX_BOARD_SLOTS = 7
 MAX_MULLIGAN_SLOTS = 4
@@ -25,7 +25,10 @@ MAX_CHOICE_SLOTS = 3
 POSITION_PLAY_START = CHOICE_START + MAX_CHOICE_SLOTS
 # A board of six minions has six non-rightmost gaps.
 POSITION_SLOTS = MAX_BOARD_SLOTS - 1
-ACTION_SPACE_SIZE = POSITION_PLAY_START + MAX_HAND_SLOTS * TARGET_SLOTS * POSITION_SLOTS
+MODE_PLAY_START = POSITION_PLAY_START + MAX_HAND_SLOTS * TARGET_SLOTS * POSITION_SLOTS
+MAX_MODES = 2
+MODE_POSITION_SLOTS = MAX_BOARD_SLOTS  # 0 is rightmost; 1..6 are left gaps.
+ACTION_SPACE_SIZE = MODE_PLAY_START + MAX_HAND_SLOTS * TARGET_SLOTS * MODE_POSITION_SLOTS * MAX_MODES
 
 
 class ActionCodec:
@@ -99,13 +102,20 @@ class ActionCodec:
             if type(action.hand_index) is not int or not 0 <= action.hand_index < MAX_HAND_SLOTS:
                 raise ValueError("Invalid hand slot")
             base = action.hand_index * TARGET_SLOTS + self._target_slot(obs, action.target)
+            position_slot = 0
             if action.position is not None:
                 if type(action.position) is not int or not 0 <= action.position <= len(obs.self_player.board):
                     raise ValueError("Invalid placement slot")
                 if action.position < len(obs.self_player.board):
                     if action.position >= POSITION_SLOTS:
                         raise ValueError("Placement slot outside fixed action space")
-                    return POSITION_PLAY_START + base * POSITION_SLOTS + action.position
+                    position_slot = action.position + 1
+            if action.choice_index is not None:
+                if type(action.choice_index) is not int or not 0 <= action.choice_index < MAX_MODES:
+                    raise ValueError("Invalid Choose One mode")
+                return MODE_PLAY_START + (base * MODE_POSITION_SLOTS + position_slot) * MAX_MODES + action.choice_index
+            if position_slot:
+                return POSITION_PLAY_START + base * POSITION_SLOTS + position_slot - 1
             return PLAY_START + base
         if isinstance(action, AttackAction):
             if type(action.attacker_index) is not int or not 0 <= action.attacker_index < MAX_BOARD_SLOTS:
@@ -137,6 +147,14 @@ class ActionCodec:
             return HeroPowerAction(self._slot_target(obs, action_id - HERO_POWER_START))
         if action_id < POSITION_PLAY_START:
             return ChoiceAction(action_id - CHOICE_START)
+        if action_id >= MODE_PLAY_START:
+            action_slot, mode = divmod(action_id - MODE_PLAY_START, MAX_MODES)
+            base, position_slot = divmod(action_slot, MODE_POSITION_SLOTS)
+            hand_slot, target_slot = divmod(base, TARGET_SLOTS)
+            position = position_slot - 1 if position_slot else None
+            if position is not None and position >= len(obs.self_player.board):
+                raise ValueError("Placement slot is empty or rightmost")
+            return PlayCardAction(hand_slot, self._slot_target(obs, target_slot), position, mode)
         base, position = divmod(action_id - POSITION_PLAY_START, POSITION_SLOTS)
         hand_slot, target_slot = divmod(base, TARGET_SLOTS)
         if position >= len(obs.self_player.board):

@@ -53,6 +53,6 @@ class CatalogAuditTests(unittest.TestCase):
         for card_id, card in CARD_REGISTRY.items():
             actual = rows[card_id]
             for field, expected in asdict(card).items():
-                value = actual.get(field, 0 if field in {"overload", "durability"} else None)
+                value = actual.get(field, 0 if field in {"overload", "durability"} else [] if field == "choice_modes" else None)
                 self.assertEqual(value, list(expected) if isinstance(expected, tuple) else expected,
                                  f"{card_id}: {field}")

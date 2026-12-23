@@ -130,6 +130,7 @@ class GameEngine:
             target_player_id=action.target.player_id if action.target else None,
             target_id=action.target.entity_id if action.target else None,
             card_id=card.card_id, amount=card.cost,
+            data={"choice_index": action.choice_index} if action.choice_index is not None else {},
         ))
         if card.definition.overload:
             player.overload_pending += card.definition.overload

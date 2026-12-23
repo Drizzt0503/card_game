@@ -127,11 +127,20 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
             or not 0 <= action.position <= len(player.board)
         ):
             raise InvalidAction("手下站位不存在", "INVALID_POSITION")
+        modes = card.definition.choice_modes
+        if modes:
+            if type(action.choice_index) is not int or not 0 <= action.choice_index < len(modes):
+                raise InvalidAction("抉擇模式不存在", "INVALID_CHOICE")
+            rule = TargetRule(modes[action.choice_index].target_rule)
+        else:
+            if action.choice_index is not None:
+                raise InvalidAction("此卡牌沒有抉擇模式", "INVALID_CHOICE")
+            rule = TargetRule(card.definition.target_rule)
         try:
-            if action.target is not None or not can_skip_battlecry_target(state, player.player_id, card):
-                _check_target(state, action.target, TargetRule(card.definition.target_rule))
+            if modes or action.target is not None or not can_skip_battlecry_target(state, player.player_id, card):
+                _check_target(state, action.target, rule)
             return PreparedAction(effects=build_play_effects(
-                state, player.player_id, card, action.target, rng, action.position,
+                state, player.player_id, card, action.target, rng, action.position, action.choice_index,
             ))
         except InvalidAction:
             raise

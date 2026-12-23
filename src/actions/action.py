@@ -13,6 +13,7 @@ class PlayCardAction(Action):
     target: TargetRef | None = None
     # None denotes the rightmost slot, preserving old callers.
     position: int | None = None
+    choice_index: int | None = None
 
 
 @dataclass(frozen=True)

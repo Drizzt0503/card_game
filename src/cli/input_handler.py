@@ -57,8 +57,11 @@ def read_action(state):
                 hand_index = int(input("手牌編號：").strip()) - 1
                 if not 0 <= hand_index < len(state.current_player.hand.cards):
                     raise ValueError
-                target = read_card_target(state, hand_index)
-                return PlayCardAction(hand_index, target, read_card_position(state, hand_index))
+                mode = read_card_mode(state, hand_index)
+                modes = state.current_player.hand.cards[hand_index].definition.choice_modes
+                rule = modes[mode].target_rule if mode is not None else None
+                target = read_card_target(state, hand_index, rule)
+                return PlayCardAction(hand_index, target, read_card_position(state, hand_index), mode)
             except ValueError:
                 print("請輸入有效的手牌編號。")
         elif choice == "2":
@@ -113,9 +116,9 @@ def read_hero_power_target(state):
         print("目標編號無效。")
 
 
-def read_card_target(state, hand_index):
+def read_card_target(state, hand_index, target_rule=None):
     card = state.current_player.hand.cards[hand_index]
-    rule = TargetRule(card.definition.target_rule)
+    rule = TargetRule(target_rule if target_rule is not None else card.definition.target_rule)
     if rule == TargetRule.NO_TARGET:
         return None
     player = state.current_player
@@ -157,3 +160,24 @@ def read_card_position(state, hand_index):
         except ValueError:
             pass
         print("站位無效。")
+
+
+def read_card_mode(state, hand_index):
+    modes = state.current_player.hand.cards[hand_index].definition.choice_modes
+    if not modes:
+        return None
+    from ..engine.legal_actions import LegalActionGenerator
+    legal = {a.choice_index for a in LegalActionGenerator().get_legal_actions(state, state.current_player_id)
+             if isinstance(a, PlayCardAction) and a.hand_index == hand_index}
+    if not legal:
+        raise ValueError("沒有合法抉擇")
+    for index in sorted(legal):
+        print(f"{index}. {modes[index].label}")
+    while True:
+        try:
+            mode = int(input("抉擇模式："))
+            if mode in legal:
+                return mode
+        except ValueError:
+            pass
+        print("抉擇模式無效。")

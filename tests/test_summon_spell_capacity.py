@@ -54,6 +54,6 @@ class SummonSpellCapacityTests(unittest.TestCase):
         self.assertEqual(set(rows), set(TOKEN_DEFINITIONS))
         for card_id, card in TOKEN_DEFINITIONS.items():
             for field, expected in asdict(card).items():
-                value = rows[card_id].get(field, 0 if field in {"overload", "durability"} else None)
+                value = rows[card_id].get(field, 0 if field in {"overload", "durability"} else [] if field == "choice_modes" else None)
                 self.assertEqual(value, list(expected) if isinstance(expected, tuple) else expected,
                                  f"{card_id}: {field}")

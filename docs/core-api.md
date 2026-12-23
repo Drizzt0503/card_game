@@ -416,7 +416,7 @@ from src.core import ChoiceAction
 result = core.apply_action(ChoiceAction(0))
 ```
 
-ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸發疲勞。RL v3 固定 1291 action IDs，0–270 意義保持不變，其中 268–270 是選項槽。
+ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸發疲勞。RL v4 固定 3671 action IDs，0–1290 意義保持不變，其中 268–270 是選項槽。
 
 
 ### 手下站位（ActionCodec v3）
@@ -438,3 +438,8 @@ CardInfo.durability 提供武器原始牌面耐久度；CoreWeapon.durability �
 CoreHero.attacks_made / attacks_remaining 提供英雄本回合攻擊次數，CoreWeapon.windfury 為武器風怒。hero_attack_used 保留相容性（表示已攻擊過至少一次），不應當作唯一合法性判斷。
 
 CoreWeapon.immune_while_attacking 說明武器的攻擊免疫能力；damage_prevented 是免疫擋下傷害的公開事件，不會假報 damage_dealt。
+
+
+### 抉擇（Choose One，ActionCodec v4）
+
+`PlayCardAction(hand_index, target=None, position=None, choice_index=None)`：抉擇卡必須指定 mode 的 0 或 1 索引；一般卡不可指定。CardInfo.choice_modes 提供不可變選項資料（label, target_rule），每個模式可擁有自己的目標規則。get_legal_actions 只列合法模式和目標的組合。模式與目標原子結算，不需要額外牌局回合；不同於 Tracking 的 CHOICE phase。card_played 事件公開 choice_index。v4 新增 1291–3670，保留 0–1290 的原本意義。

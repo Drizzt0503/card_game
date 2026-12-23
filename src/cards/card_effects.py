@@ -30,6 +30,7 @@ from .classic_adjacent_spells import register_classic_adjacent_spells
 from .classic_secrets import register_classic_secrets
 from .classic_cost_spells import register_classic_cost_spells
 from .classic_weapons import register_classic_weapons
+from .classic_choose_one import build_choose_one_effects
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -45,7 +46,10 @@ def can_skip_battlecry_target(state: GameState, player_id: int, card: CardInstan
 
 
 def build_play_effects(state: GameState, player_id: int, card: CardInstance,
-                       target: TargetRef | None, rng, position: int | None = None):
+                       target: TargetRef | None, rng, position: int | None = None,
+                       choice_index: int | None = None):
+    if card.definition.choice_modes:
+        return build_choose_one_effects(state, player_id, card, target, choice_index, position)
     if card.definition.card_type == "MINION":
         summon = SummonEffect(player_id, card, position)
         if card.definition.effect_id is None or (target is None and can_skip_battlecry_target(state, player_id, card)):

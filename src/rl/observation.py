@@ -72,7 +72,7 @@ _PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died"
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
-    "weapon_id", "reason", "temporary", "winner_id", "maximum", "prevented", "choice_kind",
+    "weapon_id", "reason", "temporary", "winner_id", "maximum", "prevented", "choice_kind", "choice_index",
 })
 
 

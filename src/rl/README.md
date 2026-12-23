@@ -100,9 +100,9 @@ while True:
 - 非法行動與非當前玩家操作會拋 InvalidPlayerAction，帶 CoreError，不扣步數、不改 State。
 - 由可信的 match runner 呼叫 observe(player_id) / last_events_for_player(player_id)，只把相應玩家資料傳給該玩家。這是 API 資訊隔離，不是 Python process 安全隔離；不可信 Agent 不應拿到整個 env 或 core 物件。
 
-## 固定 Action ID / Mask（v3）
+## 固定 Action ID / Mask（v4）
 
-`ACTION_SPACE_VERSION = 3`、`ACTION_SPACE_SIZE = 1291`，Action 空間長度不受牌局變化影響。
+`ACTION_SPACE_VERSION = 4`、`ACTION_SPACE_SIZE = 3671`，Action 空間長度不受牌局變化影響。
 
 | ID | 行動 |
 | --- | --- |
@@ -114,14 +114,15 @@ while True:
 | 251–267 | 英雄技能：17 目標槽 |
 | 268–270 | 選牌：3 個選項槽 |
 | 271–1290 | 非最右站位：10 手牌槽 × 17 目標槽 × 6 站位槽 |
+| 1291–3670 | 抉擇出牌：10 手牌槽 × 17 目標槽 × 7 站位槽 × 2 模式 |
 
-v3 保留 v2 的 0–270 ID 意義。手下原本的 PlayCardAction ID 仍表示最右側；新增的 ID = 271 + (hand_slot × 17 + target_slot) × 6 + position。站位從 0（最左）開始，只有 0 到目前友方手下數量減 1 的位置使用新 ID。最右位置沿用舊 ID。因此每個合法站位只有一個 canonical ID。舊模型的輸出長度需擴充至 1291，不能直接使用舊的 mask shape。
+v4 保留 v3 的 0–1290 ID 意義。手下原本的 PlayCardAction ID 仍表示最右側；新增的 ID = 271 + (hand_slot × 17 + target_slot) × 6 + position。站位從 0（最左）開始，只有 0 到目前友方手下數量減 1 的位置使用新 ID。最右位置沿用舊 ID。因此每個合法站位只有一個 canonical ID。抉擇 ID = 1291 + ((hand_slot × 17 + target_slot) × 7 + position_slot) × 2 + choice_index，position_slot 0 代表預設最右或法術，1–6 是非最右站位索引加 1。舊模型的輸出長度需擴充至 3671，不能直接使用舊的 mask shape。
 
 17 個指定目標槽依序為不指定、自己英雄、對方英雄、自己手下 0–6、對方手下 0–6；攻擊的 8 個槽依序為敵方英雄、敵方手下 0–6。不存在的槽位或不合法的動作由 mask 標記 False。ID 的語意是相對於當前玩家的槽位，不是永久的卡牌 entity ID；每個 step 後重新取得 mask。
 
 ```python
 obs = env.reset(seed=7)
-mask = env.get_action_mask(obs.player_id)  # tuple[bool, ...], length 1291
+mask = env.get_action_mask(obs.player_id)  # tuple[bool, ...], length 3671
 ids = env.get_legal_action_ids(obs.player_id)
 result = env.step_id(obs.player_id, ids[0])
 ```
