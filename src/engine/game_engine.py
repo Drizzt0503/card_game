@@ -4,18 +4,15 @@ from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
-from ..effects.effect import DamageEffect, DrawEffect, SummonEffect
+from ..effects.effect import DamageEffect, DrawEffect, Effect
+from ..domain.minion import Minion
 from ..events.event import Event
-from ..cards.card_effects import build_play_effects
 from ..auras.aura import recalculate_auras
-from ..heroes.hero_powers import build_effects, hero_power_for
+from ..heroes.hero_powers import hero_power_for
 from . import rules
 from .resolver import EffectResolver, remove_dead_minions
 from .opening import deal_opening_hands, grant_coin, replace_opening_cards
-
-
-class InvalidAction(ValueError):
-    pass
+from .validation import ActionValidation, InvalidAction, prepare_action, validate_action
 
 
 class GameEngine:
@@ -60,21 +57,21 @@ class GameEngine:
             self._check_game_over(state)
         return logs
 
+    def validate_action(self, state: GameState, action: Action) -> ActionValidation:
+        return validate_action(state, action)
+
     def apply_action(self, state: GameState, action: Action) -> list[str]:
-        if state.game_over:
-            raise InvalidAction("遊戲已經結束")
-        if state.phase == "MULLIGAN":
-            if not isinstance(action, MulliganAction):
-                raise InvalidAction("請先完成開局換牌")
+        prepared = prepare_action(state, action, self.rng)
+        if isinstance(action, MulliganAction):
             return self._mulligan(state, action)
         if isinstance(action, PlayCardAction):
-            events = self._play_card(state, action)
+            events = self._play_card(state, action, prepared.effects)
         elif isinstance(action, AttackAction):
-            events = self._attack(state, action)
+            events = self._attack(state, action, prepared.attack_target)
         elif isinstance(action, HeroAttackAction):
-            events = self._hero_attack(state, action)
+            events = self._hero_attack(state, prepared.attack_target)
         elif isinstance(action, HeroPowerAction):
-            events = self._hero_power(state, action)
+            events = self._hero_power(state, prepared.effects)
         elif isinstance(action, EndTurnAction):
             events = self._end_turn(state)
         else:
@@ -84,19 +81,9 @@ class GameEngine:
         self._check_game_over(state)
         return events
 
-    def _play_card(self, state: GameState, action: PlayCardAction) -> list[str]:
+    def _play_card(self, state: GameState, action: PlayCardAction, effects: list[Effect]) -> list[str]:
         player = state.current_player
-        if not 0 <= action.hand_index < len(player.hand.cards):
-            raise InvalidAction("手牌編號不存在")
         card = player.hand.cards[action.hand_index]
-        if card.cost > player.mana:
-            raise InvalidAction("Mana 不足")
-        if card.definition.card_type == "MINION" and len(player.board) >= rules.MAX_BOARD_SIZE:
-            raise InvalidAction("場上已經有 7 個手下")
-        try:
-            effects = build_play_effects(state, player.player_id, card, action.target, self.rng)
-        except ValueError as error:
-            raise InvalidAction(str(error)) from None
         player.hand.remove(action.hand_index)
         player.mana -= card.cost
         effect_events = self.effect_resolver.resolve(state, effects)
@@ -118,18 +105,11 @@ class GameEngine:
                 logs.append(f"{state.player(event.target_player_id).name} 受到 {event.amount} 點疲勞傷害")
         return logs
 
-    def _attack(self, state: GameState, action: AttackAction) -> list[str]:
+    def _attack(self, state: GameState, action: AttackAction, target: Minion | None) -> list[str]:
         player = state.current_player
         enemy = state.opponent
-        if not 0 <= action.attacker_index < len(player.board):
-            raise InvalidAction("攻擊者不存在")
         attacker = player.board[action.attacker_index]
-        if attacker.attack <= 0:
-            raise InvalidAction("攻擊力為 0，無法攻擊")
-        if not attacker.can_attack:
-            raise InvalidAction("這個手下本回合不能攻擊")
-        if action.target == "hero":
-            self._validate_taunt_target(enemy, None)
+        if target is None:
             self.effect_resolver.resolve(state, [DamageEffect(
                 enemy.player_id,
                 attacker.attack,
@@ -140,13 +120,7 @@ class GameEngine:
             if "freeze_attack_target" in attacker.attack_trigger_ids:
                 enemy.hero.statuses.add("frozen")
             events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
-        elif action.target.startswith("minion:"):
-            try:
-                target_index = int(action.target.split(":", 1)[1])
-                target = enemy.board[target_index]
-            except (ValueError, IndexError):
-                raise InvalidAction("目標手下不存在") from None
-            self._validate_taunt_target(enemy, target)
+        else:
             target_attack = target.attack
             self.effect_resolver.resolve(state, [
                 DamageEffect(
@@ -170,8 +144,6 @@ class GameEngine:
                 target.statuses.add("frozen")
                 target.can_attack = False
             events = [f"{attacker.name} 與 {target.name} 互相造成傷害"]
-        else:
-            raise InvalidAction("攻擊目標格式錯誤")
         attacker.attacks_remaining = max(0, attacker.attacks_remaining - 1)
         attacker.can_attack = attacker.attacks_remaining > 0
         return events
@@ -183,19 +155,11 @@ class GameEngine:
         state.turn_number += 1
         return self._start_turn(state, state.current_player_id)
 
-    def _hero_attack(self, state: GameState, action: HeroAttackAction) -> list[str]:
+    def _hero_attack(self, state: GameState, target: Minion | None) -> list[str]:
         player = state.current_player
         enemy = state.opponent
         hero = player.hero
-        if hero.attack <= 0:
-            raise InvalidAction("Hero 沒有攻擊力，無法攻擊")
-        if hero.hero_attack_used:
-            raise InvalidAction("Hero 本回合已經攻擊過")
-        if "frozen" in hero.statuses:
-            raise InvalidAction("Hero 被凍結，無法攻擊")
-
-        if action.target == "hero":
-            self._validate_taunt_target(enemy, None)
+        if target is None:
             self.effect_resolver.resolve(state, [DamageEffect(
                 enemy.player_id,
                 hero.attack,
@@ -203,13 +167,7 @@ class GameEngine:
                 source_player_id=player.player_id,
             )])
             events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
-        elif action.target.startswith("minion:"):
-            try:
-                target_index = int(action.target.split(":", 1)[1])
-                target = enemy.board[target_index]
-            except (ValueError, IndexError):
-                raise InvalidAction("目標手下不存在") from None
-            self._validate_taunt_target(enemy, target)
+        else:
             target_attack = target.attack
             self.effect_resolver.resolve(state, [
                 DamageEffect(
@@ -228,8 +186,6 @@ class GameEngine:
                 ),
             ])
             events = [f"{player.name} 的 Hero 攻擊 {target.name}，互相造成傷害"]
-        else:
-            raise InvalidAction("攻擊目標格式錯誤")
 
         hero.hero_attack_used = True
         if hero.weapon is not None:
@@ -237,14 +193,6 @@ class GameEngine:
             if hero.weapon.destroyed:
                 hero.weapon = None
         return events
-
-    @staticmethod
-    def _validate_taunt_target(enemy, target) -> None:
-        taunts = [minion for minion in enemy.board if "taunt" in minion.statuses]
-        if not taunts:
-            return
-        if target is None or "taunt" not in target.statuses:
-            raise InvalidAction("敵方有嘲諷手下，只能攻擊嘲諷手下")
 
     def _start_turn(self, state: GameState, player_id: int) -> list[str]:
         player = state.player(player_id)
@@ -271,17 +219,9 @@ class GameEngine:
                 minion.attacks_remaining = 2 if "windfury" in minion.statuses else 1
         return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, draw_events)
 
-    def _hero_power(self, state: GameState, action: HeroPowerAction) -> list[str]:
+    def _hero_power(self, state: GameState, effects: list[Effect]) -> list[str]:
         player = state.current_player
         definition = hero_power_for(player.player_class)
-        if player.hero.hero_power_used:
-            raise InvalidAction("本回合已經使用過英雄技能")
-        if player.mana < definition.cost:
-            raise InvalidAction("Mana 不足")
-        try:
-            effects = build_effects(state, player.player_id, action.target, self.rng)
-        except ValueError as error:
-            raise InvalidAction(str(error)) from None
         player.mana -= definition.cost
         player.hero.hero_power_used = True
         effect_events = self.effect_resolver.resolve(state, effects)

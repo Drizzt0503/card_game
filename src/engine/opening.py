@@ -15,9 +15,7 @@ def deal_opening_hands(state: GameState) -> None:
             player.draw()
 
 
-def replace_opening_cards(
-    player: PlayerState, indices: tuple[int, ...], rng: random.Random,
-) -> None:
+def validate_mulligan(player: PlayerState, indices: tuple[int, ...]) -> None:
     if not isinstance(indices, tuple) or any(
         type(i) is not int or not 0 <= i < len(player.hand) for i in indices
     ):
@@ -27,6 +25,10 @@ def replace_opening_cards(
     if len(indices) > len(player.deck):
         raise ValueError("Not enough replacement cards")
 
+def replace_opening_cards(
+    player: PlayerState, indices: tuple[int, ...], rng: random.Random,
+) -> None:
+    validate_mulligan(player, indices)
     # Draw replacements before returning original card instances.
     returned = []
     for index in sorted(indices):

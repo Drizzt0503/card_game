@@ -174,6 +174,8 @@ result = core.apply_action(action)
 
 Core 必須在執行時再次驗證 Action。外部先呼叫 `validate_action` 不代表之後可以跳過驗證。
 
+目前 Engine 已提供 `engine.validate_action(state, action) -> ActionValidation`（`is_legal`、`error` 字串）。執行與檢查共用同一套準備規則，不修改 State、不使用牌局 RNG；出牌與英雄技能的 Effect 僅在執行階段結算。後續 Core 封裝會將錯誤轉換為結構化 CoreError。此介面驗證的是目前已實作的規則，不代表所有 2014 卡牌效果均已驗證。
+
 Core 不提供一次送入多個 Action 的 batch API。外部若要執行多步，必須逐次呼叫：
 
 ```python

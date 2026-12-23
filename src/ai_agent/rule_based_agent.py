@@ -4,7 +4,8 @@ from ..actions.action import Action, AttackAction, EndTurnAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects
-from ..heroes.hero_powers import build_effects, hero_power_for
+from ..heroes.hero_powers import hero_power_for
+from ..engine.validation import validate_action
 from ..targeting.target import TargetRule, TargetingService
 from .base import AIAgent
 from .card_knowledge import AREA_CLEAR_CARDS, DAMAGE_BY_CARD, HERO_POWER_DAMAGE, REMOVAL_WEAPONS
@@ -58,11 +59,9 @@ class RuleBasedAgent(AIAgent):
         definition = hero_power_for(player.player_class)
         if not player.hero.hero_power_used and player.mana >= definition.cost:
             target = self._hero_power_target(state, definition.target_rule)
-            try:
-                build_effects(state, player.player_id, target, self.rng)
-                return HeroPowerAction(target)
-            except ValueError:
-                pass
+            action = HeroPowerAction(target)
+            if validate_action(state, action).is_legal:
+                return action
 
         return EndTurnAction()
 

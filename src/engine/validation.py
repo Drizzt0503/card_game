@@ -1,0 +1,150 @@
+"""Shared action validation and non-mutating preparation."""
+import random
+from dataclasses import dataclass, field
+
+from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.hero_attack import HeroAttackAction
+from ..actions.hero_power import HeroPowerAction
+from ..cards.card_effects import build_play_effects
+from ..domain.game_state import GameState
+from ..domain.minion import Minion
+from ..domain.player_state import PlayerState
+from ..effects.effect import Effect
+from ..heroes.hero_powers import build_effects, hero_power_for
+from ..targeting.target import TargetKind, TargetRef, TargetRule
+from .opening import validate_mulligan
+from .rules import MAX_BOARD_SIZE
+
+
+class InvalidAction(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class ActionValidation:
+    is_legal: bool
+    error: str | None = None
+
+
+@dataclass
+class PreparedAction:
+    effects: list[Effect] = field(default_factory=list)
+    attack_target: Minion | None = None
+
+
+def validate_action(state: GameState, action: Action) -> ActionValidation:
+    """Check an action without mutating state or using the game RNG."""
+    try:
+        prepare_action(state, action, random.Random(0))
+    except InvalidAction as error:
+        return ActionValidation(False, str(error))
+    return ActionValidation(True)
+
+
+def _check_target(target: TargetRef | None, rule: TargetRule) -> None:
+    if rule == TargetRule.NO_TARGET:
+        if target is not None:
+            raise InvalidAction("此行動不需指定目標")
+        return
+    if (
+        not isinstance(target, TargetRef)
+        or not isinstance(target.kind, TargetKind)
+        or type(target.player_id) is not int
+        or target.player_id not in (0, 1)
+        or (target.kind == TargetKind.HERO and target.entity_id is not None)
+        or (target.kind == TargetKind.MINION and type(target.entity_id) is not int)
+    ):
+        raise InvalidAction("目標格式錯誤")
+
+
+def _attack_target(enemy: PlayerState, target: str) -> Minion | None:
+    if target == "hero":
+        minion = None
+    elif isinstance(target, str) and target.startswith("minion:"):
+        try:
+            index = int(target.split(":", 1)[1])
+        except ValueError:
+            raise InvalidAction("目標手下不存在") from None
+        if not 0 <= index < len(enemy.board) or not enemy.board[index].alive:
+            raise InvalidAction("目標手下不存在")
+        minion = enemy.board[index]
+    else:
+        raise InvalidAction("攻擊目標格式錯誤")
+    if any(m.alive and "taunt" in m.statuses for m in enemy.board):
+        if minion is None or "taunt" not in minion.statuses:
+            raise InvalidAction("敵方有嘲諷手下，只能攻擊嘲諷手下")
+    return minion
+
+
+def prepare_action(state: GameState, action: Action, rng: random.Random) -> PreparedAction:
+    """Validate and build effects, without executing effects or consuming RNG.
+
+    Effect builders must remain pure: randomness is resolved by effects
+    themselves, never while constructing them.
+    """
+    if state.game_over:
+        raise InvalidAction("遊戲已經結束")
+    player = state.current_player
+    if state.phase == "MULLIGAN":
+        if not isinstance(action, MulliganAction):
+            raise InvalidAction("請先完成開局換牌")
+        if state.opening_first_player_id is None:
+            raise InvalidAction("開局尚未初始化")
+        try:
+            validate_mulligan(player, action.hand_indices)
+        except ValueError as error:
+            raise InvalidAction(str(error)) from None
+        return PreparedAction()
+    if state.phase != "ACTION":
+        raise InvalidAction("目前階段無法執行行動")
+    if isinstance(action, PlayCardAction):
+        if type(action.hand_index) is not int or not 0 <= action.hand_index < len(player.hand):
+            raise InvalidAction("手牌編號不存在")
+        card = player.hand.cards[action.hand_index]
+        if card.cost > player.mana:
+            raise InvalidAction("Mana 不足")
+        if card.definition.card_type == "MINION" and len(player.board) >= MAX_BOARD_SIZE:
+            raise InvalidAction("場上已經有 7 個手下")
+        try:
+            _check_target(action.target, TargetRule(card.definition.target_rule))
+            return PreparedAction(effects=build_play_effects(
+                state, player.player_id, card, action.target, rng,
+            ))
+        except ValueError as error:
+            raise InvalidAction(str(error)) from None
+    if isinstance(action, AttackAction):
+        if type(action.attacker_index) is not int or not 0 <= action.attacker_index < len(player.board):
+            raise InvalidAction("攻擊者不存在")
+        attacker = player.board[action.attacker_index]
+        if attacker.attack <= 0:
+            raise InvalidAction("攻擊力為 0，無法攻擊")
+        if not attacker.alive or not attacker.can_attack or attacker.attacks_remaining <= 0 or "frozen" in attacker.statuses:
+            raise InvalidAction("這個手下本回合不能攻擊")
+        return PreparedAction(attack_target=_attack_target(state.opponent, action.target))
+    if isinstance(action, HeroAttackAction):
+        hero = player.hero
+        if hero.attack <= 0:
+            raise InvalidAction("Hero 沒有攻擊力，無法攻擊")
+        if hero.hero_attack_used:
+            raise InvalidAction("Hero 本回合已經攻擊過")
+        if "frozen" in hero.statuses:
+            raise InvalidAction("Hero 被凍結，無法攻擊")
+        return PreparedAction(attack_target=_attack_target(state.opponent, action.target))
+    if isinstance(action, HeroPowerAction):
+        try:
+            definition = hero_power_for(player.player_class)
+            if player.hero.hero_power_used:
+                raise InvalidAction("本回合已經使用過英雄技能")
+            if player.mana < definition.cost:
+                raise InvalidAction("Mana 不足")
+            if definition.power_id in ("reinforce", "totemic_call") and len(player.board) >= MAX_BOARD_SIZE:
+                raise InvalidAction("場上已經有 7 個手下")
+            _check_target(action.target, definition.target_rule)
+            return PreparedAction(effects=build_effects(
+                state, player.player_id, action.target, rng,
+            ))
+        except ValueError as error:
+            raise InvalidAction(str(error)) from None
+    if isinstance(action, EndTurnAction):
+        return PreparedAction()
+    raise InvalidAction("不支援的 Action")
