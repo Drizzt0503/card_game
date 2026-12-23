@@ -16,6 +16,15 @@ class Effect(ABC):
         """Modify state and return facts about the modification."""
 
 
+class EndTurnEffect(Effect):
+    def __init__(self, player_id: int):
+        self.player_id = player_id
+
+    def apply(self, state: GameState) -> list[Event]:
+        return [Event("turn_ended", source_player_id=self.player_id,
+                      data={"turn_number": state.turn_number})]
+
+
 class SummonEffect(Effect):
     def __init__(self, player_id: int, card: CardInstance):
         self.player_id = player_id
@@ -672,6 +681,28 @@ class BuffEffect(Effect):
                 target.statuses.add(self.status)
         return [Event("buffed", target_player_id=self.target_player_id,
                       target_id=self.target_id, data={"temporary": self.temporary})]
+
+
+class RandomOtherFriendlyHealthBuffEffect(Effect):
+    def __init__(self, player_id: int, source_id: int, amount: int, rng):
+        self.player_id = player_id
+        self.source_id = source_id
+        self.amount = amount
+        self.rng = rng
+
+    def apply(self, state: GameState) -> list[Event]:
+        board = state.player(self.player_id).board
+        if not any(m.alive and m.instance_id == self.source_id for m in board):
+            return []
+        candidates = [m for m in board if m.alive and m.instance_id != self.source_id]
+        if not candidates:
+            return []
+        target = self.rng.choice(candidates)
+        events = BuffEffect(self.player_id, "minion", target.instance_id,
+                            health=self.amount).apply(state)
+        return [Event("buffed", source_player_id=self.player_id, source_id=self.source_id,
+                      target_player_id=self.player_id, target_id=target.instance_id,
+                      amount=self.amount, data={"temporary": False})] if events else []
 
 
 class ModifyManaEffect(Effect):

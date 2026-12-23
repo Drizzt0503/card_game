@@ -6,7 +6,8 @@ from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
-from ..effects.effect import DamageEffect, DrawEffect, Effect
+from ..effects.effect import DamageEffect, DrawEffect, Effect, EndTurnEffect
+from ..triggers.trigger import TriggerEngine
 from ..domain.minion import Minion
 from ..events.event import Event
 from ..auras.aura import recalculate_auras
@@ -26,7 +27,7 @@ class EngineActionResult:
 class GameEngine:
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng or random.Random()
-        self.effect_resolver = EffectResolver()
+        self.effect_resolver = EffectResolver(TriggerEngine(self.rng))
 
     def prepare_opening(self, state: GameState) -> None:
         if state.phase != "ACTION" or state.game_over or state.turn_number != 1 or any(
@@ -220,11 +221,15 @@ class GameEngine:
                     minion.attack -= minion.temporary_attack
                     minion.temporary_attack = 0
         ending_player.overload_locked = 0
-        stream.append(Event("turn_ended", source_player_id=ending_player.player_id,
-                            data={"turn_number": state.turn_number}))
+        end_events = self._resolve(state, [EndTurnEffect(ending_player.player_id)], stream)
+        end_logs = self._draw_logs(state, end_events)
+        # End-of-turn triggers can produce fatigue; do not begin another turn
+        # if a hero has already died. The outer action finalizes the outcome.
+        if not all(player.alive for player in state.players):
+            return end_logs
         state.current_player_id = 1 - state.current_player_id
         state.turn_number += 1
-        return self._start_turn(state, state.current_player_id, stream)
+        return end_logs + self._start_turn(state, state.current_player_id, stream)
 
     def _hero_attack(self, state: GameState, target: Minion | None, stream: list[Event]) -> list[str]:
         player = state.current_player

@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
+import random
 
 from ..domain.game_state import GameState
-from ..effects.effect import DrawEffect, Effect
+from ..effects.effect import DrawEffect, Effect, RandomOtherFriendlyHealthBuffEffect
 from ..events.event import Event
 
 
@@ -15,6 +16,9 @@ class Trigger(ABC):
 
 
 class TriggerEngine:
+    def __init__(self, rng: random.Random | None = None):
+        self.rng = rng if rng is not None else random.Random()
+
     def process(self, state: GameState, event: Event) -> list[Effect]:
         effects: list[Effect] = []
         triggers = list(state.triggers)
@@ -22,6 +26,8 @@ class TriggerEngine:
             triggers.append(BeastSummonedTrigger())
         if event.event_type == "healed":
             triggers.append(NorthshireClericTrigger())
+        if event.event_type == "turn_ended":
+            triggers.append(EndTurnHealthBuffTrigger(self.rng))
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
@@ -50,4 +56,20 @@ class NorthshireClericTrigger(Trigger):
             for player in state.players
             for minion in player.board
             if minion.alive and "draw_on_minion_healed" in minion.trigger_ids
+        ]
+
+
+class EndTurnHealthBuffTrigger(Trigger):
+    def __init__(self, rng: random.Random):
+        self.rng = rng
+
+    def matches(self, state: GameState, event: Event) -> bool:
+        return event.event_type == "turn_ended"
+
+    def create_effects(self, state: GameState, event: Event) -> list[Effect]:
+        player = state.player(event.source_player_id)
+        return [
+            RandomOtherFriendlyHealthBuffEffect(player.player_id, minion.instance_id, 1, self.rng)
+            for minion in player.board
+            if minion.alive and "end_turn_buff_random_other_health" in minion.trigger_ids
         ]
