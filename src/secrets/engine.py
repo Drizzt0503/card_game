@@ -302,7 +302,8 @@ class EyeForEyeEffect(Effect):
             return []
         return (RevealSecretEffect(self.owner_id, self.secret).apply(state)
                 + DamageEffect(1-self.owner_id, self.amount, target_kind="hero",
-                               source_player_id=self.owner_id, source_id=self.secret.instance_id).apply(state))
+                               source_player_id=self.owner_id, source_id=self.secret.instance_id,
+                               spell_damage=True).apply(state))
 
 
 def hero_damage_secret_reactions(state: GameState, event: Event) -> list[Effect]:

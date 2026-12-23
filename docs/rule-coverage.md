@@ -15,6 +15,8 @@
 
 RL 將全知 CoreState 轉成玩家視角 POMDP observation，以固定 Action ID 及合法 Mask 互動。RL 不依真實時間、不自動訓練或使用 GPU。所有 RNG 由牌局 Seed 與策略 Seed 控制。
 
+秘密直接造成的傷害會套用揭露當下的法術傷害與費倫倍率；例如以眼還眼（[2014 玩家對局紀錄](https://www.hearthpwn.com/forums/class-discussion/paladin/5852-fun-with-eye-for-an-eye)）。
+
 ## 尚未完全驗證的行為
 
 1. **觸發時序**：服務端歷史版本存在繁複的 phase、death creation step、同時召喚/死亡的先後與 bug；此引擎使用可測試的 Effect/Event/Trigger 分層模型，而非逐位元重現官方服務端。個別 Battlecry、死亡之聲、秘密、武器和光環的罕見交互可能存在差異。
@@ -29,6 +31,10 @@ RL 將全知 CoreState 轉成玩家視角 POMDP observation，以固定 Action I
 - `tools.audit_classic_catalog`、`tools.audit_classic_tokens`：可重現靜態資料比較。
 - `tools.audit_playability --all-actions --edge-boards`：常態、空場、滿場合成狀態的合法出牌、抉擇、站位與區域上限測試。
 - `tools.smoke_classic`：完整跨職業對戰，逐步檢查 Action Mask／解碼，統計終止、截斷、失敗。
+- `tools.audit_episodes`：完整對局逐步檢查狀態、Entity ID、區域上限、玩家視角、Observation/Mask。
+  - `python -B -m tools.audit_episodes --games 81 --seed 7`：隨機牌組、隨機策略。
+  - `python -B -m tools.audit_episodes --games 81 --seed 19 --preset-decks --policies heuristic random`：固定牌組、雙策略。
+  - 兩批共 162 場正常終局、13,335 個動作、13,497 個狀態，零截斷或失敗；失敗時輸出 seed、職業和行動序列。
 - `tools.replay_match`：保存 Seed、Action ID、事件及狀態摘要，定位首個重播差異。
 
 新規則或 bug 修正應先建立可重現的最小案例，再修改負責的模組、執行回歸並獨立提交。

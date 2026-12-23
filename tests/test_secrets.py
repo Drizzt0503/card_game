@@ -137,6 +137,14 @@ class AttackCancelSecretTests(unittest.TestCase):
         self.assertEqual([m.hp for m in state.current_player.board], [3])
         self.assertIn("attack_cancelled", [e.event_type for e in result.events])
 
+    def test_explosive_trap_uses_current_spell_damage(self):
+        state, engine = self.prepare(["explosive_trap"])
+        state.opponent.board.append(Minion.from_card(card("kobold_geomancer", 3)))
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 4), can_attack=True))
+        engine.apply_action(state, AttackAction(0, "hero"))
+        self.assertEqual(state.current_player.hero.hp, 27)
+        self.assertEqual(state.current_player.board[0].hp, 2)
+
     def test_explosive_trap_surviving_attacker_continues(self):
         state, engine = self.prepare(["explosive_trap"])
         state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 3), can_attack=True))
@@ -155,6 +163,12 @@ class MinionPlaySecretTests(unittest.TestCase):
         state.current_player_id = 1
         state.current_player.hand.add(card(played, 10))
         return state, engine
+
+    def test_snipe_uses_current_spell_damage(self):
+        state, engine = self.prepare(["snipe"], "chillwind_yeti")
+        state.opponent.board.append(Minion.from_card(card("kobold_geomancer", 3)))
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(state.current_player.board, [])
 
     def test_snipe_waits_for_battlecry_and_does_not_hit_summoned_token(self):
         state, engine = self.prepare(["snipe"], "razorfen_hunter")
@@ -370,6 +384,17 @@ class HeroDamageSecretTests(unittest.TestCase):
         self.assertEqual(state.opponent.hero.hp, 30)
         self.assertEqual(state.opponent.hero.armor, 2)
         self.assertEqual(state.current_player.hero.hp, 24)
+
+    def test_eye_for_an_eye_uses_spell_damage_at_reveal(self):
+        for minions, damage in ((("kobold_geomancer",), 7), (("malygos", "prophet_velen"), 22)):
+            with self.subTest(minions=minions):
+                state, engine = self.prepare("eye_for_an_eye")
+                state.opponent.board.extend(Minion.from_card(card(name, i + 10))
+                                            for i, name in enumerate(minions))
+                state.current_player.hand.add(card("fireball", 2))
+                engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+                self.assertEqual(state.opponent.hero.hp, 24)
+                self.assertEqual(state.current_player.hero.hp, 30 - damage)
 
     def test_eye_for_an_eye_can_produce_mutual_lethal(self):
         state, engine = self.prepare("eye_for_an_eye")
