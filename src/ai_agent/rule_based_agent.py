@@ -152,6 +152,17 @@ class RuleBasedAgent(AIAgent):
 
     def _hero_power_target(self, state, rule):
         legal = self.targeting.legal_targets(state, state.current_player.player_id, rule)
+        if state.current_player.player_class == "PRIEST":
+            player = state.current_player
+            friendly = [target for target in legal if target.player_id == player.player_id]
+
+            def missing_health(target):
+                character = player.hero if target.kind.value == "hero" else next(
+                    minion for minion in player.board if minion.instance_id == target.entity_id
+                )
+                return character.max_hp - character.hp
+
+            return max(friendly, key=missing_health) if friendly else None
         enemy_targets = [target for target in legal
                          if target.player_id != state.current_player.player_id]
         if enemy_targets:

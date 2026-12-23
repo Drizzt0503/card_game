@@ -20,10 +20,10 @@ class HeroPowerDefinition:
 
 HERO_POWERS = {
     "DRUID": HeroPowerDefinition("shapeshift", "Shapeshift", 2, TargetRule.NO_TARGET),
-    "HUNTER": HeroPowerDefinition("steady_shot", "Steady Shot", 2, TargetRule.ENEMY_HERO),
+    "HUNTER": HeroPowerDefinition("steady_shot", "Steady Shot", 2, TargetRule.NO_TARGET),
     "MAGE": HeroPowerDefinition("fireblast", "Fireblast", 2, TargetRule.ANY_CHARACTER),
     "PALADIN": HeroPowerDefinition("reinforce", "Reinforce", 2, TargetRule.NO_TARGET),
-    "PRIEST": HeroPowerDefinition("lesser_heal", "Lesser Heal", 2, TargetRule.FRIENDLY_CHARACTER),
+    "PRIEST": HeroPowerDefinition("lesser_heal", "Lesser Heal", 2, TargetRule.ANY_CHARACTER),
     "ROGUE": HeroPowerDefinition("dagger_mastery", "Dagger Mastery", 2, TargetRule.NO_TARGET),
     "SHAMAN": HeroPowerDefinition("totemic_call", "Totemic Call", 2, TargetRule.NO_TARGET),
     "WARLOCK": HeroPowerDefinition("life_tap", "Life Tap", 2, TargetRule.NO_TARGET),
@@ -50,7 +50,7 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
     if definition.power_id == "shapeshift":
         return [TemporaryAttackEffect(player_id, 1), GainArmorEffect(player_id, 1)]
     if definition.power_id == "steady_shot":
-        return [DamageEffect(target.player_id, 2, target_kind="hero", source_player_id=player_id)]
+        return [DamageEffect(1 - player_id, 2, target_kind="hero", source_player_id=player_id)]
     if definition.power_id == "fireblast":
         return [DamageEffect(target.player_id, 1, target_kind=target.kind.value,
                              target_id=target.entity_id, source_player_id=player_id)]

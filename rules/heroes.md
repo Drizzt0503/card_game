@@ -5,10 +5,10 @@
 | 職業 | 技能 | 目前效果 | 目標 |
 |---|---|---|---|
 | Druid | Shapeshift | 本回合 +1 攻擊力，獲得 1 護甲 | 無 |
-| Hunter | Steady Shot | 對敵方英雄造成 2 傷害 | 敵方英雄 |
+| Hunter | Steady Shot | 對敵方英雄造成 2 傷害 | 無 |
 | Mage | Fireblast | 對一個角色造成 1 傷害 | 任意角色 |
 | Paladin | Reinforce | 召喚 1/1 Silver Hand Recruit | 無 |
-| Priest | Lesser Heal | 恢復一個友方角色 2 生命 | 友方角色 |
+| Priest | Lesser Heal | 恢復任一角色 2 生命 | 任意角色 |
 | Rogue | Dagger Mastery | 裝備 1/2 Dagger | 無 |
 | Shaman | Totemic Call | 從四種圖騰中隨機召喚一種 | 無 |
 | Warlock | Life Tap | 抽 1 張牌，自己的英雄受到 2 傷害 | 無 |

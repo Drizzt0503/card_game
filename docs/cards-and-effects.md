@@ -80,10 +80,10 @@ Trigger 位於 `src/triggers/trigger.py`，目前支援：
 | 職業 | 技能 | 效果 |
 |---|---|---|
 | Druid | Shapeshift | +1 攻擊力、+1 護甲 |
-| Hunter | Steady Shot | 對敵方 Hero 造成 2 傷害 |
+| Hunter | Steady Shot | 固定對敵方 Hero 造成 2 傷害，不需目標 |
 | Mage | Fireblast | 對任意角色造成 1 傷害 |
 | Paladin | Reinforce | 召喚 1/1 Silver Hand Recruit |
-| Priest | Lesser Heal | 恢復任意友方角色 2 生命 |
+| Priest | Lesser Heal | 恢復任意角色 2 生命 |
 | Rogue | Dagger Mastery | 裝備 1/2 匕首 |
 | Shaman | Totemic Call | 隨機召喚四種圖騰之一 |
 | Warlock | Life Tap | 抽牌並讓自己 Hero 受到 2 傷害 |
