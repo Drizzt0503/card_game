@@ -2,11 +2,11 @@
 
 這個資料夾負責將目前的卡牌遊戲核心引擎整理成適合 RL 使用的介面。
 
-目前先以「可以執行的最小環境」為目標，不急著處理固定長度 observation、Action encoding 或特定 RL 演算法。
+目前已提供 PlayerGameEnv、固定 Observation v1、ActionCodec v4 及 PettingZoo/Gymnasium adapter。先使用無需訓練的 baseline 驗證規則，模型訓練另外進行。
 
-## 目前方向
+## 舊版全知介面（僅可信測試／相容性）
 
-第一版先直接使用完整的 `GameState`：
+舊版直接使用完整的 `GameState`，不適合交給真正的對戰 Agent；正式玩家視角請使用下方 PlayerGameEnv：
 
 ```text
 GameState
@@ -228,7 +228,7 @@ Observation 應遵守玩家視角：
 
 目前不把 one-hot 效果欄位視為唯一的長期方案，因為未來希望持續加入新卡牌與新效果，而不需要每次都修改 observation 維度。固定範圍的狀態欄位仍可以使用 binary 或 categorical representation。
 
-## 第一版暫不處理
+## 尚未實作的進階訓練功能
 
 - 公開行動歷史與對手行為推測。
 - 依卡面文字建立語意 embedding（目前使用固定類別 ID、數值與機制計數）。
@@ -236,7 +236,7 @@ Observation 應遵守玩家視角：
 - 完整自然語言卡牌解析器。
 - 特定 RL 演算法與訓練流程。
 
-先確認 `CardGameEnv`、GameState 邊界與 observation 資訊範圍正確，再逐步加入上述功能。
+GameCore、PlayerGameEnv 與固定 observation/action 介面已可使用。語意模型與訓練演算法尚未實作。
 
 
 ## 私有選牌（Tracking）
