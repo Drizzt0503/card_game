@@ -33,6 +33,8 @@ class PlayerObservation:
     hand: tuple[CardInfo, ...]
     game_over: bool
     winner_id: int | None
+    choice_kind: str | None = None
+    choice_options: tuple[CardInfo, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,7 @@ class VisibleEvent:
 # forwarded until their visibility is defined.
 _PUBLIC_EVENTS = frozenset({
     "attack_declared", "card_played", "minion_summoned", "minion_died",
+    "choice_opened", "choice_resolved",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
     "damage_dealt", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "damage_all_enemies", "fatigue_damage",
@@ -67,7 +70,7 @@ _PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died"
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
-    "weapon_id", "reason", "temporary", "winner_id", "maximum", "prevented",
+    "weapon_id", "reason", "temporary", "winner_id", "maximum", "prevented", "choice_kind",
 })
 
 
@@ -84,9 +87,12 @@ class ObservationBuilder:
                 player.overload_pending, player.overload_locked, player.cards_played_this_turn,
             )
 
+        choice = state.pending_choice
         return PlayerObservation(
             player_id, state.turn_number, state.current_player_id, state.phase,
             public(own), public(opponent), own.hand, state.game_over, state.winner_id,
+            choice.kind if choice is not None else None,
+            choice.options if choice is not None and choice.player_id == player_id else (),
         )
 
     @staticmethod

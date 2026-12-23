@@ -1,4 +1,4 @@
-from ..actions.action import AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.starter_decks import CLASSES
@@ -38,6 +38,18 @@ def read_mulligan(player) -> MulliganAction:
 
 
 def read_action(state):
+    if state.phase == "CHOICE" and state.pending_choice is not None:
+        print("請選擇一張牌：")
+        for index, card in enumerate(state.pending_choice.options, 1):
+            print(f"  {index}. {card.name} ({card.cost} Mana) {card.definition.description_zh}")
+        while True:
+            try:
+                index = int(input("選牌編號：")) - 1
+                if 0 <= index < len(state.pending_choice.options):
+                    return ChoiceAction(index)
+            except ValueError:
+                pass
+            print("請輸入有效編號。")
     while True:
         choice = input("請選擇操作（1 出牌、2 手下攻擊、3 Hero 攻擊、4 英雄技能、5 結束回合）：").strip()
         if choice == "1":

@@ -100,9 +100,9 @@ while True:
 - 非法行動與非當前玩家操作會拋 InvalidPlayerAction，帶 CoreError，不扣步數、不改 State。
 - 由可信的 match runner 呼叫 observe(player_id) / last_events_for_player(player_id)，只把相應玩家資料傳給該玩家。這是 API 資訊隔離，不是 Python process 安全隔離；不可信 Agent 不應拿到整個 env 或 core 物件。
 
-## 固定 Action ID / Mask（v1）
+## 固定 Action ID / Mask（v2）
 
-`ACTION_SPACE_VERSION = 1`、`ACTION_SPACE_SIZE = 268`，Action 空間長度不受牌局變化影響。
+`ACTION_SPACE_VERSION = 2`、`ACTION_SPACE_SIZE = 271`，Action 空間長度不受牌局變化影響。
 
 | ID | 行動 |
 | --- | --- |
@@ -112,12 +112,15 @@ while True:
 | 187–242 | 手下攻擊：7 我方手下槽 × 8 敵方目標槽 |
 | 243–250 | 英雄攻擊：8 敵方目標槽 |
 | 251–267 | 英雄技能：17 目標槽 |
+| 268–270 | 選牌：3 個選項槽 |
+
+v2 保留 v1 的 0–267 ID 意義，在尾端附加 3 個選牌槽。舊模型的輸出長度需擴充至 271，不能直接使用舊的 mask shape。
 
 17 個指定目標槽依序為不指定、自己英雄、對方英雄、自己手下 0–6、對方手下 0–6；攻擊的 8 個槽依序為敵方英雄、敵方手下 0–6。不存在的槽位或不合法的動作由 mask 標記 False。ID 的語意是相對於當前玩家的槽位，不是永久的卡牌 entity ID；每個 step 後重新取得 mask。
 
 ```python
 obs = env.reset(seed=7)
-mask = env.get_action_mask(obs.player_id)  # tuple[bool, ...], length 268
+mask = env.get_action_mask(obs.player_id)  # tuple[bool, ...], length 271
 ids = env.get_legal_action_ids(obs.player_id)
 result = env.step_id(obs.player_id, ids[0])
 ```
@@ -233,3 +236,8 @@ Observation 應遵守玩家視角：
 - 特定 RL 演算法與訓練流程。
 
 先確認 `CardGameEnv`、GameState 邊界與 observation 資訊範圍正確，再逐步加入上述功能。
+
+
+## 私有選牌（Tracking）
+
+打出 Tracking 後進入 `CHOICE`，只有當前玩家的 `observation.choice_options` 包含牌庫頂端至多三張卡；對手僅看見選牌階段與事件數量。透過 `ChoiceAction(option_index)` 或 action ID 268–270 選出一張，其餘移除，不算手牌棄牌。選牌後回到同一玩家的 ACTION phase；無牌可選不觸發疲勞。RL 事件不揭露對手選擇的卡 ID。

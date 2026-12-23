@@ -404,3 +404,16 @@ TriggerEngine
 ```
 
 直接將 Engine 結構化 Event 轉換為對外的 `CoreEvent`，而非解析 Log。既有 CLI 可以繼續將 `CoreEvent` 格式化成中文顯示，RL 則透過 adapter 將 `CoreState` 轉成 observation。
+
+
+### ChoiceAction / Tracking
+
+```python
+from src.core import ChoiceAction
+# state.phase == "CHOICE" 時，只有當前玩家可送出 ChoiceAction(index)。
+# state.pending_choice (CoreChoice) 是可信端完整資訊。
+# RL PlayerObservation.choice_options 只提供選牌玩家自己的選項。
+result = core.apply_action(ChoiceAction(0))
+```
+
+ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸發疲勞。RL v2 固定 271 action IDs，舊 0–267 不改變，新 268–270 是選項槽。

@@ -97,6 +97,13 @@ class CorePlayer:
 
 
 @dataclass(frozen=True)
+class CoreChoice:
+    player_id: int
+    kind: str
+    options: tuple[CardInfo, ...]
+
+
+@dataclass(frozen=True)
 class CoreState:
     turn_number: int
     current_player_id: int
@@ -105,6 +112,7 @@ class CoreState:
     winner_id: int | None
     game_over: bool
     opening_first_player_id: int | None
+    pending_choice: CoreChoice | None = None
 
     def player(self, player_id: int) -> CorePlayer:
         if type(player_id) is not int or player_id not in (0, 1):

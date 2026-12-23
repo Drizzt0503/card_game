@@ -1,6 +1,6 @@
 import random
 
-from ..actions.action import Action, AttackAction, EndTurnAction, PlayCardAction
+from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects
@@ -19,6 +19,8 @@ class RuleBasedAgent(AIAgent):
         self.targeting = TargetingService()
 
     def choose_action(self, state) -> Action:
+        if state.phase == "CHOICE" and state.pending_choice is not None:
+            return ChoiceAction(self.rng.randrange(len(state.pending_choice.options)))
         player = state.current_player
 
         affordable_cards = []

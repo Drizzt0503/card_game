@@ -9,7 +9,7 @@ from ..domain.hero import Hero
 from ..domain.minion import Minion
 from ..domain.player_state import PlayerState
 from ..events.event import Event
-from .models import CardInfo, CoreEvent, CoreHero, CoreMinion, CorePlayer, CoreState, CoreWeapon
+from .models import CardInfo, CoreChoice, CoreEvent, CoreHero, CoreMinion, CorePlayer, CoreState, CoreWeapon
 
 
 def card_info(card: CardInstance) -> CardInfo:
@@ -53,9 +53,12 @@ def player_info(player: PlayerState) -> CorePlayer:
 
 
 def state_snapshot(state: GameState) -> CoreState:
+    pending = state.pending_choice
+    choice = (CoreChoice(pending.player_id, pending.kind, tuple(card_info(c) for c in pending.options))
+              if pending is not None else None)
     return CoreState(state.turn_number, state.current_player_id, state.phase,
                      tuple(player_info(player) for player in state.players),
-                     state.winner_id, state.game_over, state.opening_first_player_id)
+                     state.winner_id, state.game_over, state.opening_first_player_id, choice)
 
 
 def event_snapshot(event: Event) -> CoreEvent:

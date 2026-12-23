@@ -28,3 +28,8 @@ class MulliganAction(Action):
 @dataclass(frozen=True)
 class EndTurnAction(Action):
     pass
+
+
+@dataclass(frozen=True)
+class ChoiceAction(Action):
+    option_index: int

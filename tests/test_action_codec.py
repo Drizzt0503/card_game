@@ -8,8 +8,8 @@ from src.rl.action_codec import PLAY_START
 
 class ActionCodecTests(unittest.TestCase):
     def test_stable_fixed_size_and_opening_masks(self):
-        self.assertEqual(ACTION_SPACE_VERSION, 1)
-        self.assertEqual(ACTION_SPACE_SIZE, 268)
+        self.assertEqual(ACTION_SPACE_VERSION, 2)
+        self.assertEqual(ACTION_SPACE_SIZE, 271)
         env = PlayerGameEnv(GameConfig(seed=7))
         obs = env.reset()
         first = obs.player_id

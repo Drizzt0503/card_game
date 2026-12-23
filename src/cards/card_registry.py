@@ -97,7 +97,7 @@ CARD_DEFINITIONS = [
                    effect_id="hunters_mark", target_rule="any_minion",
                    description_zh="使一個手下的生命值變為 1。", description_en="Set a minion's Health to 1."),
     CardDefinition("tracking", "追蹤", 1, 0, 0, card_class="HUNTER", card_type="SPELL",
-                   effect_id="tracking", description_zh="抽一張牌。", description_en="Draw a card."),
+                   effect_id="tracking", description_zh="查看牌庫頂端三張牌，選一張加入手牌，其餘移除。", description_en="Look at the top three cards of your deck. Draw one and discard the others."),
     CardDefinition("holy_smite", "神聖懲擊", 1, 0, 0, card_class="PRIEST", card_type="SPELL",
                    effect_id="holy_smite", target_rule="any_character",
                    description_zh="造成 2 點傷害。", description_en="Deal 2 damage."),

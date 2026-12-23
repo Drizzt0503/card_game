@@ -17,6 +17,7 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               TransformMinionEffect,
                               SummonEffect, SummonTokenEffect)
 from ..domain.weapon import Weapon
+from ..effects.choices import BeginTrackingEffect
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 from .tokens import make_token, TOKEN_DEFINITIONS
 from .effect_registry import EffectBuilderRegistry
@@ -101,8 +102,6 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(target, 2, player_id)]
     if definition.effect_id == "hunters_mark":
         return [SetHealthEffect(target.player_id, target.entity_id, 1)]
-    if definition.effect_id == "tracking":
-        return [DrawEffect(player_id)]
     if definition.effect_id == "holy_smite":
         return [_damage_from_target(target, 2, player_id)]
     if definition.effect_id == "power_word_shield":
@@ -308,7 +307,7 @@ def _damage_from_target(target: TargetRef, amount: int, source_player_id: int, *
 # Data-driven builders for effects shared by many cards. More specialized
 # cards can register their own builder without growing the dispatch function.
 EFFECT_BUILDERS.register("arcane_intellect", lambda state, player_id, card, target, rng: [DrawEffect(player_id, 2)])
-EFFECT_BUILDERS.register("tracking", lambda state, player_id, card, target, rng: [DrawEffect(player_id)])
+EFFECT_BUILDERS.register("tracking", lambda state, player_id, card, target, rng: [BeginTrackingEffect(player_id)])
 EFFECT_BUILDERS.register("gnomish_inventor", lambda state, player_id, card, target, rng: [DrawEffect(player_id)])
 EFFECT_BUILDERS.register("novice_engineer", lambda state, player_id, card, target, rng: [DrawEffect(player_id)])
 EFFECT_BUILDERS.register("shield_block", lambda state, player_id, card, target, rng: [GainArmorEffect(player_id, 5), DrawEffect(player_id)])

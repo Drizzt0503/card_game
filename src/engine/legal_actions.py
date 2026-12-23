@@ -2,7 +2,7 @@
 from collections.abc import Callable, Iterator
 from itertools import combinations
 
-from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
@@ -37,6 +37,11 @@ class LegalActionGenerator:
             for count in range(len(player.hand) + 1):
                 for indices in combinations(range(len(player.hand)), count):
                     yield MulliganAction(indices)
+            return
+        if state.phase == "CHOICE":
+            if state.pending_choice is not None:
+                for index in range(len(state.pending_choice.options)):
+                    yield ChoiceAction(index)
             return
         if state.phase != "ACTION":
             return

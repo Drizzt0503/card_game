@@ -1,14 +1,14 @@
-"""Stable version-1 action indices derived only from player-visible slots."""
+"""Stable version-2 action indices derived only from player-visible slots."""
 from collections.abc import Iterable
 
 from ..core import (
-    AttackAction, CoreAction, EndTurnAction, HeroAttackAction, HeroPowerAction,
+    AttackAction, ChoiceAction, CoreAction, EndTurnAction, HeroAttackAction, HeroPowerAction,
     MulliganAction, PlayCardAction, TargetKind, TargetRef,
 )
 from .observation import PlayerObservation
 
 # Keep these fixed for compatibility with trained policies.
-ACTION_SPACE_VERSION = 1
+ACTION_SPACE_VERSION = 2
 MAX_HAND_SLOTS = 10
 MAX_BOARD_SLOTS = 7
 MAX_MULLIGAN_SLOTS = 4
@@ -20,7 +20,9 @@ PLAY_START = MULLIGAN_START + (1 << MAX_MULLIGAN_SLOTS)
 ATTACK_START = PLAY_START + MAX_HAND_SLOTS * TARGET_SLOTS
 HERO_ATTACK_START = ATTACK_START + MAX_BOARD_SLOTS * ATTACK_TARGET_SLOTS
 HERO_POWER_START = HERO_ATTACK_START + ATTACK_TARGET_SLOTS
-ACTION_SPACE_SIZE = HERO_POWER_START + TARGET_SLOTS
+CHOICE_START = HERO_POWER_START + TARGET_SLOTS
+MAX_CHOICE_SLOTS = 3
+ACTION_SPACE_SIZE = CHOICE_START + MAX_CHOICE_SLOTS
 
 
 class ActionCodec:
@@ -75,6 +77,10 @@ class ActionCodec:
         return "hero" if slot == 0 else f"minion:{slot - 1}"
 
     def encode(self, action: CoreAction, obs: PlayerObservation) -> int:
+        if isinstance(action, ChoiceAction):
+            if type(action.option_index) is not int or not 0 <= action.option_index < MAX_CHOICE_SLOTS:
+                raise ValueError("Invalid choice slot")
+            return CHOICE_START + action.option_index
         if isinstance(action, EndTurnAction):
             return END_TURN_ID
         if isinstance(action, MulliganAction):
@@ -116,7 +122,9 @@ class ActionCodec:
             return AttackAction(attacker, self._slot_attack(target))
         if action_id < HERO_POWER_START:
             return HeroAttackAction(self._slot_attack(action_id - HERO_ATTACK_START))
-        return HeroPowerAction(self._slot_target(obs, action_id - HERO_POWER_START))
+        if action_id < CHOICE_START:
+            return HeroPowerAction(self._slot_target(obs, action_id - HERO_POWER_START))
+        return ChoiceAction(action_id - CHOICE_START)
 
     def legal_ids(self, actions: Iterable[CoreAction], obs: PlayerObservation) -> tuple[int, ...]:
         return tuple(sorted({self.encode(action, obs) for action in actions}))

@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .player_state import PlayerState
+from .choice import PendingChoice
 
 
 @dataclass
@@ -13,6 +14,7 @@ class GameState:
     winner_id: int | None = None
     triggers: list[Any] = None
     opening_first_player_id: int | None = None
+    pending_choice: PendingChoice | None = None
     _entity_highwater: int = field(default=10000, init=False, repr=False)
 
     def __post_init__(self) -> None:

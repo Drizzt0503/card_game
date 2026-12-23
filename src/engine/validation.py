@@ -2,7 +2,7 @@
 import random
 from dataclasses import dataclass, field
 
-from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..cards.card_effects import build_play_effects, can_skip_battlecry_target
@@ -10,6 +10,7 @@ from ..domain.game_state import GameState
 from ..domain.minion import Minion
 from ..domain.player_state import PlayerState
 from ..effects.effect import Effect
+from ..effects.choices import ResolveChoiceEffect
 from ..heroes.hero_powers import build_effects, hero_power_for
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 from .opening import validate_mulligan
@@ -104,6 +105,13 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
         except ValueError as error:
             raise InvalidAction(str(error)) from None
         return PreparedAction()
+    if state.phase == "CHOICE":
+        pending = state.pending_choice
+        if not isinstance(action, ChoiceAction) or pending is None or pending.player_id != player.player_id:
+            raise InvalidAction("請先完成選牌", "INVALID_PHASE")
+        if type(action.option_index) is not int or not 0 <= action.option_index < len(pending.options):
+            raise InvalidAction("選項不存在", "INVALID_CHOICE")
+        return PreparedAction(effects=[ResolveChoiceEffect(action.option_index)])
     if state.phase != "ACTION":
         raise InvalidAction("目前階段無法執行行動", "INVALID_PHASE")
     if isinstance(action, PlayCardAction):

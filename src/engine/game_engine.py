@@ -2,7 +2,7 @@ import random
 from dataclasses import dataclass
 from copy import deepcopy
 
-from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.action import Action, AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
@@ -84,7 +84,9 @@ class GameEngine:
         if isinstance(action, MulliganAction):
             logs = self._mulligan(state, action, stream)
         else:
-            if isinstance(action, PlayCardAction):
+            if isinstance(action, ChoiceAction):
+                logs = self._draw_logs(state, self._resolve(state, prepared.effects, stream))
+            elif isinstance(action, PlayCardAction):
                 logs = self._play_card(state, action, prepared.effects, stream)
             elif isinstance(action, AttackAction):
                 logs = self._attack(state, action, prepared.attack_target, stream)
@@ -279,6 +281,7 @@ class GameEngine:
             return
         state.winner_id = survivors[0] if len(survivors) == 1 else None
         state.phase = "GAME_OVER"
+        state.pending_choice = None
         for player in state.players:
             if not player.alive:
                 stream.append(Event("hero_died", target_player_id=player.player_id))
