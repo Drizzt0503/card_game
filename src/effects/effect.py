@@ -83,8 +83,7 @@ class DamageEffect(Effect):
         amount = self.amount
         if self.spell_damage and self.source_player_id is not None:
             amount += sum(
-                1 for minion in state.player(self.source_player_id).board
-                if minion.spell_power
+                minion.spell_power for minion in state.player(self.source_player_id).board
             )
         if self.target_kind == "hero":
             if "divine_shield" in player.hero.statuses:
@@ -267,14 +266,14 @@ class DamageAllOtherCharactersEffect(Effect):
         for player in state.players:
             DamageEffect(player.player_id, self.amount, target_kind="hero",
                          source_player_id=self.source_player_id,
-                         spell_damage=True).apply(state)
+                         source_id=self.source_minion_id).apply(state)
             for minion in list(player.board):
                 if player.player_id == self.source_player_id and minion.instance_id == self.source_minion_id:
                     continue
                 DamageEffect(player.player_id, self.amount, target_kind="minion",
                              target_id=minion.instance_id,
                              source_player_id=self.source_player_id,
-                             spell_damage=True).apply(state)
+                             source_id=self.source_minion_id).apply(state)
         return [Event("damage_all_other_characters", source_player_id=self.source_player_id,
                       amount=self.amount)]
 

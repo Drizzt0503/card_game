@@ -129,7 +129,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "acidic_swamp_ooze":
         return [DestroyWeaponEffect(1 - player_id)]
     if definition.effect_id == "elven_archer":
-        return [_damage_from_target(target, 1, player_id)]
+        return [_damage_from_target(target, 1, player_id, spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "darkscale_healer":
         return [HealAllFriendlyCharactersEffect(player_id, 2)]
     if definition.effect_id == "dragonling_mechanic":
@@ -137,7 +137,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id in {"gnomish_inventor", "novice_engineer"}:
         return [DrawEffect(player_id)]
     if definition.effect_id == "ironforge_rifleman":
-        return [_damage_from_target(target, 1, player_id)]
+        return [_damage_from_target(target, 1, player_id, spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "nightblade":
         return [DamageEffect(1 - player_id, 3, target_kind="hero", source_player_id=player_id)]
     if definition.effect_id == "murloc_tidehunter":
@@ -147,7 +147,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "shattered_sun_cleric":
         return [BuffEffect(target.player_id, "minion", target.entity_id, attack=1, health=1)]
     if definition.effect_id == "stormpike_commando":
-        return [_damage_from_target(target, 2, player_id)]
+        return [_damage_from_target(target, 2, player_id, spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "voodoo_doctor":
         return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id)]
     if definition.effect_id == "frostwolf_warlord":
@@ -282,10 +282,10 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     raise ValueError(f"Unsupported card effect: {definition.effect_id}")
 
 
-def _damage_from_target(target: TargetRef, amount: int, source_player_id: int):
+def _damage_from_target(target: TargetRef, amount: int, source_player_id: int, *, spell_damage: bool = True, source_id: int | None = None):
     return DamageEffect(target.player_id, amount, target_kind=target.kind.value,
                         target_id=target.entity_id, source_player_id=source_player_id,
-                        spell_damage=True)
+                        spell_damage=spell_damage, source_id=source_id)
 
 
 # Data-driven builders for effects shared by many cards. More specialized
