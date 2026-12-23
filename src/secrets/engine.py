@@ -1,6 +1,7 @@
 """Hidden secret zone and pre-combat reaction dispatch."""
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import random
 
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
@@ -40,6 +41,18 @@ class RevealSecretEffect(Effect):
 class AttackContext:
     attacker: TargetRef
     defender: TargetRef
+    rng: random.Random = field(default_factory=random.Random)
+    original_defender: TargetRef = field(init=False)
+    misdirected: bool = False
+
+    def __post_init__(self):
+        self.original_defender = self.defender
+
+    @property
+    def trigger_defender(self):
+        # Misdirection does not undo the declared hero attack which armed
+        # other attack Secrets in the same reaction window.
+        return self.original_defender if self.misdirected else self.defender
 
 
 class SummonDefenderEffect(Effect):
@@ -48,7 +61,7 @@ class SummonDefenderEffect(Effect):
         self.attack = attack
 
     def apply(self, state: GameState) -> list[Event]:
-        owner = self.attack.defender.player_id
+        owner = self.attack.trigger_defender.player_id
         events = SummonTokenEffect(owner, "defender").apply(state)
         if events:
             new_id = events[0].source_id
@@ -60,38 +73,71 @@ class SummonDefenderEffect(Effect):
 
 
 def _ice_barrier(state: GameState, attack: AttackContext) -> list[Effect]:
-    defender = attack.defender
+    defender = attack.trigger_defender
     return [GainArmorEffect(defender.player_id, 8)] if defender.kind == TargetKind.HERO else []
 
 
 def _vaporize(state: GameState, attack: AttackContext) -> list[Effect]:
-    attacker, defender = attack.attacker, attack.defender
+    attacker, defender = attack.attacker, attack.trigger_defender
     if attacker.kind == TargetKind.MINION and defender.kind == TargetKind.HERO:
         return [DestroyEffect(attacker.player_id, attacker.entity_id)]
     return []
 
 
 def _explosive_trap(state: GameState, attack: AttackContext) -> list[Effect]:
-    defender = attack.defender
+    defender = attack.trigger_defender
     return [DamageAllEnemiesEffect(defender.player_id, 2)] if defender.kind == TargetKind.HERO else []
 
 
 def _freezing_trap(state: GameState, attack: AttackContext) -> list[Effect]:
-    attacker, defender = attack.attacker, attack.defender
+    attacker, defender = attack.attacker, attack.trigger_defender
     if attacker.kind == TargetKind.MINION:
         return [ReturnToHandEffect(defender.player_id, attacker.player_id, attacker.entity_id, cost_delta=2)]
     return []
 
 
 def _noble_sacrifice(state: GameState, attack: AttackContext) -> list[Effect]:
-    return [SummonDefenderEffect(attack)] if len(state.player(attack.defender.player_id).board) < 7 else []
+    return [SummonDefenderEffect(attack)] if len(state.player(attack.trigger_defender.player_id).board) < 7 else []
 
 
 def _snake_trap(state: GameState, attack: AttackContext) -> list[Effect]:
-    defender = attack.defender
+    defender = attack.trigger_defender
     if defender.kind != TargetKind.MINION or len(state.player(defender.player_id).board) >= 7:
         return []
     return [SummonTokenEffect(defender.player_id, "snake") for _ in range(3)]
+
+
+def _misdirection_targets(state: GameState, attack: AttackContext):
+    targets = []
+    for player in state.players:
+        if player.hero.alive:
+            targets.append(TargetRef(TargetKind.HERO, player.player_id))
+        targets.extend(TargetRef(TargetKind.MINION, player.player_id, m.instance_id)
+                       for m in player.board if m.alive)
+    return [t for t in targets if t not in (attack.attacker, attack.original_defender)]
+
+
+class MisdirectAttackEffect(Effect):
+    def __init__(self, attack: AttackContext):
+        self.attack = attack
+
+    def apply(self, state: GameState) -> list[Event]:
+        targets = _misdirection_targets(state, self.attack)
+        if not targets:
+            return []
+        self.attack.defender = self.attack.rng.choice(targets)
+        self.attack.misdirected = True
+        return [Event("attack_redirected", source_player_id=self.attack.attacker.player_id,
+                      source_id=self.attack.attacker.entity_id,
+                      target_player_id=self.attack.defender.player_id,
+                      target_id=self.attack.defender.entity_id,
+                      data={"target_kind": self.attack.defender.kind.value})]
+
+
+def _misdirection(state: GameState, attack: AttackContext) -> list[Effect]:
+    if attack.trigger_defender.kind != TargetKind.HERO or not _misdirection_targets(state, attack):
+        return []
+    return [MisdirectAttackEffect(attack)]
 
 
 def attack_participants_alive(state: GameState, attacker: TargetRef, defender: TargetRef) -> bool:
@@ -111,6 +157,7 @@ ATTACK_REACTIONS = {
     "freezing_trap": _freezing_trap,
     "noble_sacrifice": _noble_sacrifice,
     "snake_trap": _snake_trap,
+    "misdirection": _misdirection,
 }
 
 
@@ -154,7 +201,8 @@ class SecretEngine:
         """Yield one reaction at a time against the current redirected target."""
         if attack.attacker.player_id == attack.defender.player_id or attack.defender.player_id == state.current_player_id:
             return
-        for secret in tuple(state.player(attack.defender.player_id).secrets):
+        owner_id = attack.original_defender.player_id
+        for secret in tuple(state.player(owner_id).secrets):
             if not attack_participants_alive(state, attack.attacker, attack.defender):
                 break
             handler = ATTACK_REACTIONS.get(secret.card_id)
@@ -162,7 +210,7 @@ class SecretEngine:
                 continue
             reaction = handler(state, attack)
             if reaction:
-                yield [RevealSecretEffect(attack.defender.player_id, secret), *reaction]
+                yield [RevealSecretEffect(owner_id, secret), *reaction]
 
 
     def after_minion_play(self, state: GameState, played: TargetRef) -> Iterator[list[Effect]]:

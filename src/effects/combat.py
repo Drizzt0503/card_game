@@ -30,6 +30,10 @@ class CombatDamageEffect(Effect):
         if self.defender.kind == TargetKind.MINION:
             blows.append((self.defender, self.attacker, defender.attack,
                           defender.attack_trigger_ids))
+        elif self.defender.player_id == state.current_player_id and self.attacker.kind == TargetKind.MINION:
+            # A Misdirected minion can hit its own active, armed hero.
+            # The hero retaliates but does not expend a weapon charge.
+            blows.append((self.defender, self.attacker, defender.attack, ()))
 
         events = []
         freeze_targets = []

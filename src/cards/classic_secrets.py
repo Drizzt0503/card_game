@@ -69,6 +69,11 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="ice_block",
                    description_zh="秘密：擋下英雄的致死傷害，本回合免疫。",
                    description_en="Secret: Prevent fatal damage to your hero and grant immunity this turn."),
+    # VAN_EX1_533
+    CardDefinition("misdirection", "誤導", 2, 0, 0, card_class="HUNTER", rarity="RARE",
+                   card_type="SPELL", effect_id="misdirection",
+                   description_zh="秘密：敵方攻擊英雄時，改為攻擊另一個隨機角色。",
+                   description_en="Secret: Redirect an attack on your hero to another random character."),
 ]
 
 

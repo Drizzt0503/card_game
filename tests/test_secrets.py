@@ -379,3 +379,51 @@ class HeroDamageSecretTests(unittest.TestCase):
         self.assertTrue(state.game_over)
         self.assertIsNone(state.winner_id)
         self.assertEqual([p.hero.hp for p in state.players], [0, 0])
+
+class MisdirectionTests(unittest.TestCase):
+    def prepare(self, secrets):
+        import random
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, i+1) for i, name in enumerate(secrets)]
+        engine = GameEngine(random.Random(7))
+        for _ in secrets:
+            engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_misdirected_minion_hits_own_hero_and_weapon_retaliates(self):
+        from src.domain.weapon import Weapon
+        state, engine = self.prepare(["misdirection"])
+        state.current_player.hero.weapon = Weapon("test", "Weapon", 5, 2)
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 10), can_attack=True))
+        result = engine.apply_action_with_events(state, AttackAction(0, "hero"))
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.current_player.hero.hp, 26)
+        self.assertEqual(state.current_player.board, [])
+        self.assertEqual(state.current_player.hero.weapon.durability, 2)
+        redirect = next(e for e in result.events if e.event_type == "attack_redirected")
+        self.assertEqual((redirect.target_player_id, redirect.target_id), (1, None))
+
+    def test_hero_attack_redirects_to_only_other_minion(self):
+        state, engine = self.prepare(["misdirection"])
+        state.opponent.board.append(Minion.from_card(card("wisp", 10)))
+        engine.apply_action(state, HeroAttackAction("hero"))
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.current_player.hero.hp, 29)
+        self.assertEqual(state.opponent.board, [])
+
+    def test_hero_attack_without_other_character_does_not_reveal(self):
+        state, engine = self.prepare(["misdirection"])
+        engine.apply_action(state, HeroAttackAction("hero"))
+        self.assertEqual(state.opponent.hero.hp, 27)
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["misdirection"])
+
+    def test_later_freezing_trap_still_cancels_redirected_minion_attack(self):
+        state, engine = self.prepare(["misdirection", "freezing_trap"])
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 10), can_attack=True))
+        result = engine.apply_action_with_events(state, AttackAction(0, "hero"))
+        self.assertEqual(state.current_player.hero.hp, 30)
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.current_player.hand.cards[0].cost, 6)
+        self.assertEqual(state.opponent.secrets, [])
+        self.assertIn("attack_cancelled", [e.event_type for e in result.events])

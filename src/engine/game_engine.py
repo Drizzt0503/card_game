@@ -210,13 +210,13 @@ class GameEngine:
         reaction_events, defender = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
         if not attack_participants_alive(state, attacker_ref, defender):
             stream.append(Event("attack_cancelled", source_player_id=player.player_id,
-                                source_id=attacker_ref.entity_id, target_player_id=enemy.player_id,
+                                source_id=attacker_ref.entity_id, target_player_id=defender.player_id,
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
-        target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
+        target = next((m for m in state.player(defender.player_id).board if m.instance_id == defender.entity_id), None)
         reaction_events.extend(self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream))
         if target is None:
-            events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
+            events = [f"{attacker.name} 攻擊英雄，造成 {attacker.attack} 點傷害"]
         else:
             events = [f"{attacker.name} 與 {target.name} 互相造成傷害"]
         attacker.attacks_made += 1
@@ -227,7 +227,7 @@ class GameEngine:
     def _resolve_attack_secrets(self, state: GameState, attacker: TargetRef,
                                 defender: TargetRef, stream: list[Event]) -> tuple[list[Event], TargetRef]:
         events = []
-        attack = AttackContext(attacker, defender)
+        attack = AttackContext(attacker, defender, self.rng)
         for reaction in self.secret_engine.before_attack(state, attack):
             events.extend(self._resolve(state, reaction, stream))
         return events, attack.defender
@@ -294,14 +294,14 @@ class GameEngine:
         reaction_events, defender = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
         if not attack_participants_alive(state, attacker_ref, defender):
             stream.append(Event("attack_cancelled", source_player_id=player.player_id,
-                                source_id=attacker_ref.entity_id, target_player_id=enemy.player_id,
+                                source_id=attacker_ref.entity_id, target_player_id=defender.player_id,
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
-        target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
+        target = next((m for m in state.player(defender.player_id).board if m.instance_id == defender.entity_id), None)
         striking_weapon = hero.weapon
         reaction_events.extend(self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream))
         if target is None:
-            events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
+            events = [f"{player.name} 的 Hero 攻擊 Hero，造成 {hero.attack} 點傷害"]
         else:
             events = [f"{player.name} 的 Hero 攻擊 {target.name}，互相造成傷害"]
 
