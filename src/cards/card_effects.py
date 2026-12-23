@@ -195,7 +195,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
             raise ValueError("Requires two enemy minions")
         return [RandomEnemyMinionDamageEffect(player_id, 3, 2, rng)]
     if definition.effect_id == "kill_command":
-        return [_damage_from_target(target, 3, player_id)]
+        has_beast = any(m.alive and m.tribe == "BEAST" for m in state.player(player_id).board)
+        return [_damage_from_target(target, 5 if has_beast else 3, player_id)]
     if definition.effect_id == "animal_companion":
         return [RandomChoiceEffect([
             SummonTokenEffect(player_id, "huffer"),

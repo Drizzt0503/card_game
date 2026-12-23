@@ -181,7 +181,7 @@ CARD_DEFINITIONS = [
                    description_zh="你的野獸具有衝鋒。", description_en="Your Beasts have Charge."),
     CardDefinition("kill_command", "殺戮命令", 3, 0, 0, card_class="HUNTER", card_type="SPELL",
                    effect_id="kill_command", target_rule="any_character",
-                   description_zh="造成 3 點傷害。", description_en="Deal 3 damage."),
+                   description_zh="造成 3 點傷害。若你控制野獸，改為造成 5 點傷害。", description_en="Deal 3 damage. If you control a Beast, deal 5 damage instead."),
     CardDefinition("moonfire", "月火術", 0, 0, 0, card_class="DRUID", card_type="SPELL",
                    effect_id="moonfire", target_rule="any_character", description_zh="造成 1 點傷害。", description_en="Deal 1 damage."),
     CardDefinition("mark_of_the_wild", "野性印記", 2, 0, 0, card_class="DRUID", card_type="SPELL",
