@@ -115,3 +115,45 @@ class ResourceChooseOneTests(unittest.TestCase):
         GameEngine().apply_action(state, PlayCardAction(0, choice_index=1))
         self.assertEqual(len(state.current_player.hand), 3)
         self.assertEqual(state.current_player.mana, 5)
+
+class MinionChooseOneTests(unittest.TestCase):
+    def test_ancient_of_war_modes_and_placement_codec(self):
+        for mode, stats in ((0, (10, 5, False)), (1, (5, 10, True))):
+            state = fixture("ancient_of_war")
+            state.current_player.board.append(Minion.from_card(card("wisp", 3)))
+            action = PlayCardAction(0, position=0, choice_index=mode)
+            obs = ObservationBuilder.build(state_snapshot(state), 0)
+            codec = ActionCodec()
+            self.assertEqual(codec.decode(codec.encode(action, obs), obs), action)
+            GameEngine().apply_action(state, action)
+            ancient = state.current_player.board[0]
+            self.assertEqual((ancient.attack, ancient.hp, "taunt" in ancient.statuses), stats)
+
+    def test_keeper_can_use_silence_mode_without_legal_target(self):
+        state = fixture("keeper_of_the_grove")
+        action = PlayCardAction(0, choice_index=1)
+        self.assertIn(action, LegalActionGenerator().get_legal_actions(state, 0))
+        GameEngine().apply_action(state, action)
+        self.assertEqual(state.current_player.board[0].card_id, "keeper_of_the_grove")
+
+    def test_keeper_damage_mode_no_spell_bonus(self):
+        state = fixture("keeper_of_the_grove")
+        state.current_player.board.append(Minion.from_card(card("kobold_geomancer", 3)))
+        GameEngine().apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 1), choice_index=0))
+        self.assertEqual(state.opponent.hero.hp, 28)
+
+    def test_keeper_silence_mode_removes_taunt(self):
+        state = fixture("keeper_of_the_grove")
+        state.opponent.board.append(Minion.from_card(card("senjin_shieldmasta", 2)))
+        GameEngine().apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 1, 2), choice_index=1))
+        self.assertNotIn("taunt", state.opponent.board[0].statuses)
+
+    def test_ancient_of_lore_draw_or_heal(self):
+        for mode in (0, 1):
+            state = fixture("ancient_of_lore")
+            state.current_player.deck.cards.append(card("wisp", 21))
+            state.current_player.hero.hp = 20
+            target = TargetRef(TargetKind.HERO, 0) if mode else None
+            GameEngine().apply_action(state, PlayCardAction(0, target, choice_index=mode))
+            self.assertEqual(len(state.current_player.hand), 0 if mode else 2)
+            self.assertEqual(state.current_player.hero.hp, 25 if mode else 20)

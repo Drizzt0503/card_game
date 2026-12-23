@@ -137,7 +137,11 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
                 raise InvalidAction("此卡牌沒有抉擇模式", "INVALID_CHOICE")
             rule = TargetRule(card.definition.target_rule)
         try:
-            if modes or action.target is not None or not can_skip_battlecry_target(state, player.player_id, card):
+            skip_target = (
+                card.definition.card_type == "MINION" and rule != TargetRule.NO_TARGET
+                and not TargetingService().legal_targets(state, player.player_id, rule)
+            ) if modes else can_skip_battlecry_target(state, player.player_id, card)
+            if action.target is not None or not skip_target:
                 _check_target(state, action.target, rule)
             return PreparedAction(effects=build_play_effects(
                 state, player.player_id, card, action.target, rng, action.position, action.choice_index,

@@ -1,7 +1,8 @@
 """Choose One mode metadata and pure effect construction."""
 from ..domain.card import CardDefinition, ChoiceMode
 from ..effects.composite import CompositeEffect
-from ..effects.effect import BuffEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect, ModifyManaEffect, SummonTokenEffect
+from ..effects.effect import BuffEffect, DamageAllEnemyMinionsEffect, DamageEffect, DrawEffect, HealEffect, ModifyManaEffect, SummonEffect, SummonTokenEffect
+from ..effects.silence import SilenceEffect
 
 
 CLASSIC_CHOOSE_ONE_CARDS = [
@@ -40,6 +41,27 @@ CLASSIC_CHOOSE_ONE_CARDS = [
                    description_en="Choose: Gain 2 Mana Crystals, or draw 3 cards.",
                    choice_modes=(ChoiceMode("獲得 2 顆滿水晶", "no_target"),
                                  ChoiceMode("抽 3 張牌", "no_target"))),
+    # VAN_EX1_166
+    CardDefinition("keeper_of_the_grove", "森林看守者", 4, 2, 4, card_class="DRUID", rarity="RARE",
+                   effect_id="keeper_of_the_grove",
+                   description_zh="抉擇：造成 2 點傷害，或沉默一個手下。",
+                   description_en="Choose: Deal 2 damage, or silence a minion.",
+                   choice_modes=(ChoiceMode("造成 2 傷害", "any_character"),
+                                 ChoiceMode("沉默手下", "any_minion"))),
+    # VAN_EX1_178
+    CardDefinition("ancient_of_war", "戰爭古樹", 7, 5, 5, card_class="DRUID", rarity="EPIC",
+                   effect_id="ancient_of_war",
+                   description_zh="抉擇：+5 攻擊，或 +5 生命與嘲諷。",
+                   description_en="Choose: +5 Attack, or +5 Health and Taunt.",
+                   choice_modes=(ChoiceMode("+5 攻擊", "no_target"),
+                                 ChoiceMode("+5 生命及嘲諷", "no_target"))),
+    # VAN_NEW1_008
+    CardDefinition("ancient_of_lore", "知識古樹", 7, 5, 5, card_class="DRUID", rarity="EPIC",
+                   effect_id="ancient_of_lore",
+                   description_zh="抉擇：抽 2 張牌，或恢復 5 點生命。",
+                   description_en="Choose: Draw two cards, or heal for 5.",
+                   choice_modes=(ChoiceMode("抽 2 張牌", "no_target"),
+                                 ChoiceMode("恢復 5 生命", "any_character"))),
 ]
 
 
@@ -68,4 +90,20 @@ def build_choose_one_effects(state, player_id, card, target, choice_index, posit
         return [SummonTokenEffect(player_id, "panther")]
     if card.card_id == "nourish":
         return [ModifyManaEffect(player_id, 2, maximum=True, fill=True)] if choice_index == 0 else [DrawEffect(player_id, 3)]
+    if card.card_id == "keeper_of_the_grove":
+        effects = [SummonEffect(player_id, card, position)]
+        if target is not None:
+            effects.append(DamageEffect(target.player_id, 2, target_kind=target.kind.value,
+                                        target_id=target.entity_id, source_player_id=player_id,
+                                        source_id=card.instance_id) if choice_index == 0
+                           else SilenceEffect(target.player_id, target.entity_id))
+        return effects
+    if card.card_id == "ancient_of_war":
+        effect = (BuffEffect(player_id, "minion", card.instance_id, attack=5) if choice_index == 0
+                  else BuffEffect(player_id, "minion", card.instance_id, health=5, status="taunt"))
+        return [SummonEffect(player_id, card, position), effect]
+    if card.card_id == "ancient_of_lore":
+        effect = (DrawEffect(player_id, 2) if choice_index == 0
+                  else HealEffect(target.player_id, 5, target.kind.value, target.entity_id))
+        return [SummonEffect(player_id, card, position), effect]
     raise ValueError("Unimplemented Choose One card")

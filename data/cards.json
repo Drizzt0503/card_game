@@ -4895,5 +4895,104 @@
         "target_rule": "no_target"
       }
     ]
+  },
+  {
+    "card_id": "keeper_of_the_grove",
+    "name": "森林看守者",
+    "cost": 4,
+    "attack": 2,
+    "health": 4,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "抉擇：造成 2 點傷害，或沉默一個手下。",
+    "description_en": "Choose: Deal 2 damage, or silence a minion.",
+    "effect_id": "keeper_of_the_grove",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "造成 2 傷害",
+        "target_rule": "any_character"
+      },
+      {
+        "label": "沉默手下",
+        "target_rule": "any_minion"
+      }
+    ]
+  },
+  {
+    "card_id": "ancient_of_war",
+    "name": "戰爭古樹",
+    "cost": 7,
+    "attack": 5,
+    "health": 5,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "EPIC",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "抉擇：+5 攻擊，或 +5 生命與嘲諷。",
+    "description_en": "Choose: +5 Attack, or +5 Health and Taunt.",
+    "effect_id": "ancient_of_war",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "+5 攻擊",
+        "target_rule": "no_target"
+      },
+      {
+        "label": "+5 生命及嘲諷",
+        "target_rule": "no_target"
+      }
+    ]
+  },
+  {
+    "card_id": "ancient_of_lore",
+    "name": "知識古樹",
+    "cost": 7,
+    "attack": 5,
+    "health": 5,
+    "tribe": null,
+    "card_class": "DRUID",
+    "rarity": "EPIC",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "抉擇：抽 2 張牌，或恢復 5 點生命。",
+    "description_en": "Choose: Draw two cards, or heal for 5.",
+    "effect_id": "ancient_of_lore",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": [
+      {
+        "label": "抽 2 張牌",
+        "target_rule": "no_target"
+      },
+      {
+        "label": "恢復 5 生命",
+        "target_rule": "any_character"
+      }
+    ]
   }
 ]
