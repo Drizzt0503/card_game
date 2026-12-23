@@ -72,39 +72,60 @@ def fixture(definition):
     return state
 
 
-def audit_playability(seed=7):
+def audit_playability(seed=7, all_actions=False, edge_boards=False):
     cards=(*CARD_REGISTRY.values(),*TOKEN_DEFINITIONS.values())
     counts=Counter()
     failures=[]
     for definition in cards:
         card_id=definition.card_id
-        s=fixture(definition)
-        actions=[a for a in LegalActionGenerator().get_legal_actions(s,0) if isinstance(a,PlayCardAction) and a.hand_index==0]
-        modes=set(range(len(definition.choice_modes))) if definition.choice_modes else {None}
-        try:
-            if {a.choice_index for a in actions}!=modes:
-                raise AssertionError("No legal representative action for each mode")
-            for mode in modes:
-                # Prefer an explicit target and middle position when available.
-                candidates=[a for a in actions if a.choice_index==mode]
-                action=max(candidates,key=lambda a:(a.target is not None,a.position==1))
-                match=deepcopy(s)
-                engine=GameEngine(random.Random(seed))
-                engine.apply_action(match,action)
-                if match.phase=="CHOICE":
-                    engine.apply_action(match,ChoiceAction(0))
-                check_invariants(match)
-                counts["actions"]+=1
-            counts["cards"]+=1
-        except Exception as exc:
-            failures.append({"card_id":card_id,"card_type":definition.card_type,"collectible":definition.collectible,"error":f"{type(exc).__name__}: {exc}"})
-    return {"definitions":len(cards),"passed":counts["cards"],"actions":counts["actions"],"failures":failures}
+        scenarios=("standard","empty","full") if edge_boards else ("standard",)
+        for scenario in scenarios:
+            s=fixture(definition)
+            if scenario=="empty":
+                for p in s.players:
+                    p.board.clear()
+            elif scenario=="full":
+                resolver=EffectResolver()
+                for p in s.players:
+                    while len(p.board)<7:
+                        resolver.resolve(s,[SummonEffect(p.player_id,CardInstance(s.allocate_entity_id(),CARD_REGISTRY["wisp"]))])
+            actions=[a for a in LegalActionGenerator().get_legal_actions(s,0) if isinstance(a,PlayCardAction) and a.hand_index==0]
+            modes=set(range(len(definition.choice_modes))) if definition.choice_modes else {None}
+            try:
+                if scenario=="standard" and {a.choice_index for a in actions}!=modes:
+                    raise AssertionError("No legal representative action for each mode")
+                if all_actions:
+                    selected=actions
+                else:
+                    selected=[]
+                    for mode in modes:
+                        candidates=[a for a in actions if a.choice_index==mode]
+                        if candidates:
+                            selected.append(max(candidates,key=lambda a:(a.target is not None,a.position==1)))
+                for action in selected:
+                    match=deepcopy(s)
+                    engine=GameEngine(random.Random(seed))
+                    engine.apply_action(match,action)
+                    if match.phase=="CHOICE":
+                        engine.apply_action(match,ChoiceAction(0))
+                    check_invariants(match)
+                    counts["actions"]+=1
+                counts["scenarios"]+=1
+                if scenario=="standard":
+                    counts["cards"]+=1
+            except Exception as exc:
+                failures.append({"card_id":card_id,"card_type":definition.card_type,"collectible":definition.collectible,
+                                 "scenario":scenario,"error":f"{type(exc).__name__}: {exc}"})
+    return {"definitions":len(cards),"passed":counts["cards"],"scenarios":counts["scenarios"],
+            "actions":counts["actions"],"failures":failures}
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed",type=int,default=7)
+    parser.add_argument("--all-actions",action="store_true",help="Exercise every legal target and placement")
+    parser.add_argument("--edge-boards",action="store_true",help="Also test empty and full boards")
     args=parser.parse_args()
-    result=audit_playability(args.seed)
+    result=audit_playability(args.seed,args.all_actions,args.edge_boards)
     print(json.dumps(result,ensure_ascii=False,indent=2))
     raise SystemExit(bool(result["failures"]))

@@ -197,3 +197,5 @@ python -B -m tools.audit_classic_tokens /tmp/classic-all-77662.json
 ```
 
 57 個 Token 均對應明確參考 ID；優先 VANILLA 記錄，少數不具 VAN 版本的 Token 使用該版原 ID。核對成本、攻血、職業、種族、種類、Spell Damage、基本關鍵字，靜態比對零差異。修正魚人斥候（不是 2/1 魚人劫掠者）、0 費鏡像／綿羊／青蛙及夢境牌職業標記。2014 年的虛無之影會在回合末死亡，2015 年才移除該效果。
+
+`--all-actions --edge-boards` 可遍歷合成標準、空場、滿場所有合法出牌目標與站位，而非每個模式只取一個代表行動。seed 7 與 19 各 1,320 個場景、3,905 個行動，皆無 exception 或容量／ID／生命值不變量失敗；仍不代表任意卡牌組合和任何歷史狀態均正確。
