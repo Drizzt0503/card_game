@@ -1127,7 +1127,7 @@
     "card_id": "fiery_war_axe",
     "name": "熾炎戰斧",
     "cost": 2,
-    "attack": 0,
+    "attack": 3,
     "health": 0,
     "tribe": null,
     "card_class": "WARRIOR",
@@ -1142,13 +1142,14 @@
     "spell_power": 0,
     "aura_ids": [],
     "trigger_ids": [],
-    "attack_trigger_ids": []
+    "attack_trigger_ids": [],
+    "durability": 2
   },
   {
     "card_id": "arcanite_reaper",
     "name": "奧金斧",
     "cost": 5,
-    "attack": 0,
+    "attack": 5,
     "health": 0,
     "tribe": null,
     "card_class": "WARRIOR",
@@ -1163,7 +1164,8 @@
     "spell_power": 0,
     "aura_ids": [],
     "trigger_ids": [],
-    "attack_trigger_ids": []
+    "attack_trigger_ids": [],
+    "durability": 2
   },
   {
     "card_id": "execute",
@@ -2395,7 +2397,7 @@
     "card_id": "lights_justice",
     "name": "光之正義",
     "cost": 1,
-    "attack": 0,
+    "attack": 1,
     "health": 0,
     "tribe": null,
     "card_class": "PALADIN",
@@ -2410,13 +2412,14 @@
     "spell_power": 0,
     "aura_ids": [],
     "trigger_ids": [],
-    "attack_trigger_ids": []
+    "attack_trigger_ids": [],
+    "durability": 4
   },
   {
     "card_id": "truesilver_champion",
     "name": "真銀勇士",
     "cost": 4,
-    "attack": 0,
+    "attack": 4,
     "health": 0,
     "tribe": null,
     "card_class": "PALADIN",
@@ -2431,7 +2434,8 @@
     "spell_power": 0,
     "aura_ids": [],
     "trigger_ids": [],
-    "attack_trigger_ids": []
+    "attack_trigger_ids": [],
+    "durability": 2
   },
   {
     "card_id": "sap",
@@ -4517,5 +4521,51 @@
     "trigger_ids": [],
     "attack_trigger_ids": [],
     "overload": 0
+  },
+  {
+    "card_id": "assassins_blade",
+    "name": "刺客之刃",
+    "cost": 5,
+    "attack": 3,
+    "health": 0,
+    "tribe": null,
+    "card_class": "ROGUE",
+    "rarity": "BASIC",
+    "card_type": "WEAPON",
+    "collectible": true,
+    "description_zh": "3 攻擊力，4 耐久度。",
+    "description_en": "3 Attack, 4 Durability.",
+    "effect_id": "assassins_blade",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 4
+  },
+  {
+    "card_id": "stormforged_axe",
+    "name": "風暴冶煉之斧",
+    "cost": 2,
+    "attack": 2,
+    "health": 0,
+    "tribe": null,
+    "card_class": "SHAMAN",
+    "rarity": "COMMON",
+    "card_type": "WEAPON",
+    "collectible": true,
+    "description_zh": "2 攻擊力，3 耐久度。超載：(1)。",
+    "description_en": "2 Attack, 3 Durability. Overload: (1).",
+    "effect_id": "stormforged_axe",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 1,
+    "durability": 3
   }
 ]

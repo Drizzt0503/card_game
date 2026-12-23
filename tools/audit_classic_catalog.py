@@ -41,11 +41,13 @@ def audit(local_cards, reference_cards):
                 sorted(set(tag.lower() for tag in expected.get("mechanics", [])) & KEYWORDS),
             ),
         }
-        # Current runtime stores weapon attack/durability on Weapon, not on
-        # CardDefinition. A separate behavioral test must check those values.
         if expected["type"] == "MINION":
             checks.update(attack=(actual["attack"], expected.get("attack", 0)),
                           health=(actual["health"], expected.get("health", 0)))
+        elif expected["type"] == "WEAPON":
+            checks.update(attack=(actual["attack"], expected.get("attack", 0)),
+                          durability=(actual.get("durability", 0), expected.get("durability", 0)))
+        checks["overload"] = (actual.get("overload", 0), expected.get("overload", 0))
         for field, (value, reference_value) in checks.items():
             if value != reference_value:
                 differences.append({

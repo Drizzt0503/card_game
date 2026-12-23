@@ -6,7 +6,7 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               DamageAllMinionsEffect, DamageOtherEnemyCharactersEffect,
                               DamageAllEnemyMinionsEffect, DamageAllEnemiesEffect, DamageEffect,
                               DamageThenDrawIfKilledEffect, DestroyEffect, DestroyWeaponEffect,
-                              DiscardRandomEffect, DrawEffect, EquipWeaponEffect, FreezeAllEnemyMinionsEffect,
+                              DiscardRandomEffect, DrawEffect, FreezeAllEnemyMinionsEffect,
                               FreezeEffect, RandomChoiceEffect, RandomEnemyMinionDamageEffect, SplitEnemyDamageEffect,
                               GainArmorEffect, GenerateCardEffect, HealAllFriendlyCharactersEffect, HealEffect,
                               DrawPerDamagedFriendlyMinionEffect, GrantChargeEffect, GrantWindfuryEffect,
@@ -16,7 +16,6 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               CorruptEffect,
                               TransformMinionEffect,
                               SummonEffect, SummonTokenEffect)
-from ..domain.weapon import Weapon
 from ..effects.choices import BeginTrackingEffect
 from ..targeting.target import TargetKind, TargetRef, TargetRule, TargetingService
 from .tokens import make_token, TOKEN_DEFINITIONS
@@ -30,6 +29,7 @@ from .classic_heal_spells import register_classic_heal_spells
 from .classic_adjacent_spells import register_classic_adjacent_spells
 from .classic_secrets import register_classic_secrets
 from .classic_cost_spells import register_classic_cost_spells
+from .classic_weapons import register_classic_weapons
 
 
 EFFECT_BUILDERS = EffectBuilderRegistry()
@@ -98,10 +98,6 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [HealEffect(target.player_id, 8, target.kind.value, target.entity_id)]
     if definition.effect_id == "claw":
         return [BuffEffect(player_id, "hero", attack=2, temporary=True), GainArmorEffect(player_id, 2)]
-    if definition.effect_id == "fiery_war_axe":
-        return [EquipWeaponEffect(player_id, Weapon("fiery_war_axe", "Fiery War Axe", 3, 2))]
-    if definition.effect_id == "arcanite_reaper":
-        return [EquipWeaponEffect(player_id, Weapon("arcanite_reaper", "Arcanite Reaper", 5, 2))]
     if definition.effect_id == "execute":
         return [DestroyEffect(target.player_id, target.entity_id)]
     if definition.effect_id == "shield_block":
@@ -269,10 +265,6 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [SetAttackEffect(target.player_id, target.entity_id, 1)]
     if definition.effect_id == "guardian_of_kings":
         return [HealEffect(player_id, 6, "hero")]
-    if definition.effect_id == "lights_justice":
-        return [EquipWeaponEffect(player_id, Weapon("lights_justice", "Light's Justice", 1, 4))]
-    if definition.effect_id == "truesilver_champion":
-        return [EquipWeaponEffect(player_id, Weapon("truesilver_champion", "Truesilver Champion", 4, 2, heal_on_attack=2))]
     if definition.effect_id == "moonfire":
         return [_damage_from_target(target, 1, player_id)]
     if definition.effect_id == "mark_of_the_wild":
@@ -329,3 +321,4 @@ register_classic_heal_spells(EFFECT_BUILDERS)
 register_classic_adjacent_spells(EFFECT_BUILDERS)
 register_classic_secrets(EFFECT_BUILDERS)
 register_classic_cost_spells(EFFECT_BUILDERS)
+register_classic_weapons(EFFECT_BUILDERS)

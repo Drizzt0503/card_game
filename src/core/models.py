@@ -23,6 +23,7 @@ class CardInfo:
     tribe: str | None
     rarity: str
     overload: int = 0
+    durability: int = 0
 
 
 @dataclass(frozen=True)

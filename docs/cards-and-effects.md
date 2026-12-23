@@ -12,18 +12,18 @@
 
 ## 目前數量
 
-目前 registry 共有 206 個定義：
+目前 registry 共有 208 個定義：
 
 | 分類 | 數量 |
 |---|---:|
-| 可放入牌組 | 205 |
+| 可放入牌組 | 207 |
 | 不可收集幸運幣 | 1 |
 | 中立卡定義（含幸運幣） | 77 |
-| 職業卡 | 依職業 11–16 張 |
+| 職業卡 | 依職業 11–17 張 |
 | 手下 | 104 |
 | 法術 | 98 |
-| 武器 | 4 |
-| 有 `effect_id` 的卡 | 139 |
+| 武器 | 6 |
+| 有 `effect_id` 的卡 | 141 |
 
 九個職業為：Druid、Hunter、Mage、Paladin、Priest、Rogue、Shaman、Warlock、Warrior。牌組從「中立卡 + 自己職業卡」中隨機產生 30 張。
 
@@ -239,3 +239,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 CardInstance.cost_delta 個別記錄費用附魔，最低為 0，不改原始 CardDefinition。視界術折扣抽到的那張牌、暗影閃現退回友方手下並減費、冰凍陷阱退回攻擊者並加費。重新召喚後清除手牌費用附魔；同名 Token 退回手牌保留手下種類。
 
 光榮犧牲召喚防衛者後修改該次攻擊目標，後續秘密依新目標判斷；放蛇陷阱只在手下被攻擊時召喚最多三條蛇。滿場時兩張秘密均不觸發。
+
+武器的牌面攻擊和耐久由 CardDefinition 直接提供，裝備時共用註冊器建立獨立 Weapon；RL 的手牌 CardInfo 可讀 durability。新增刺客之刃與風暴冶煉之斧。

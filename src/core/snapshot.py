@@ -17,7 +17,7 @@ def card_info(card: CardInstance) -> CardInfo:
     return CardInfo(
         card.instance_id, card.card_id, card.name, definition.card_type,
         card.cost, definition.attack, definition.health,
-        definition.description_zh, definition.tribe, definition.rarity, definition.overload,
+        definition.description_zh, definition.tribe, definition.rarity, definition.overload, definition.durability,
     )
 
 

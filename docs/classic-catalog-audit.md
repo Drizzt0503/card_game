@@ -29,7 +29,7 @@ python -m tools.audit_classic_catalog /tmp/classic-77662.json
 | Mana 不符 | 1 |
 | 生命值不符 | 1 |
 
-這不是完整遊戲規則驗證。腳本只檢查可直接比對的 cost、class、type、tribe、spell power、rarity、基本 keywords 及手下攻擊/生命。武器 stats 存於 runtime Weapon，卡牌能力、時間順序、目標與觸發規則需要獨立遊戲測試。尚未實作的卡牌不會被加入可玩的牌組；優先完成現有卡牌與必要共用機制，再分批擴充卡池。
+這不是完整遊戲規則驗證。腳本只檢查可直接比對的 cost、class、type、tribe、spell power、rarity、基本 keywords、超載、手下攻擊/生命及武器攻擊/耐久。卡牌能力、時間順序、目標與觸發規則需要獨立遊戲測試。尚未實作的卡牌不會被加入可玩的牌組；優先完成現有卡牌與必要共用機制，再分批擴充卡池。
 
 下一步：修正種族、稀有度及 Mana/生命差異，檢查其對技能與牌組的影響。
 
@@ -68,3 +68,5 @@ python -m tools.audit_classic_catalog /tmp/classic-77662.json
 功能 77：單張卡費用修正及三張卡，203 張可收集卡皆匹配，剩 179 筆參考卡。
 
 功能 78：新增光榮犧牲、放蛇陷阱及兩種 Token，205 張可收集卡皆匹配，剩 177 筆參考卡。
+
+功能 79：新增刺客之刃、風暴冶煉之斧，稽核納入武器攻擊／耐久及超載。207 張可收集卡皆匹配，剩 175 筆參考卡。

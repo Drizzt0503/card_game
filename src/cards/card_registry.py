@@ -10,6 +10,7 @@ from .classic_heal_spells import CLASSIC_HEAL_SPELLS
 from .classic_adjacent_spells import CLASSIC_ADJACENT_SPELLS
 from .classic_secrets import CLASSIC_SECRET_CARDS
 from .classic_cost_spells import CLASSIC_COST_SPELLS
+from .classic_weapons import CLASSIC_WEAPON_CARDS
 
 
 CARD_DEFINITIONS = [
@@ -92,9 +93,9 @@ CARD_DEFINITIONS = [
                    description_zh="恢復 8 點生命。", description_en="Restore 8 Health."),
     CardDefinition("claw", "爪擊", 1, 0, 0, card_class="DRUID", card_type="SPELL",
                    effect_id="claw", description_zh="本回合獲得 +2 攻擊力，並獲得 2 點護甲。", description_en="Gain +2 Attack this turn and 2 Armor."),
-    CardDefinition("fiery_war_axe", "熾炎戰斧", 2, 0, 0, card_class="WARRIOR", card_type="WEAPON",
+    CardDefinition("fiery_war_axe", "熾炎戰斧", 2, 3, 0, durability=2, card_class="WARRIOR", card_type="WEAPON",
                    effect_id="fiery_war_axe", description_zh="裝備一把 3/2 的武器。", description_en="Equip a 3/2 weapon."),
-    CardDefinition("arcanite_reaper", "奧金斧", 5, 0, 0, card_class="WARRIOR", card_type="WEAPON",
+    CardDefinition("arcanite_reaper", "奧金斧", 5, 5, 0, durability=2, card_class="WARRIOR", card_type="WEAPON",
                    effect_id="arcanite_reaper", description_zh="裝備一把 5/2 的武器。", description_en="Equip a 5/2 weapon."),
     CardDefinition("execute", "斬殺", 1, 0, 0, card_class="WARRIOR", card_type="SPELL",
                    effect_id="execute", target_rule="damaged_enemy_minion",
@@ -232,9 +233,9 @@ CARD_DEFINITIONS = [
                    effect_id="humility", target_rule="any_minion", description_zh="使一個手下的攻擊力變為 1。", description_en="Change a minion's Attack to 1."),
     CardDefinition("guardian_of_kings", "守護者之王", 7, 5, 6, card_class="PALADIN",
                    effect_id="guardian_of_kings", description_zh="戰吼：恢復你的英雄 6 點生命。", description_en="Battlecry: Restore 6 Health to your hero."),
-    CardDefinition("lights_justice", "光之正義", 1, 0, 0, card_class="PALADIN", card_type="WEAPON",
+    CardDefinition("lights_justice", "光之正義", 1, 1, 0, durability=4, card_class="PALADIN", card_type="WEAPON",
                    effect_id="lights_justice", description_zh="裝備一把 1/4 的武器。", description_en="Equip a 1/4 weapon."),
-    CardDefinition("truesilver_champion", "真銀勇士", 4, 0, 0, card_class="PALADIN", card_type="WEAPON",
+    CardDefinition("truesilver_champion", "真銀勇士", 4, 4, 0, durability=2, card_class="PALADIN", card_type="WEAPON",
                    effect_id="truesilver_champion", description_zh="裝備一把 4/2 武器。每當英雄攻擊時，先恢復 2 點生命。", description_en="Equip a 4/2 weapon. Whenever your hero attacks, restore 2 Health to it."),
     CardDefinition("sap", "悶棍", 2, 0, 0, card_class="ROGUE", card_type="SPELL",
                    effect_id="sap", target_rule="enemy_minion", description_zh="將一個敵方手下移回其擁有者的手牌。", description_en="Return an enemy minion to its owner's hand."),
@@ -289,6 +290,7 @@ CARD_DEFINITIONS.extend(CLASSIC_HEAL_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_ADJACENT_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_SECRET_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_COST_SPELLS)
+CARD_DEFINITIONS.extend(CLASSIC_WEAPON_CARDS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

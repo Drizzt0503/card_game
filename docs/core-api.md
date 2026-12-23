@@ -432,3 +432,5 @@ CorePlayer.secrets 是完整可信狀態。玩家環境只顯示自己秘密的 
 CardInfo.cost 為牌局中該卡實際費用（包含附魔且最低 0），牌庫/手牌各 instance 獨立。
 
 光榮犧牲觸發 attack_redirected 公開事件，目標 ID 為新召喚的防衛者。
+
+CardInfo.durability 提供武器原始牌面耐久度；CoreWeapon.durability 則提供裝備後的目前耐久度。

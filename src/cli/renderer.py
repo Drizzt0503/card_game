@@ -39,7 +39,10 @@ def render(state: GameState) -> str:
         "手牌：",
     ]
     for index, card in enumerate(current.hand.cards, start=1):
-        lines.append(f"  {index}. {card.name} | Cost {card.cost} | {card.definition.attack}/{card.definition.health}")
+        stats = (f"{card.definition.attack} 攻擊/{card.definition.durability} 耐久"
+                 if card.definition.card_type == "WEAPON"
+                 else f"{card.definition.attack}/{card.definition.health}")
+        lines.append(f"  {index}. {card.name} | Cost {card.cost} | {stats}")
         lines.append(f"     {card.definition.description_zh}")
     if not current.hand.cards:
         lines.append("  （沒有手牌）")
