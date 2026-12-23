@@ -2,8 +2,9 @@ from abc import ABC, abstractmethod
 import random
 
 from ..domain.game_state import GameState
+from ..domain.weapon import Weapon
 from ..effects.effect import (BuffEffect, DamageEffect, DamageAllCharactersEffect, DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
-                              RandomOtherFriendlyHealthBuffEffect)
+                              RandomOtherFriendlyHealthBuffEffect, SummonTokenEffect, EquipWeaponEffect, RandomEnemyControlEffect)
 from ..events.event import Event
 
 
@@ -33,7 +34,7 @@ class TriggerEngine:
         if event.event_type == "turn_ended":
             triggers.append(EndTurnHealthBuffTrigger(self.rng))
         if event.event_type == "minion_died":
-            triggers.append(DeathrattleTrigger())
+            triggers.append(DeathrattleTrigger(self.rng))
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
@@ -116,6 +117,9 @@ class DamageAttackBuffTrigger(Trigger):
 
 
 class DeathrattleTrigger(Trigger):
+    def __init__(self, rng: random.Random):
+        self.rng = rng
+
     def matches(self, state: GameState, event: Event) -> bool:
         return event.event_type == "minion_died" and event.data.get("minion") is not None
 
@@ -131,4 +135,18 @@ class DeathrattleTrigger(Trigger):
         if "deathrattle_damage_all_2" in minion.trigger_ids:
             effects.append(DamageAllCharactersEffect(owner, 2, spell_damage=False,
                                                      source_id=minion.instance_id))
+        token_effects = {
+            "deathrattle_summon_baine": (owner, "baine_bloodhoof", 1),
+            "deathrattle_summon_hyenas": (owner, "hyena", 2),
+            "deathrattle_summon_damaged_golem": (owner, "damaged_golem", 1),
+            "deathrattle_summon_finkle_enemy": (1-owner, "finkle_einhorn", 1),
+        }
+        for trigger_id in minion.trigger_ids:
+            if trigger_id in token_effects:
+                player_id, token_id, count = token_effects[trigger_id]
+                effects.extend(SummonTokenEffect(player_id, token_id) for _ in range(count))
+        if "deathrattle_ashbringer" in minion.trigger_ids:
+            effects.append(EquipWeaponEffect(owner, Weapon("ashbringer", "Ashbringer", 5, 3)))
+        if "deathrattle_steal_random" in minion.trigger_ids:
+            effects.append(RandomEnemyControlEffect(owner, self.rng))
         return effects

@@ -67,6 +67,11 @@ TOKEN_DEFINITIONS = {
         rarity="TOKEN", collectible=False, initial_statuses=("taunt",),
         description_zh="嘲諷。", description_en="Taunt.",
     ),
+    "baine_bloodhoof": CardDefinition("baine_bloodhoof", "貝恩‧血蹄", 4, 4, 5, rarity="TOKEN", collectible=False),
+    "hyena": CardDefinition("hyena", "土狼", 2, 2, 2, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False),
+    "damaged_golem": CardDefinition("damaged_golem", "損壞的魔像", 1, 2, 1, tribe="MECHANICAL", rarity="TOKEN", collectible=False),
+    "finkle_einhorn": CardDefinition("finkle_einhorn", "芬克‧恩霍爾", 3, 3, 3, rarity="TOKEN", collectible=False),
+
 }
 
 

@@ -3776,5 +3776,152 @@
     ],
     "attack_trigger_ids": [],
     "overload": 0
+  },
+  {
+    "card_id": "cairne_bloodhoof",
+    "name": "凱恩‧血蹄",
+    "cost": 6,
+    "attack": 4,
+    "health": 5,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：召喚 4/5 貝恩‧血蹄。",
+    "description_en": "Deathrattle: Summon 4/5 Baine Bloodhoof.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_summon_baine"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "savannah_highmane",
+    "name": "長鬃草原獅",
+    "cost": 6,
+    "attack": 6,
+    "health": 5,
+    "tribe": "BEAST",
+    "card_class": "HUNTER",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：召喚兩隻 2/2 土狼。",
+    "description_en": "Deathrattle: Summon two 2/2 Hyenas.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_summon_hyenas"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "harvest_golem",
+    "name": "麥田魔像",
+    "cost": 3,
+    "attack": 2,
+    "health": 3,
+    "tribe": "MECHANICAL",
+    "card_class": "NEUTRAL",
+    "rarity": "COMMON",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：召喚 2/1 損壞的魔像。",
+    "description_en": "Deathrattle: Summon a 2/1 Damaged Golem.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_summon_damaged_golem"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "the_beast",
+    "name": "比斯巨獸",
+    "cost": 6,
+    "attack": 9,
+    "health": 7,
+    "tribe": "BEAST",
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：替對手召喚 3/3 芬克‧恩霍爾。",
+    "description_en": "Deathrattle: Summon a 3/3 Finkle Einhorn for your opponent.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_summon_finkle_enemy"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "tirion_fordring",
+    "name": "提里奧‧弗丁",
+    "cost": 8,
+    "attack": 6,
+    "health": 6,
+    "tribe": null,
+    "card_class": "PALADIN",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "聖盾、嘲諷。死亡之聲：裝備 5/3 灰燼使者。",
+    "description_en": "Divine Shield. Taunt. Deathrattle: Equip a 5/3 Ashbringer.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [
+      "divine_shield",
+      "taunt"
+    ],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_ashbringer"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
+  },
+  {
+    "card_id": "sylvanas_windrunner",
+    "name": "希瓦娜斯‧風行者",
+    "cost": 6,
+    "attack": 5,
+    "health": 5,
+    "tribe": null,
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "死亡之聲：取得隨機敵方手下的控制權。",
+    "description_en": "Deathrattle: Take control of a random enemy minion.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "deathrattle_steal_random"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0
   }
 ]

@@ -22,4 +22,29 @@ CLASSIC_DEATHRATTLE_CARDS = [
                    initial_statuses=("taunt",), trigger_ids=("deathrattle_damage_all_2",),
                    description_zh="嘲諷。死亡之聲：對所有角色造成 2 點傷害。",
                    description_en="Taunt. Deathrattle: Deal 2 damage to all characters."),
+    # VAN_EX1_110
+    CardDefinition("cairne_bloodhoof", "凱恩‧血蹄", 6, 4, 5, rarity="LEGENDARY",
+                   trigger_ids=("deathrattle_summon_baine",),
+                   description_zh="死亡之聲：召喚 4/5 貝恩‧血蹄。", description_en="Deathrattle: Summon 4/5 Baine Bloodhoof."),
+    # VAN_EX1_534
+    CardDefinition("savannah_highmane", "長鬃草原獅", 6, 6, 5, tribe="BEAST", card_class="HUNTER", rarity="RARE",
+                   trigger_ids=("deathrattle_summon_hyenas",),
+                   description_zh="死亡之聲：召喚兩隻 2/2 土狼。", description_en="Deathrattle: Summon two 2/2 Hyenas."),
+    # VAN_EX1_556
+    CardDefinition("harvest_golem", "麥田魔像", 3, 2, 3, tribe="MECHANICAL", rarity="COMMON",
+                   trigger_ids=("deathrattle_summon_damaged_golem",),
+                   description_zh="死亡之聲：召喚 2/1 損壞的魔像。", description_en="Deathrattle: Summon a 2/1 Damaged Golem."),
+    # VAN_EX1_577
+    CardDefinition("the_beast", "比斯巨獸", 6, 9, 7, tribe="BEAST", rarity="LEGENDARY",
+                   trigger_ids=("deathrattle_summon_finkle_enemy",),
+                   description_zh="死亡之聲：替對手召喚 3/3 芬克‧恩霍爾。", description_en="Deathrattle: Summon a 3/3 Finkle Einhorn for your opponent."),
+    # VAN_EX1_383
+    CardDefinition("tirion_fordring", "提里奧‧弗丁", 8, 6, 6, card_class="PALADIN", rarity="LEGENDARY",
+                   initial_statuses=("divine_shield", "taunt"), trigger_ids=("deathrattle_ashbringer",),
+                   description_zh="聖盾、嘲諷。死亡之聲：裝備 5/3 灰燼使者。", description_en="Divine Shield. Taunt. Deathrattle: Equip a 5/3 Ashbringer."),
+    # VAN_EX1_016
+    CardDefinition("sylvanas_windrunner", "希瓦娜斯‧風行者", 6, 5, 5, rarity="LEGENDARY",
+                   trigger_ids=("deathrattle_steal_random",),
+                   description_zh="死亡之聲：取得隨機敵方手下的控制權。",
+                   description_en="Deathrattle: Take control of a random enemy minion."),
 ]

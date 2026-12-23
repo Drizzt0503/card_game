@@ -466,6 +466,20 @@ class StealMinionEffect(Effect):
         return []
 
 
+class RandomEnemyControlEffect(Effect):
+    def __init__(self, player_id: int, rng):
+        self.player_id = player_id
+        self.rng = rng
+
+    def apply(self, state: GameState) -> list[Event]:
+        enemy = state.player(1 - self.player_id)
+        candidates = [minion for minion in enemy.board if minion.alive]
+        if not candidates:
+            return []
+        target = self.rng.choice(candidates)
+        return StealMinionEffect(self.player_id, enemy.player_id, target.instance_id).apply(state)
+
+
 class CopyRandomHandCardEffect(Effect):
     def __init__(self, source_player_id: int, target_player_id: int, rng):
         self.source_player_id = source_player_id
