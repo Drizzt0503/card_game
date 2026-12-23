@@ -46,7 +46,7 @@ class EffectResolver:
         death_events, effects = self._death_step(state)
         return deepcopy(death_events) + self.resolve(state, effects)
 
-    def resolve(self, state: GameState, effects: list[Effect]) -> list[Event]:
+    def resolve(self, state: GameState, effects: list[Effect], deferred_summon_id: int | None = None) -> list[Event]:
         queue = list(effects)
         events: list[Event] = []
         while queue:
@@ -58,7 +58,8 @@ class EffectResolver:
                 recalculate_auras(state)
             events.extend(deepcopy(emitted))
             for event in emitted:
-                queue.extend(self.trigger_engine.process(state, event))
+                defer = deferred_summon_id is not None and event.event_type == "minion_summoned" and event.source_id == deferred_summon_id
+                queue.extend(self.trigger_engine.process(state, event, defer_after_summon=defer))
             death_events, death_effects = self._death_step(state)
             events.extend(deepcopy(death_events))
             queue.extend(death_effects)

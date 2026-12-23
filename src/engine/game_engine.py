@@ -114,8 +114,8 @@ class GameEngine:
             self._check_game_over(state, stream)
         return EngineActionResult(tuple(logs), tuple(stream))
 
-    def _resolve(self, state: GameState, effects: list[Effect], stream: list[Event]) -> list[Event]:
-        events = self.effect_resolver.resolve(state, effects)
+    def _resolve(self, state: GameState, effects: list[Effect], stream: list[Event], deferred_summon_id: int | None = None) -> list[Event]:
+        events = self.effect_resolver.resolve(state, effects, deferred_summon_id)
         stream.extend(events)
         return events
 
@@ -192,7 +192,7 @@ class GameEngine:
         # summons such as Illidan, then run its Battlecry. The new minion
         # cannot trigger its own card-play event.
         if card.definition.card_type == "MINION" and effects:
-            effect_events.extend(self._resolve(state, effects[:1], stream))
+            effect_events.extend(self._resolve(state, effects[:1], stream, deferred_summon_id=card.instance_id))
             effects = effects[1:]
         effect_events.extend(self._resolve(state, pre_effects, stream))
         effect_events.extend(self._resolve(state, effects, stream))
@@ -208,6 +208,12 @@ class GameEngine:
                          else self.secret_engine.after_minion_play(state, played))
             for reaction in reactions:
                 effect_events.extend(self._resolve(state, reaction, stream))
+            # The played minion's own late summon phase is separate from
+            # placement: Mirror Entity observes the Battlecry result without
+            # Sword of Justice, and Knife Juggler follows the Battlecry.
+            initial_summon = next((e for e in effect_events if e.event_type=="minion_summoned" and e.source_id==card.instance_id),None)
+            if initial_summon is not None and all(p.alive for p in state.players):
+                effect_events.extend(self._resolve(state,self.effect_resolver.trigger_engine.after_played_summon(state,initial_summon),stream))
             result = f"{player.name} 打出 {card.name} ({card.definition.attack}/{card.definition.health})"
         elif secret:
             result = f"{player.name} 打出一張秘密"

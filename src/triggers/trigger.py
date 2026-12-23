@@ -12,7 +12,7 @@ from .health_reactions import health_reactions
 from .death_listeners import death_reactions
 from .play_reactions import play_reactions, spell_resolved_reactions
 from .turn_reactions import end_turn_reactions, start_turn_reactions
-from .summon_listeners import summon_reactions
+from .summon_listeners import summon_reactions, after_summon_reactions
 from ..secrets.engine import death_secret_reactions, hero_damage_secret_reactions
 
 
@@ -29,7 +29,7 @@ class TriggerEngine:
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng if rng is not None else random.Random()
 
-    def process(self, state: GameState, event: Event, death_layout=None) -> list[Effect]:
+    def process(self, state: GameState, event: Event, death_layout=None, defer_after_summon=False) -> list[Effect]:
         effects: list[Effect] = []
         triggers = list(state.triggers)
         if event.event_type == "minion_summoned":
@@ -44,7 +44,13 @@ class TriggerEngine:
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
-        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + death_secret_reactions(state, event, death_layout) + hero_damage_secret_reactions(state, event) + play_reactions(state, event) + spell_resolved_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng) + summon_reactions(state, event, self.rng)
+        weapon_effects = [] if defer_after_summon and event.event_type=="minion_summoned" else weapon_reactions(state,event)
+        return effects + weapon_effects + health_reactions(state, event) + death_reactions(state, event) + death_secret_reactions(state, event, death_layout) + hero_damage_secret_reactions(state, event) + play_reactions(state, event) + spell_resolved_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng) + summon_reactions(state, event, self.rng, include_late=not defer_after_summon)
+
+
+    def after_played_summon(self,state: GameState,event: Event) -> list[Effect]:
+        """Late summon listeners run after Battlecry and enemy play Secrets."""
+        return weapon_reactions(state,event)+after_summon_reactions(state,event,self.rng)
 
 
 class BeastSummonedTrigger(Trigger):
