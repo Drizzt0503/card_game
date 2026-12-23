@@ -26,6 +26,9 @@ class PlayerState:
     overload_locked: int = 0
     cards_played_this_turn: int = 0
     secrets: list[CardInstance] = field(default_factory=list)
+    next_spell_discount: int = 0
+    next_secret_free: bool = False
+    spells_free_turn: int | None = None
 
     def draw(self) -> bool:
         card = self.deck.draw()

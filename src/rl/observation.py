@@ -21,6 +21,9 @@ class PublicPlayer:
     overload_locked: int = 0
     cards_played_this_turn: int = 0
     secret_count: int = 0
+    next_spell_discount: int = 0
+    next_secret_free: bool = False
+    spells_free_turn: int | None = None
 
 
 @dataclass(frozen=True)
@@ -64,7 +67,7 @@ _PUBLIC_EVENTS = frozenset({
     "weapon_modified", "weapon_destroyed", "weapon_durability_changed",
     "charge_granted", "windfury_granted", "attack_set", "health_multiplied", "minion_stolen",
     "minion_return_failed", "minion_returned", "corrupted", "frozen", "thawed",
-    "freeze_all_enemy_minions", "minion_transformed", "minion_silenced", "buffed", "mana_modified",
+    "freeze_all_enemy_minions", "minion_transformed", "minion_silenced", "buffed", "mana_modified", "cost_modifier_set",
     "destroyed", "health_set", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
@@ -72,7 +75,7 @@ _PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summon
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
-    "weapon_id", "reason", "temporary", "winner_id", "maximum", "prevented", "choice_kind", "choice_index",
+    "weapon_id", "reason", "cost_modifier", "temporary", "winner_id", "maximum", "prevented", "choice_kind", "choice_index",
 })
 
 
@@ -87,6 +90,7 @@ class ObservationBuilder:
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
                 player.overload_pending, player.overload_locked, player.cards_played_this_turn, len(player.secrets),
+                player.next_spell_discount, player.next_secret_free, player.spells_free_turn,
             )
 
         choice = state.pending_choice

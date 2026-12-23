@@ -15,5 +15,10 @@ def effective_card_cost(state: GameState, player_id: int, card: CardInstance) ->
         if portals and cost > 0:
             cost = max(1, cost - portals * 2)
     elif kind == "SPELL":
+        from ..secrets.engine import is_secret
+        player = state.player(player_id)
+        if player.spells_free_turn == state.turn_number or (player.next_secret_free and is_secret(card.card_id)):
+            return 0
+        cost -= player.next_spell_discount
         cost -= sum(m.alive and "friendly_spells_cost_minus_1" in m.aura_ids for m in own)
     return max(0, cost + card.cost_delta)

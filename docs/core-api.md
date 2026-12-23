@@ -449,3 +449,5 @@ card_countered 公開被反制的法術，包含遭反制而未成功設置的�
 spell_redirected 公開新的法術目標 entity ID；原動作在驗證時合法才可被攔截，後續秘密可將法術導向不同陣營的手下。
 
 手牌 CardInfo.cost 現包含板面費用光環及個別卡費用附魔；不以原始牌面費用判斷合法行動。
+
+PublicPlayer.next_spell_discount / next_secret_free / spells_free_turn 公開剩餘限時費用修正，CLI、合法行動與觀察皆依實際成本。

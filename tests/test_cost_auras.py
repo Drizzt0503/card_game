@@ -65,3 +65,41 @@ class CostAuraTests(unittest.TestCase):
         self.assertEqual(effective_card_cost(state, 0, card("wisp", 5)), 0)
         self.assertEqual(effective_card_cost(state, 1, card("chillwind_yeti", 6)), 4)
         self.assertEqual(CARD_REGISTRY["chillwind_yeti"].cost, 4)
+
+class TimedCostTests(unittest.TestCase):
+    def test_preparation_discount_consumed_once_by_spell_not_minion(self):
+        state = fixture()
+        state.current_player.hand.cards.extend([card("preparation", 1), card("wisp", 2), card("fireball", 3), card("fireball", 4)])
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(state_snapshot(state).players[0].hand[0].cost, 1)
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 1)))
+        self.assertEqual(state.current_player.mana, 9)
+        self.assertEqual(state_snapshot(state).players[0].hand[0].cost, 4)
+
+    def test_kirin_tor_next_secret_free_not_other_spell(self):
+        state = fixture()
+        state.current_player.hand.cards.extend([card("kirin_tor_mage", 1), card("ice_barrier", 2), card("fireball", 3)])
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual([c.cost for c in state_snapshot(state).players[0].hand], [0, 4])
+        engine.apply_action(state, PlayCardAction(1, TargetRef(TargetKind.HERO, 1)))
+        self.assertTrue(state.current_player.next_secret_free)
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertFalse(state.current_player.next_secret_free)
+        self.assertEqual(state.current_player.mana, 3)
+
+    def test_millhouse_only_enemy_next_turn_free_spells(self):
+        from src.actions.action import EndTurnAction
+        state = fixture()
+        state.current_player.hand.add(card("millhouse_manastorm", 1))
+        state.opponent.hand.cards.extend([card("pyroblast", 2), card("chillwind_yeti", 3)])
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(state_snapshot(state).players[1].hand[0].cost, 10)
+        engine.apply_action(state, EndTurnAction())
+        self.assertEqual([c.cost for c in state_snapshot(state).players[1].hand[:2]], [0, 4])
+        engine.apply_action(state, EndTurnAction())
+        self.assertIsNone(state.player(1).spells_free_turn)
+        self.assertEqual(state_snapshot(state).players[1].hand[0].cost, 10)
