@@ -23,6 +23,7 @@ class PlayerState:
     fatigue: int = 0
     overload_pending: int = 0
     overload_locked: int = 0
+    cards_played_this_turn: int = 0
 
     def draw(self) -> bool:
         card = self.deck.draw()

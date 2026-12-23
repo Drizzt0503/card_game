@@ -122,7 +122,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
             raise ValueError("Requires an equipped weapon")
         return [ModifyWeaponEffect(player_id, 2)]
     if definition.effect_id == "eviscerate":
-        return [_damage_from_target(target, 2, player_id)]
+        amount = 4 if state.player(player_id).cards_played_this_turn > 0 else 2
+        return [_damage_from_target(target, amount, player_id)]
     if definition.effect_id == "backstab":
         return [_damage_from_target(target, 2, player_id)]
     if definition.effect_id == "sinister_strike":

@@ -84,6 +84,7 @@ class CorePlayer:
     fatigue: int
     overload_pending: int = 0
     overload_locked: int = 0
+    cards_played_this_turn: int = 0
 
     @property
     def hand_count(self) -> int:

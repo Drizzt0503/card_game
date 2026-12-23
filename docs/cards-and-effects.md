@@ -169,3 +169,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 生命光環：新增光環時同步增加當前和上限生命，不算治療事件；重算不會重複加血，光環移除時僅將生命限制在新的上限。以 EffectResolver 為各效果更新邊界，使同一張牌內的後續召喚也拿到正確光環。參考 [Stormwind Champion](https://hearthstone.blizzard.com/en-us/cards/753-stormwind-champion)。
 
 - 戰歌指揮官：初代 3 Mana 2/3，召喚攻擊力不超過 3 的手下時觸發賦予衝鋒，非持續 Aura；指揮官離場不移除已授予的 Charge。參考 [官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/1009-warsong-commander/)。
+
+- 連擊：PlayerState 追蹤當回合成功出的卡牌數，效果計畫使用出牌前的值。幸運幣會啟用 Combo；攻擊、英雄技能不會。剔骨 (VAN_EX1_124) 基礎 2、連擊 4 傷害，法傷另外計算；Core/RL 公開 cards_played_this_turn。

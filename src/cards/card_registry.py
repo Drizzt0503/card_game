@@ -124,7 +124,7 @@ CARD_DEFINITIONS = [
                    effect_id="deadly_poison", description_zh="使你的武器獲得 +2 攻擊力。", description_en="Give your weapon +2 Attack."),
     CardDefinition("eviscerate", "剔骨", 2, 0, 0, rarity="COMMON", card_class="ROGUE", card_type="SPELL",
                    effect_id="eviscerate", target_rule="any_character",
-                   description_zh="造成 2 點傷害。", description_en="Deal 2 damage."),
+                   description_zh="造成 2 點傷害。連擊：改為造成 4 點傷害。", description_en="Deal 2 damage. Combo: Deal 4 damage instead."),
     CardDefinition("backstab", "背刺", 0, 0, 0, card_class="ROGUE", card_type="SPELL",
                    effect_id="backstab", target_rule="undamaged_enemy_minion",
                    description_zh="對一個未受傷的敵方手下造成 2 點傷害。", description_en="Deal 2 damage to an undamaged enemy minion."),

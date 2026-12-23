@@ -118,6 +118,9 @@ class GameEngine:
         state.note_entity_id(card.instance_id)
         player.hand.remove(action.hand_index)
         player.mana -= card.cost
+        # The effect plan was prepared before incrementing this counter, so
+        # a Combo card cannot enable its own Combo.
+        player.cards_played_this_turn += 1
         stream.append(Event(
             "card_played", source_player_id=player.player_id, source_id=card.instance_id,
             target_player_id=action.target.player_id if action.target else None,
@@ -195,6 +198,7 @@ class GameEngine:
         if not all(player.alive for player in state.players):
             return end_logs
         self._resolve(state, [ThawEffect(ending_player.player_id)], stream)
+        ending_player.cards_played_this_turn = 0
         state.current_player_id = 1 - state.current_player_id
         state.turn_number += 1
         return end_logs + self._start_turn(state, state.current_player_id, stream)
@@ -232,6 +236,7 @@ class GameEngine:
 
     def _start_turn(self, state: GameState, player_id: int, stream: list[Event]) -> list[str]:
         player = state.player(player_id)
+        player.cards_played_this_turn = 0
         # Corruption follows the target, even if its controller changes.
         # Resolve at the spell caster's next turn, not the target owner's.
         for owner in state.players:

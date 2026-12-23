@@ -19,6 +19,7 @@ class PublicPlayer:
     deck_count: int
     overload_pending: int = 0
     overload_locked: int = 0
+    cards_played_this_turn: int = 0
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ class ObservationBuilder:
             return PublicPlayer(
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
-                player.overload_pending, player.overload_locked,
+                player.overload_pending, player.overload_locked, player.cards_played_this_turn,
             )
 
         return PlayerObservation(
