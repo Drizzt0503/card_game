@@ -282,3 +282,28 @@ batch_item = asdict(encoded)
 | action_mask | (3671,) | ActionCodec v4 合法動作 |
 
 所有資料為 immutable tuple，空槽全零；卡牌／武器 ID 取自固定 `vocabulary_v1.py`（0 padding、1 unknown），是類別索引，應用於 embedding 而非當作有大小的實數。每一欄名稱由 `CARD_FIELDS`、`MINION_FIELDS`、`PLAYER_FIELDS`、`GLOBAL_FIELDS` 提供；保持欄位順序與 ID 不變。玩家相關附魔標籤轉成 self/opponent，手下召喚順序則是場上相對排名。無需額外套件，無對手私有手牌、牌庫和秘密 ID，亦無 Engine 或 RNG 狀態。這是玩家視角 POMDP 編碼而非完整全知狀態。未知／未收錄的效果欄位需透過新版 schema 擴充，不應默認為已驗證的規則。
+
+## PettingZoo AEC adapter（可選安裝）
+
+```sh
+python -m pip install -r requirements-rl.txt
+python -m unittest discover -s tests -p test_pettingzoo_env.py -v
+```
+
+```python
+from src.rl.pettingzoo_env import env
+from src.core import GameConfig
+
+game = env(config=GameConfig(seed=7, player_classes=("MAGE", "WARRIOR")), max_steps=500)
+game.reset(seed=7)
+
+for agent in game.agent_iter():
+    observation, reward, terminated, truncated, info = game.last()
+    # sample(mask) 是隨機合法策略，可換成自己的 RL policy
+    action = None if terminated or truncated else game.action_space(agent).sample(observation["action_mask"])
+    game.step(action)
+
+game.close()
+```
+
+依照 [PettingZoo AEC API](https://pettingzoo.farama.org/api/aec/) 與 [Action Masking](https://pettingzoo.farama.org/tutorials/custom_environment/3-action-masking/)；固定 Discrete(3671) Action Space。Observation 是 `{"observation": int32[2238], "action_mask": int8[3671]}`，flatten 順序及切片取自 `FLAT_FIELDS`、`FLAT_OFFSETS`。同一玩家可連續行動，結束回合才切換 agent；終止時各玩家仍取得最後 reward 並使用 `step(None)` 完成 AEC 清理。沒有引入訓練演算法、GPU 或網路依賴；不安裝額外套件仍可直接使用 Core、CLI 或 PlayerGameEnv。

@@ -469,3 +469,5 @@ PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不
 `turn_time_limit_seconds` 為公開規則值：諾茲多姆存活且未沉默時為 15，否則為 None。Core/RL 不依賴系統時計，Terminal 的真人輸入 adapter 負責倒數，RL 可依需要自行限制時間。
 
 固定形狀的 RL 特徵透過 `PlayerGameEnv.encode_observation(player_id)` 取得，schema v1，ActionCodec v4 不變；詳細欄位與維度見 `src/rl/README.md`。
+
+PettingZoo AEC 可選 adapter 位於 `src/rl/pettingzoo_env.py`；依 `requirements-rl.txt` 安裝後，採用固定 int32[2238] Observation 與 int8[3671] Action Mask。官方 api_test 已通過。
