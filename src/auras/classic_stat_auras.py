@@ -7,6 +7,8 @@ from ..domain.player_state import PlayerState
 def apply_classic_stat_auras(state: GameState, owner: PlayerState, source: Minion) -> None:
     if not source.alive or not source.aura_ids:
         return
+    if "grant_self_charge_with_weapon" in source.aura_ids and owner.hero.weapon is not None:
+        source.charge_from_aura = True
     other_murlocs = [m for p in state.players for m in p.board
                      if m is not source and m.alive and m.tribe == "MURLOC"]
     if "self_attack_per_other_murloc" in source.aura_ids:
