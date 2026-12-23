@@ -378,3 +378,21 @@ python -B -m tools.evaluate_policies --policy-a heuristic --policy-b random --pa
 每個 seed 與職業配對執行兩場，第二場交換 A、B 策略所在座位（牌組及隨機 Seed 不變），減少座位與職業分配造成的偏差。預設採固定牌組，可用 `--random-decks`。JSON 保留逐場 seed、職業、策略 A 座位、動作／回合數及結果，提供總計與策略 A 各職業的 wins、losses、draws、truncations；完成場勝率分母為包含平局的正常終局場數，不將截斷視為失敗或平局。沒有模型訓練與 GPU 依賴。
 
 固定牌組、seed 7–87、有序職業組合及交換座位的 sanity check：162 場、10,362 個動作，heuristic 勝 155 場、random 勝 7 場，零截斷。此結果只代表兩個 baseline 的測試，不代表真人勝率。
+
+## 收集 Offline RL / Self-play 軌跡
+
+```python
+from src.core import GameConfig
+from src.rl.trajectory import collect_episode
+from src.rl.policies import heuristic_policy, random_policy
+
+p0, p1 = collect_episode(GameConfig(seed=7, player_classes=("MAGE", "WARRIOR")),
+                         policies=(heuristic_policy, random_policy), max_steps=500)
+for transition in p0:
+    # transition.observation: EncodedObservation
+    # transition.action_id, transition.reward, transition.next_observation
+    # transition.terminated, transition.truncated, transition.engine_steps
+    pass
+```
+
+每筆 transition 以同一玩家的決策點為單位，包含自己所見的向量與 Mask。若對手在中間有行動，`engine_steps` 記錄跨越的引擎步數；終局時將勝負 reward 歸給各玩家最近一次行動（即使最後一動是對手）。截斷與正常終局分開，兩者最後 Mask 都為零。兩份序列供可信離線訓練端使用：不應向對手曝光另一方的觀測或提前提供終局資料。此 API 本身不執行訓練。
