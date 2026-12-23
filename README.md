@@ -11,6 +11,7 @@ python -m src.cli.main
 ```
 
 - 兩位真人或真人對 AI，可以選擇九個職業、起手換牌、出牌、站位、攻擊、英雄技能及結束回合。
+- `python -m src.cli.main --preset-decks --seed 7` 使用九職業固定測試牌組；可指定 Seed 重現牌局及 AI 的隨機選擇。
 - 單場自動對戰：
 
 ```sh

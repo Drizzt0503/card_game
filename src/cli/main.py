@@ -1,3 +1,4 @@
+import argparse
 import random
 
 from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
@@ -7,6 +8,7 @@ from ..rl.observation import ObservationBuilder
 from ..rl.action_codec import ActionCodec
 from ..rl.policies import heuristic_policy
 from ..cards.starter_decks import CLASSES
+from ..cards.classic_presets import PRESET_NAMES, preset_decks
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from .game_mode import read_player2_control
@@ -17,19 +19,35 @@ from ..engine.game_engine import InvalidAction
 from ..session.game_session import new_game
 
 
-def main() -> None:
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Classic Terminal Card Game")
+    parser.add_argument("--seed", type=int, help="Reproducible game and AI random seed")
+    parser.add_argument("--preset-decks", action="store_true", help="Use fixed Classic deck for each chosen class")
+    return parser.parse_args(argv)
+
+
+def new_cli_match(player_classes, *, seed=None, use_presets=False):
+    return new_game(seed=seed, player_classes=player_classes,
+                    deck_lists=preset_decks(player_classes) if use_presets else None,
+                    defer_mulligan=True)
+
+
+def main(argv=None) -> None:
+    args = parse_args(argv)
+    selection_rng = random.Random(args.seed)
     clear_screen()
     player1_class = read_class("Player 1")
     player2_is_ai = read_player2_control()
     if player2_is_ai:
-        player2_class = random.choice(CLASSES)
+        player2_class = selection_rng.choice(CLASSES)
         print(f"AI 職業已隨機選定：{player2_class}")
     else:
         player2_class = read_class("Player 2")
+    player_classes = (player1_class, player2_class)
+    if args.preset_decks:
+        print("固定牌組：" + " vs ".join(PRESET_NAMES[c] for c in player_classes))
     input("職業選擇完成。按 Enter 開始遊戲...")
-    state, engine = new_game(
-        player_classes=(player1_class, player2_class), defer_mulligan=True,
-    )
+    state, engine = new_cli_match(player_classes, seed=args.seed, use_presets=args.preset_decks)
     while state.phase == "MULLIGAN":
         player = state.current_player
         clear_screen()
@@ -41,7 +59,7 @@ def main() -> None:
         engine.apply_action(state, action)
     clear_screen()
     input("換牌完成，請將畫面交給先手。按 Enter 開始...")
-    policy_rng = random.Random()
+    policy_rng = random.Random(args.seed)
     turn_clock = TurnClock()
     first_player = state.player(state.current_player_id)
     second_player = state.player(1 - state.current_player_id)
