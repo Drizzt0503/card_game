@@ -78,6 +78,8 @@ TOKEN_DEFINITIONS = {
     "gnoll": CardDefinition("gnoll", "豺狼人", 2, 2, 2, rarity="TOKEN", collectible=False, initial_statuses=("taunt",)),
     "imp": CardDefinition("imp", "小鬼", 1, 1, 1, tribe="DEMON", rarity="TOKEN", collectible=False),
     "spellbender_token": CardDefinition("spellbender_token", "法術扭曲者", 0, 1, 3, card_class="MAGE", rarity="TOKEN", collectible=False),
+    "worthless_imp": CardDefinition("worthless_imp", "無用的小鬼", 1, 1, 1, tribe="DEMON", card_class="WARLOCK", rarity="TOKEN", collectible=False),
+    "shadow_of_nothing": CardDefinition("shadow_of_nothing", "虛無之影", 0, 0, 1, card_class="PRIEST", rarity="TOKEN", collectible=False),
 
 }
 
