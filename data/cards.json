@@ -2807,22 +2807,22 @@
     "name": "戰歌指揮官",
     "cost": 3,
     "attack": 2,
-    "health": 2,
+    "health": 3,
     "tribe": null,
     "card_class": "WARRIOR",
     "rarity": "BASIC",
     "card_type": "MINION",
     "collectible": true,
-    "description_zh": "你的其他攻擊力 3 點以下手下具有衝鋒。",
-    "description_en": "Your other minions with 3 or less Attack have Charge.",
+    "description_zh": "每當你召喚攻擊力 3 或以下的手下，使其獲得衝鋒。",
+    "description_en": "Whenever you summon a minion with 3 or less Attack, give it Charge.",
     "effect_id": null,
     "target_rule": "no_target",
     "initial_statuses": [],
     "spell_power": 0,
-    "aura_ids": [
-      "grant_small_minion_charge"
+    "aura_ids": [],
+    "trigger_ids": [
+      "grant_charge_on_small_summon"
     ],
-    "trigger_ids": [],
     "attack_trigger_ids": []
   },
   {

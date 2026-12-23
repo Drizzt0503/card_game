@@ -38,9 +38,6 @@ class SummonEffect(Effect):
         has_tundra_rhino = any("grant_beast_charge" in m.aura_ids for m in player.board)
         minion.can_attack = "charge" in minion.statuses or (
             has_tundra_rhino and minion.tribe == "BEAST"
-        ) or any(
-            "grant_small_minion_charge" in m.aura_ids and minion.attack <= 3
-            for m in player.board
         )
         minion.summoning_sick = not minion.can_attack
         minion.attacks_remaining = minion.attack_limit

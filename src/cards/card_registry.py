@@ -253,7 +253,10 @@ CARD_DEFINITIONS = [
     CardDefinition("dread_infernal", "恐懼地獄火", 6, 6, 6, tribe="DEMON", card_class="WARLOCK", effect_id="dread_infernal", description_zh="戰吼：對所有其他角色造成 1 點傷害。", description_en="Battlecry: Deal 1 damage to ALL other characters."),
     CardDefinition("water_elemental", "水元素", 4, 3, 6, card_class="MAGE", attack_trigger_ids=("freeze_attack_target",), description_zh="水元素攻擊的角色會被凍結。", description_en="Characters damaged by this are Frozen."),
     CardDefinition("ironbark_protector", "鐵木樹皮守護者", 8, 8, 8, card_class="DRUID", initial_statuses=("taunt",)),
-    CardDefinition("warsong_commander", "戰歌指揮官", 3, 2, 2, card_class="WARRIOR", aura_ids=("grant_small_minion_charge",), description_zh="你的其他攻擊力 3 點以下手下具有衝鋒。", description_en="Your other minions with 3 or less Attack have Charge."),
+    CardDefinition("warsong_commander", "戰歌指揮官", 3, 2, 3, card_class="WARRIOR",
+                   trigger_ids=("grant_charge_on_small_summon",),
+                   description_zh="每當你召喚攻擊力 3 或以下的手下，使其獲得衝鋒。",
+                   description_en="Whenever you summon a minion with 3 or less Attack, give it Charge."),
     CardDefinition("northshire_cleric", "北郡教士", 1, 1, 3, rarity="COMMON", card_class="PRIEST", trigger_ids=("draw_on_minion_healed",), description_zh="每當一個手下被治療時，抽一張牌。", description_en="Whenever a minion is healed, draw a card."),
     CardDefinition("vanish", "消失", 6, 0, 0, rarity="COMMON", card_class="ROGUE", card_type="SPELL", effect_id="vanish", description_zh="將所有手下移回其擁有者的手牌。", description_en="Return all minions to their owners' hands."),
 ]

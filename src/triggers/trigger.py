@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 import random
 
 from ..domain.game_state import GameState
-from ..effects.effect import (DrawEffect, Effect, HealAllFriendlyMinionsEffect,
+from ..effects.effect import (DrawEffect, Effect, GrantChargeEffect, HealAllFriendlyMinionsEffect,
                               RandomOtherFriendlyHealthBuffEffect)
 from ..events.event import Event
 
@@ -25,6 +25,7 @@ class TriggerEngine:
         triggers = list(state.triggers)
         if event.event_type == "minion_summoned":
             triggers.append(BeastSummonedTrigger())
+            triggers.append(WarsongCommanderTrigger())
         if event.event_type == "healed":
             triggers.append(NorthshireClericTrigger())
         if event.event_type == "turn_ended":
@@ -44,6 +45,21 @@ class BeastSummonedTrigger(Trigger):
         player = state.player(event.source_player_id)
         count = sum(1 for minion in player.board if "draw_on_friendly_beast_summoned" in minion.trigger_ids)
         return [DrawEffect(player.player_id) for _ in range(count)]
+
+
+class WarsongCommanderTrigger(Trigger):
+    def matches(self, state: GameState, event: Event) -> bool:
+        minion = event.data.get("minion")
+        return (event.event_type == "minion_summoned" and minion is not None
+                and minion.alive and minion.attack <= 3 and "charge" not in minion.statuses)
+
+    def create_effects(self, state: GameState, event: Event) -> list[Effect]:
+        player = state.player(event.source_player_id)
+        if any(minion.alive and minion.instance_id != event.source_id
+               and "grant_charge_on_small_summon" in minion.trigger_ids
+               for minion in player.board):
+            return [GrantChargeEffect(player.player_id, event.source_id)]
+        return []
 
 
 class NorthshireClericTrigger(Trigger):

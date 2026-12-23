@@ -41,6 +41,10 @@ class EffectResolver:
         while queue:
             effect = queue.pop(0)
             emitted = effect.apply(state)
+            # A summon is subject to already-active board auras when its
+            # attack value is inspected by summon triggers.
+            if any(event.event_type == "minion_summoned" for event in emitted):
+                recalculate_auras(state)
             events.extend(deepcopy(emitted))
             for event in emitted:
                 queue.extend(self.trigger_engine.process(state, event))

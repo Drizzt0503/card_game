@@ -36,3 +36,5 @@ python -m tools.audit_classic_catalog /tmp/classic-77662.json
 功能 46 完成：全部 7 筆種族與 10 筆稀有度差異依參考資料校正。新增 runtime registry 與 data/cards.json 一致性測試，剩餘 2 筆靜態差異為 Soulfire 和 Warsong Commander。
 
 功能 47 完成：Soulfire (VAN_EX1_308) 0 Mana，可指定任一角色；傷害 4，然後隨機棄掉剩餘手牌一張。剩餘 1 筆靜態差異。
+
+功能 48 完成：Warsong Commander (VAN_EX1_084) 3 Mana 2/3；以召喚事件給予符合攻擊力條件的手下真正的 Charge，永久保留、不因指揮官離場消失。已查核的 133 張靜態欄位差異為 0；仍需逐張驗證行為及擴充未收錄卡牌。
