@@ -237,25 +237,40 @@ class DestroyWeaponEffect(Effect):
                       data={"weapon_id": weapon_id})]
 
 
+def _damage_batch(
+    state: GameState, targets: list[TargetRef], amount: int,
+    source_player_id: int, *, spell_damage: bool, source_id: int | None = None,
+) -> list[Event]:
+    """Resolve one simultaneous damage batch before the resolver checks deaths."""
+    if spell_damage:
+        amount += sum(minion.spell_power for minion in state.player(source_player_id).board)
+    events = []
+    for target in targets:
+        events.extend(DamageEffect(
+            target.player_id, amount, target_kind=target.kind.value,
+            target_id=target.entity_id, source_player_id=source_player_id, source_id=source_id,
+        ).apply(state))
+    return events
+
+
+def _minion_targets(player) -> list[TargetRef]:
+    return [TargetRef(TargetKind.MINION, player.player_id, minion.instance_id)
+            for minion in player.board if minion.alive]
+
+
 class DamageAllCharactersEffect(Effect):
     def __init__(self, source_player_id: int, amount: int):
         self.source_player_id = source_player_id
         self.amount = amount
 
     def apply(self, state: GameState) -> list[Event]:
+        targets = []
         for player in state.players:
-            DamageEffect(
-                player.player_id, self.amount, target_kind="hero",
-                source_player_id=self.source_player_id, spell_damage=True,
-            ).apply(state)
-            for minion in list(player.board):
-                DamageEffect(
-                    player.player_id, self.amount, target_kind="minion",
-                    target_id=minion.instance_id,
-                    source_player_id=self.source_player_id, spell_damage=True,
-                ).apply(state)
-        return [Event("damage_all_characters", source_player_id=self.source_player_id,
-                      amount=self.amount)]
+            targets.append(TargetRef(TargetKind.HERO, player.player_id))
+            targets.extend(_minion_targets(player))
+        events = _damage_batch(state, targets, self.amount, self.source_player_id, spell_damage=True)
+        return events + [Event("damage_all_characters", source_player_id=self.source_player_id,
+                               amount=self.amount)]
 
 
 class DamageAllOtherCharactersEffect(Effect):
@@ -265,19 +280,15 @@ class DamageAllOtherCharactersEffect(Effect):
         self.amount = amount
 
     def apply(self, state: GameState) -> list[Event]:
+        source = TargetRef(TargetKind.MINION, self.source_player_id, self.source_minion_id)
+        targets = []
         for player in state.players:
-            DamageEffect(player.player_id, self.amount, target_kind="hero",
-                         source_player_id=self.source_player_id,
-                         source_id=self.source_minion_id).apply(state)
-            for minion in list(player.board):
-                if player.player_id == self.source_player_id and minion.instance_id == self.source_minion_id:
-                    continue
-                DamageEffect(player.player_id, self.amount, target_kind="minion",
-                             target_id=minion.instance_id,
-                             source_player_id=self.source_player_id,
-                             source_id=self.source_minion_id).apply(state)
-        return [Event("damage_all_other_characters", source_player_id=self.source_player_id,
-                      amount=self.amount)]
+            targets.append(TargetRef(TargetKind.HERO, player.player_id))
+            targets.extend(target for target in _minion_targets(player) if target != source)
+        events = _damage_batch(state, targets, self.amount, self.source_player_id,
+                               spell_damage=False, source_id=self.source_minion_id)
+        return events + [Event("damage_all_other_characters", source_player_id=self.source_player_id,
+                               source_id=self.source_minion_id, amount=self.amount)]
 
 
 class DamageAllMinionsEffect(Effect):
@@ -286,13 +297,10 @@ class DamageAllMinionsEffect(Effect):
         self.amount = amount
 
     def apply(self, state: GameState) -> list[Event]:
-        for player in state.players:
-            for minion in list(player.board):
-                DamageEffect(player.player_id, self.amount, target_kind="minion",
-                             target_id=minion.instance_id,
-                             source_player_id=self.source_player_id).apply(state)
-        return [Event("damage_all_minions", source_player_id=self.source_player_id,
-                      amount=self.amount)]
+        targets = [target for player in state.players for target in _minion_targets(player)]
+        events = _damage_batch(state, targets, self.amount, self.source_player_id, spell_damage=True)
+        return events + [Event("damage_all_minions", source_player_id=self.source_player_id,
+                               amount=self.amount)]
 
 
 class DamageOtherEnemyCharactersEffect(Effect):
@@ -715,10 +723,10 @@ class DamageAllEnemyMinionsEffect(Effect):
 
     def apply(self, state: GameState) -> list[Event]:
         enemy = state.player(1 - self.source_player_id)
-        for minion in enemy.board:
-            minion.take_damage(self.amount)
-        return [Event("damage_all_enemy_minions", source_player_id=self.source_player_id,
-                      amount=self.amount)]
+        events = _damage_batch(state, _minion_targets(enemy), self.amount,
+                               self.source_player_id, spell_damage=True)
+        return events + [Event("damage_all_enemy_minions", source_player_id=self.source_player_id,
+                               amount=self.amount)]
 
 
 class HealAllFriendlyCharactersEffect(Effect):
