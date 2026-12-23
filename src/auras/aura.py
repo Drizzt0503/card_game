@@ -24,9 +24,10 @@ class AuraStateCheck:
                         if target is not source:
                             target.aura_attack += 1
                 elif "buff_other_murlocs_attack" in source.aura_ids:
-                    for target in player.board:
-                        if target is not source and target.tribe == "MURLOC":
-                            target.aura_attack += 1
+                    for owner in state.players:
+                        for target in owner.board:
+                            if target is not source and target.tribe == "MURLOC":
+                                target.aura_attack += 1
                 elif "buff_other_beasts_attack" in source.aura_ids:
                     for target in player.board:
                         if target is not source and target.tribe == "BEAST":
