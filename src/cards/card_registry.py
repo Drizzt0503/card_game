@@ -36,6 +36,7 @@ from .classic_special_battlecries import CLASSIC_SPECIAL_BATTLECRIES
 from .classic_combo_minions import CLASSIC_COMBO_MINIONS
 from .classic_poison import CLASSIC_POISON_CARDS
 from .classic_death_enchantments import CLASSIC_DEATH_ENCHANTMENTS
+from .classic_timed_spells import CLASSIC_TIMED_SPELLS
 
 
 CARD_DEFINITIONS = [
@@ -341,6 +342,7 @@ CARD_DEFINITIONS.extend(CLASSIC_SPECIAL_BATTLECRIES)
 CARD_DEFINITIONS.extend(CLASSIC_COMBO_MINIONS)
 CARD_DEFINITIONS.extend(CLASSIC_POISON_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_DEATH_ENCHANTMENTS)
+CARD_DEFINITIONS.extend(CLASSIC_TIMED_SPELLS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

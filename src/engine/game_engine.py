@@ -1,3 +1,4 @@
+from ..effects.timed import ExpireConcealEffect, ExpireTurnEffects
 import random
 from dataclasses import dataclass
 
@@ -283,6 +284,7 @@ class GameEngine:
                     minion.temporary_attack = 0
         ending_player.overload_locked = 0
         end_events = self._resolve(state, [EndTurnEffect(ending_player.player_id)], stream)
+        end_events.extend(self._resolve(state, [ExpireTurnEffects()], stream))
         end_logs = self._secret_logs(end_events) + self._draw_logs(state, end_events)
         # End-of-turn triggers can produce fatigue; do not begin another turn
         # if a hero has already died. The outer action finalizes the outcome.
@@ -358,6 +360,7 @@ class GameEngine:
         player = state.player(player_id)
         player.cards_played_this_turn = 0
         player.minions_played_this_turn = 0
+        self._resolve(state, [ExpireConcealEffect(player_id)], stream)
         # Corruption follows the target, even if its controller changes.
         # Resolve at the spell caster's next turn, not the target owner's.
         for owner in state.players:

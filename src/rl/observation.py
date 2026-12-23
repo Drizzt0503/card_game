@@ -25,6 +25,7 @@ class PublicPlayer:
     next_secret_free: bool = False
     spells_free_turn: int | None = None
     minions_played_this_turn: int = 0
+    damage_floor_turn: int | None = None
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ _PUBLIC_EVENTS = frozenset({
     "attack_declared", "attack_cancelled", "attack_redirected", "card_played", "card_countered", "spell_redirected", "minion_summoned", "minion_died",
     "choice_opened", "choice_resolved", "secret_revealed",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
-    "damage_dealt", "damage_prevented", "immune_granted", "immune_expired", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
+    "damage_floor_granted", "damage_floor_expired", "damage_dealt", "damage_prevented", "immune_granted", "immune_expired", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "damage_all_enemies", "fatigue_damage",
     "hero_died", "game_over", "healed", "heal_all_friendly_characters",
     "armor_gained", "temporary_attack_gained", "temporary_attack_expired", "weapon_equipped",
@@ -91,7 +92,7 @@ class ObservationBuilder:
                 player.player_id, player.name, player.player_class, player.hero, player.board,
                 player.mana, player.max_mana, player.fatigue, player.hand_count, player.deck_count,
                 player.overload_pending, player.overload_locked, player.cards_played_this_turn, len(player.secrets),
-                player.next_spell_discount, player.next_secret_free, player.spells_free_turn, player.minions_played_this_turn,
+                player.next_spell_discount, player.next_secret_free, player.spells_free_turn, player.minions_played_this_turn, player.damage_floor_turn,
             )
 
         choice = state.pending_choice

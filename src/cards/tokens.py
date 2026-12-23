@@ -92,6 +92,9 @@ TOKEN_DEFINITIONS = {
 
     "forest_treant": CardDefinition("forest_treant", "樹人", 2, 2, 2, card_class="DRUID", rarity="TOKEN", collectible=False),
 
+    "charge_treant": CardDefinition("charge_treant", "樹人", 1, 2, 2, card_class="DRUID", rarity="TOKEN", collectible=False,
+                                    initial_statuses=("charge", "destroy_at_turn_end")),
+
 }
 
 

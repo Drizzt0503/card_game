@@ -457,3 +457,5 @@ CardInfo.spell_power 為原始牌面值；CoreMinion.spell_power 為目前值（
 PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不含 Token），第一張手下減費使用此欄位。
 
 手下公開欄位 `trigger_ids` 為目前生效的觸發能力 ID（含可重複的死亡之聲附魔），不含手牌或牌庫資訊。
+
+`damage_floor_turn` 為公開玩家欄位，代表命令之吼保護的遊戲回合；沒有保護時為 None。手下 statuses 包含尚未結束的回合效果。

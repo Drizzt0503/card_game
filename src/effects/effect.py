@@ -130,7 +130,15 @@ class DamageEffect(Effect):
                                         target_player_id=self.target_player_id, source_id=self.source_id,
                                         amount=0, data={"target_kind": "hero", "prevented": amount,
                                                         "reason": "ice_block"})]
+        health_before = target.hp
         target.take_damage(amount)
+        if self.target_kind == "minion" and health_before > 0 and player.damage_floor_turn == state.turn_number:
+            target.hp = max(1, target.hp)
+            if health_before == target.hp:
+                return [Event("damage_prevented", source_player_id=self.source_player_id,
+                              target_player_id=self.target_player_id, source_id=self.source_id,
+                              target_id=self.target_id, amount=0,
+                              data={"target_kind": "minion", "reason": "commanding_shout", "prevented": amount})]
         events = [Event(
             event_type="damage_dealt",
             source_player_id=self.source_player_id,
