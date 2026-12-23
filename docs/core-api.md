@@ -334,7 +334,7 @@ core.is_terminal()
 core.get_winner()
 ```
 
-Hero 死亡後，該次 `ActionResult` 必須包含更新後 State、`game_over=True`、正確的 `winner_id`，以及對應的死亡與結束 Events。
+Hero 死亡後，該次 `ActionResult` 必須包含更新後 State、`game_over=True`、正確的 `winner_id`，以及對應的死亡與結束 Events。雙方同次結算死亡時，`winner_id=None`，但 `game_over=True`。
 
 ## 責任邊界
 

@@ -261,8 +261,8 @@ class GameEngine:
         return [f"{player.name} 使用英雄技能：{definition.name}"] + self._draw_logs(state, effect_events)
 
     def _check_game_over(self, state: GameState) -> None:
-        for player in state.players:
-            if not player.alive:
-                state.winner_id = 1 - player.player_id
-                state.phase = "GAME_OVER"
-                return
+        survivors = [player.player_id for player in state.players if player.alive]
+        if len(survivors) == len(state.players):
+            return
+        state.winner_id = survivors[0] if len(survivors) == 1 else None
+        state.phase = "GAME_OVER"

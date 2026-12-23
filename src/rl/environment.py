@@ -111,6 +111,8 @@ class CardGameEnv:
     def _reward(self) -> float:
         if not self.done or self.state is None:
             return 0.0
+        if self.state.winner_id is None:
+            return 0.0
         if self.state.winner_id == self.reward_player_id:
             return 1.0
         return -1.0

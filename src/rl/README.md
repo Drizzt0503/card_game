@@ -33,7 +33,7 @@ result = env.step(EndTurnAction())
 - `reset(state=..., engine=...)`：使用外部建立的遊戲狀態。
 - `step(action)`：接收現有的 `Action` 並交給 `GameEngine` 執行。
 - `result.state`：更新後的完整遊戲狀態。
-- `result.reward`：目前以指定的 `reward_player_id` 計算勝負 reward。
+- `result.reward`：指定玩家勝利 +1、失敗 -1、平局與未結束 0。平局時 `done=True`、`info["winner_id"]=None`。
 - `result.done`：遊戲是否結束。
 - `result.info["logs"]`：這次 Action 產生的公開 Log。
 

@@ -30,4 +30,4 @@ class GameState:
 
     @property
     def game_over(self) -> bool:
-        return self.winner_id is not None
+        return self.phase == "GAME_OVER" or self.winner_id is not None

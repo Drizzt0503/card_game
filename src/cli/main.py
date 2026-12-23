@@ -70,7 +70,10 @@ def main() -> None:
     clear_screen()
     print(render(state))
     print("\n".join(pending_logs))
-    print(f"\n遊戲結束！勝利者：{state.player(state.winner_id).name}")
+    if state.winner_id is None:
+        print("\n遊戲結束！平局")
+    else:
+        print(f"\n遊戲結束！勝利者：{state.player(state.winner_id).name}")
 
 
 def describe_ai_target(state, action) -> str | None:
