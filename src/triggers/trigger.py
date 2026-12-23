@@ -11,6 +11,7 @@ from .health_reactions import health_reactions
 from .death_listeners import death_reactions
 from .play_reactions import play_reactions, spell_resolved_reactions
 from .turn_reactions import end_turn_reactions, start_turn_reactions
+from .summon_listeners import summon_reactions
 from ..secrets.engine import death_secret_reactions, hero_damage_secret_reactions
 
 
@@ -42,7 +43,7 @@ class TriggerEngine:
         for trigger in triggers:
             if trigger.matches(state, event):
                 effects.extend(trigger.create_effects(state, event))
-        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + death_secret_reactions(state, event) + hero_damage_secret_reactions(state, event) + play_reactions(state, event) + spell_resolved_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng)
+        return effects + weapon_reactions(state, event) + health_reactions(state, event) + death_reactions(state, event) + death_secret_reactions(state, event) + hero_damage_secret_reactions(state, event) + play_reactions(state, event) + spell_resolved_reactions(state, event) + end_turn_reactions(state, event, self.rng) + start_turn_reactions(state, event, self.rng) + summon_reactions(state, event, self.rng)
 
 
 class BeastSummonedTrigger(Trigger):
@@ -52,7 +53,8 @@ class BeastSummonedTrigger(Trigger):
 
     def create_effects(self, state: GameState, event: Event) -> list[Effect]:
         player = state.player(event.source_player_id)
-        count = sum(1 for minion in player.board if "draw_on_friendly_beast_summoned" in minion.trigger_ids)
+        count = sum(1 for minion in player.board if minion.alive and minion.instance_id != event.source_id
+                    and "draw_on_friendly_beast_summoned" in minion.trigger_ids)
         return [DrawEffect(player.player_id) for _ in range(count)]
 
 

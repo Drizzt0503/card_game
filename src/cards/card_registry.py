@@ -21,6 +21,7 @@ from .classic_aura_minions import CLASSIC_AURA_MINIONS
 from .classic_cost_auras import CLASSIC_COST_AURAS
 from .classic_timed_costs import CLASSIC_TIMED_COSTS
 from .classic_adjacent_battlecries import CLASSIC_ADJACENT_BATTLECRIES
+from .classic_summon_listeners import CLASSIC_SUMMON_LISTENERS
 
 
 CARD_DEFINITIONS = [
@@ -42,7 +43,7 @@ CARD_DEFINITIONS = [
     CardDefinition("frostwolf_warlord", "霜狼督軍", 5, 4, 4, effect_id="frostwolf_warlord", description_zh="戰吼：你的每個其他友方手下使其獲得 +1/+1。", description_en="Battlecry: Gain +1/+1 for each other friendly minion."),
     CardDefinition("gnomish_inventor", "侏儒發明家", 4, 2, 4, effect_id="gnomish_inventor", description_zh="戰吼：抽一張牌。", description_en="Battlecry: Draw a card."),
     CardDefinition("goldshire_footman", "閃金鎮步兵", 1, 1, 2, initial_statuses=("taunt",)),
-    CardDefinition("grimscale_oracle", "魚人招潮者", 1, 1, 1, tribe="MURLOC", aura_ids=("buff_other_murlocs_attack",),
+    CardDefinition("grimscale_oracle", "厲鱗神諭者", 1, 1, 1, tribe="MURLOC", aura_ids=("buff_other_murlocs_attack",),
                    description_zh="所有其他魚人獲得 +1 攻擊力。", description_en="ALL other Murlocs have +1 Attack."),
     CardDefinition("gurubashi_berserker", "古拉巴什狂暴者", 5, 2, 7,
                    trigger_ids=("gain_3_attack_on_damage",), description_zh="每當此手下受到傷害，獲得 +3 攻擊力。",
@@ -197,7 +198,7 @@ CARD_DEFINITIONS = [
                    description_zh="隨機召喚一個動物夥伴。", description_en="Summon a random Animal Companion."),
     CardDefinition("timber_wolf", "森林狼", 1, 1, 1, card_class="HUNTER", tribe="BEAST", aura_ids=("buff_other_beasts_attack",),
                    description_zh="你的其他野獸獲得 +1 攻擊力。", description_en="Your other Beasts have +1 Attack."),
-    CardDefinition("starving_buzzard", "餓狼", 2, 2, 1, card_class="HUNTER", tribe="BEAST", trigger_ids=("draw_on_friendly_beast_summoned",)),
+    CardDefinition("starving_buzzard", "飢餓的禿鷲", 2, 2, 1, card_class="HUNTER", tribe="BEAST", trigger_ids=("draw_on_friendly_beast_summoned",)),
     CardDefinition("multi_shot", "多重射擊", 4, 0, 0, card_class="HUNTER", card_type="SPELL",
                    effect_id="multi_shot", description_zh="隨機對兩個敵方手下造成 3 點傷害。", description_en="Deal 3 damage to two random enemy minions."),
     CardDefinition("houndmaster", "馴犬者", 4, 4, 3, card_class="HUNTER", effect_id="houndmaster", target_rule="friendly_beast",
@@ -311,6 +312,7 @@ CARD_DEFINITIONS.extend(CLASSIC_AURA_MINIONS)
 CARD_DEFINITIONS.extend(CLASSIC_COST_AURAS)
 CARD_DEFINITIONS.extend(CLASSIC_TIMED_COSTS)
 CARD_DEFINITIONS.extend(CLASSIC_ADJACENT_BATTLECRIES)
+CARD_DEFINITIONS.extend(CLASSIC_SUMMON_LISTENERS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 
