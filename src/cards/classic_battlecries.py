@@ -86,7 +86,7 @@ def register_classic_battlecries(registry):
 
     registry.register("fire_elemental", lambda s, p, c, t, r: [target_damage(p, c, t, 3)])
     registry.register("earthen_ring_farseer", lambda s, p, c, t, r: [
-        HealEffect(t.player_id, 3, t.kind.value, t.entity_id)])
+        HealEffect(t.player_id, 3, t.kind.value, t.entity_id, source_player_id=p, source_id=c.instance_id)])
     registry.register("injured_blademaster", lambda s, p, c, t, r: [
         DamageEffect(p, 4, target_kind="minion", target_id=c.instance_id,
                      source_player_id=p, source_id=c.instance_id)])
@@ -103,7 +103,7 @@ def register_classic_battlecries(registry):
     registry.register("argent_protector", lambda s, p, c, t, r: [
         BuffEffect(t.player_id, "minion", t.entity_id, status="divine_shield")])
     registry.register("aldor_peacekeeper", lambda s, p, c, t, r: [SetAttackEffect(t.player_id, t.entity_id, 1)])
-    registry.register("priestess_of_elune", lambda s, p, c, t, r: [HealEffect(p, 4, "hero")])
+    registry.register("priestess_of_elune", lambda s, p, c, t, r: [HealEffect(p, 4, "hero", source_player_id=p, source_id=c.instance_id)])
     registry.register("frost_elemental", lambda s, p, c, t, r: [
         FreezeEffect(t.player_id, t.entity_id, t.kind.value)])
     registry.register("windspeaker", lambda s, p, c, t, r: [GrantWindfuryEffect(t.player_id, t.entity_id)])

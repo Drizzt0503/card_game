@@ -8724,5 +8724,57 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "prophet_velen",
+    "name": "預言者費倫",
+    "cost": 7,
+    "attack": 7,
+    "health": 7,
+    "tribe": null,
+    "card_class": "PRIEST",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "你的法術與英雄技能傷害和治療加倍。",
+    "description_en": "Double the damage and healing of your spells and Hero Power.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [
+      "double_spell_hero_power"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "auchenai_soulpriest",
+    "name": "奧奇奈靈魂牧師",
+    "cost": 4,
+    "attack": 3,
+    "health": 5,
+    "tribe": null,
+    "card_class": "PRIEST",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "你的治療效果改為傷害。",
+    "description_en": "Your healing effects deal damage instead.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [
+      "healing_deals_damage"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from ..domain.card import CardDefinition, CardInstance
+from ..auras.effect_modifiers import damage_amount, healing_is_damage, spell_power_multiplier
 from ..cards.tokens import TOKEN_DEFINITIONS
 from ..domain.game_state import GameState
 from ..domain.minion import Minion
@@ -82,6 +83,7 @@ class DamageEffect(Effect):
         source_player_id: int | None = None,
         source_id: int | None = None,
         spell_damage: bool = False,
+        hero_power: bool = False,
     ):
         self.target_player_id = target_player_id
         self.amount = amount
@@ -90,14 +92,14 @@ class DamageEffect(Effect):
         self.source_player_id = source_player_id
         self.source_id = source_id
         self.spell_damage = spell_damage
+        self.hero_power = hero_power
 
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.target_player_id)
         amount = self.amount
-        if self.spell_damage and self.source_player_id is not None:
-            amount += sum(
-                minion.spell_power for minion in state.player(self.source_player_id).board
-            )
+        if self.source_player_id is not None:
+            amount = damage_amount(state, self.source_player_id, amount,
+                                   spell=self.spell_damage, hero_power=self.hero_power)
         if amount <= 0:
             return []
         if self.target_kind == "hero":
@@ -202,29 +204,53 @@ class DrawEffect(Effect):
 
 
 class HealEffect(Effect):
-    def __init__(self, target_player_id: int, amount: int, target_kind: str, target_id: int | None = None):
+    def __init__(self, target_player_id: int, amount: int | None, target_kind: str, target_id: int | None = None,
+                 *, source_player_id: int | None = None, source_id: int | None = None, source_kind: str | None = None):
         self.target_player_id = target_player_id
         self.amount = amount
         self.target_kind = target_kind
         self.target_id = target_id
+        self.source_player_id, self.source_id, self.source_kind = source_player_id, source_id, source_kind
 
     def apply(self, state: GameState) -> list[Event]:
-        player = state.player(self.target_player_id)
-        if self.target_kind == "hero":
-            target = player.hero
-        elif self.target_kind == "minion":
-            target = next((m for m in player.board if m.instance_id == self.target_id), None)
-        else:
-            raise ValueError(f"Unknown heal target kind: {self.target_kind}")
-        if target is None or not target.alive or self.amount <= 0:
-            return []
-        healed = min(self.amount, max(0, target.max_hp - target.hp))
-        if healed == 0:
-            return []
-        target.hp += healed
-        return [Event("healed", target_player_id=self.target_player_id,
-                      target_id=self.target_id, amount=healed,
-                      data={"target_kind": self.target_kind})]
+        return _heal_targets(state, [(self.target_player_id,self.target_kind,self.target_id)], self.amount,
+                             self.source_player_id,self.source_id,self.source_kind)
+
+
+def _heal_targets(state, targets, amount, source_player_id=None, source_id=None, source_kind=None):
+    # Capture modifiers once for a simultaneous batch, even when Auchenai
+    # or Velen is killed by another target in that same batch.
+    converted = source_player_id is not None and healing_is_damage(state,source_player_id)
+    multiplier = (spell_power_multiplier(state,source_player_id)
+                  if source_player_id is not None and source_kind in ("SPELL","HERO_POWER") else 1)
+    bonus = (damage_amount(state,source_player_id,0,spell=True)
+             if converted and source_kind=="SPELL" else 0)
+    events=[]
+    for owner,kind,entity_id in targets:
+        p=state.player(owner)
+        target=p.hero if kind=="hero" else next((m for m in p.board if m.instance_id==entity_id),None)
+        if target is None or not target.alive:
+            continue
+        proposed=(target.max_hp if amount is None else amount)*multiplier
+        if converted:
+            events.extend(DamageEffect(owner,proposed+bonus,target_kind=kind,target_id=entity_id,
+                                       source_player_id=source_player_id,source_id=source_id).apply(state))
+            continue
+        healed=min(proposed,max(0,target.max_hp-target.hp))
+        if healed>0:
+            target.hp+=healed
+            events.append(Event("healed",source_player_id=source_player_id,source_id=source_id,
+                                target_player_id=owner,target_id=entity_id,amount=healed,data={"target_kind":kind}))
+    return events
+
+
+class HealAllMinionsEffect(Effect):
+    def __init__(self, source_player_id, amount, source_id=None, source_kind="SPELL"):
+        self.source_player_id,self.amount,self.source_id,self.source_kind=source_player_id,amount,source_id,source_kind
+
+    def apply(self,state):
+        targets=[(p.player_id,"minion",m.instance_id) for p in state.players for m in p.board if m.alive]
+        return _heal_targets(state,targets,self.amount,self.source_player_id,self.source_id,self.source_kind)
 
 
 class GainArmorEffect(Effect):
@@ -306,7 +332,7 @@ def _damage_batch(
 ) -> list[Event]:
     """Resolve one simultaneous damage batch before the resolver checks deaths."""
     if spell_damage:
-        amount += sum(minion.spell_power for minion in state.player(source_player_id).board)
+        amount = damage_amount(state,source_player_id,amount,spell=True)
     events = []
     for target in targets:
         events.extend(DamageEffect(
@@ -657,7 +683,7 @@ class SplitEnemyDamageEffect(Effect):
 
     def apply(self, state: GameState) -> list[Event]:
         enemy = state.player(1 - self.source_player_id)
-        hits = self.amount + sum(m.spell_power for m in state.player(self.source_player_id).board)
+        hits = damage_amount(state,self.source_player_id,self.amount,spell=True)
         events = []
         for _ in range(hits):
             targets = _minion_targets(enemy)
@@ -979,20 +1005,17 @@ class HealAllFriendlyMinionsEffect(Effect):
             minion.alive and minion.instance_id == self.source_id for minion in board
         ):
             return []
-        events = []
-        for minion in board:
-            events.extend(HealEffect(self.player_id, self.amount, "minion",
-                                     minion.instance_id).apply(state))
-        return events
+        return _heal_targets(state,[(self.player_id,"minion",m.instance_id) for m in board],self.amount,
+                             self.player_id,self.source_id)
 
 
 class HealAllFriendlyCharactersEffect(Effect):
-    def __init__(self, player_id: int, amount: int):
+    def __init__(self, player_id: int, amount: int, source_kind=None, source_id=None):
         self.player_id = player_id
         self.amount = amount
+        self.source_kind,self.source_id=source_kind,source_id
 
     def apply(self, state: GameState) -> list[Event]:
-        events = HealEffect(self.player_id, self.amount, "hero").apply(state)
-        events.extend(HealAllFriendlyMinionsEffect(self.player_id, self.amount).apply(state))
-        return events + [Event("heal_all_friendly_characters", target_player_id=self.player_id,
-                               amount=self.amount)]
+        targets=[(self.player_id,"hero",None)]+[(self.player_id,"minion",m.instance_id) for m in state.player(self.player_id).board]
+        events=_heal_targets(state,targets,self.amount,self.player_id,self.source_id,self.source_kind)
+        return events + [Event("heal_all_friendly_characters", target_player_id=self.player_id,amount=self.amount)]

@@ -334,7 +334,7 @@ class GameEngine:
         defender = TargetRef(TargetKind.HERO if target is None else TargetKind.MINION,
                              enemy.player_id, target.instance_id if target else None)
         if hero.weapon is not None and hero.weapon.heal_on_attack:
-            self._resolve(state, [HealEffect(player.player_id, hero.weapon.heal_on_attack, "hero")], stream)
+            self._resolve(state, [HealEffect(player.player_id, hero.weapon.heal_on_attack, "hero", source_player_id=player.player_id)], stream)
         attacker_ref = TargetRef(TargetKind.HERO, player.player_id)
         reaction_events, defender = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
         if not attack_participants_alive(state, attacker_ref, defender):

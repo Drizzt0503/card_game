@@ -124,7 +124,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "excess_mana":
         return [DrawEffect(player_id)]
     if definition.effect_id == "healing_touch":
-        return [HealEffect(target.player_id, 8, target.kind.value, target.entity_id)]
+        return [HealEffect(target.player_id, 8, target.kind.value, target.entity_id, source_player_id=player_id, source_id=card.instance_id, source_kind=definition.card_type)]
     if definition.effect_id == "claw":
         return [BuffEffect(player_id, "hero", attack=2, temporary=True), GainArmorEffect(player_id, 2)]
     if definition.effect_id == "execute":
@@ -144,11 +144,11 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [DestroyEffect(target.player_id, target.entity_id)]
     if definition.effect_id == "holy_nova":
         return [DamageAllEnemiesEffect(player_id, 2),
-                HealAllFriendlyCharactersEffect(player_id, 2)]
+                HealAllFriendlyCharactersEffect(player_id, 2, definition.card_type, card.instance_id)]
     if definition.effect_id == "blessing_of_might":
         return [BuffEffect(target.player_id, "minion", target.entity_id, attack=3)]
     if definition.effect_id == "holy_light":
-        return [HealEffect(target.player_id, 6, target.kind.value, target.entity_id)]
+        return [HealEffect(target.player_id, 6, target.kind.value, target.entity_id, source_player_id=player_id, source_id=card.instance_id, source_kind=definition.card_type)]
     if definition.effect_id == "consecration":
         return [DamageAllEnemiesEffect(player_id, 2)]
     if definition.effect_id == "hammer_of_wrath":
@@ -172,7 +172,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "elven_archer":
         return [_damage_from_target(target, 1, player_id, spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "darkscale_healer":
-        return [HealAllFriendlyCharactersEffect(player_id, 2)]
+        return [HealAllFriendlyCharactersEffect(player_id, 2, definition.card_type, card.instance_id)]
     if definition.effect_id == "dragonling_mechanic":
         return [SummonTokenEffect(player_id, "mechanical_dragonling", card.instance_id)]
     if definition.effect_id in {"gnomish_inventor", "novice_engineer"}:
@@ -191,7 +191,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "stormpike_commando":
         return [_damage_from_target(target, 2, player_id, spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "voodoo_doctor":
-        return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id)]
+        return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id, source_player_id=player_id, source_id=card.instance_id, source_kind=definition.card_type)]
     if definition.effect_id == "frostwolf_warlord":
         # The effect plan is built before the Warlord is summoned, so all
         # existing living friendly minions are "other" minions.
@@ -216,7 +216,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(target, 4, player_id)]
     if definition.effect_id == "drain_life":
         return [_damage_from_target(target, 2, player_id),
-                HealEffect(player_id, 2, "hero")]
+                HealEffect(player_id, 2, "hero", source_player_id=player_id, source_id=card.instance_id, source_kind=definition.card_type)]
     if definition.effect_id == "hellfire":
         return [DamageAllCharactersEffect(player_id, 3)]
     if definition.effect_id == "soulfire":
@@ -263,7 +263,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "corruption":
         return [CorruptEffect(player_id, target.player_id, target.entity_id)]
     if definition.effect_id == "ancestral_healing":
-        return [HealEffect(target.player_id, 99, "minion", target.entity_id),
+        return [HealEffect(target.player_id, None, "minion", target.entity_id, source_player_id=player_id, source_id=card.instance_id, source_kind="SPELL"),
                 BuffEffect(target.player_id, "minion", target.entity_id, status="taunt")]
     if definition.effect_id == "hex":
         return [TransformMinionEffect(target.player_id, target.entity_id,
@@ -279,7 +279,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "shadow_word_death":
         return [DestroyEffect(target.player_id, target.entity_id)]
     if definition.effect_id == "holy_fire":
-        return [_damage_from_target(target, 5, player_id), HealEffect(player_id, 5, "hero")]
+        return [_damage_from_target(target, 5, player_id), HealEffect(player_id, 5, "hero", source_player_id=player_id, source_id=card.instance_id, source_kind=definition.card_type)]
     if definition.effect_id == "mind_control":
         if len(state.player(player_id).board) >= 7:
             raise ValueError("Requires room for the controlled minion")
@@ -291,7 +291,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "humility":
         return [SetAttackEffect(target.player_id, target.entity_id, 1)]
     if definition.effect_id == "guardian_of_kings":
-        return [HealEffect(player_id, 6, "hero")]
+        return [HealEffect(player_id, 6, "hero", source_player_id=player_id, source_id=card.instance_id, source_kind=definition.card_type)]
     if definition.effect_id == "moonfire":
         return [_damage_from_target(target, 1, player_id)]
     if definition.effect_id == "mark_of_the_wild":

@@ -70,4 +70,4 @@ def register_classic_sacrifice_spells(registry):
     registry.register("shadowflame", lambda s, p, c, t, r: [ShadowflameEffect(p, t)])
     registry.register("equality", lambda s, p, c, t, r: [EqualityEffect()])
     registry.register("sacrificial_pact", lambda s, p, c, t, r: [
-        DestroyEffect(t.player_id, t.entity_id), HealEffect(p, 5, "hero")])
+        DestroyEffect(t.player_id, t.entity_id), HealEffect(p, 5, "hero", source_player_id=p, source_id=c.instance_id, source_kind="SPELL")])

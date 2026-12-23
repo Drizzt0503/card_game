@@ -57,14 +57,14 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
     if definition.power_id == "shapeshift":
         return [TemporaryAttackEffect(player_id, 1), GainArmorEffect(player_id, 1)]
     if definition.power_id == "steady_shot":
-        return [DamageEffect(1 - player_id, 2, target_kind="hero", source_player_id=player_id)]
+        return [DamageEffect(1 - player_id, 2, target_kind="hero", source_player_id=player_id, hero_power=True)]
     if definition.power_id == "fireblast":
         return [DamageEffect(target.player_id, 1, target_kind=target.kind.value,
-                             target_id=target.entity_id, source_player_id=player_id)]
+                             target_id=target.entity_id, source_player_id=player_id, hero_power=True)]
     if definition.power_id == "reinforce":
         return [SummonTokenEffect(player_id, "silver_hand_recruit")]
     if definition.power_id == "lesser_heal":
-        return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id)]
+        return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id, source_player_id=player_id, source_kind="HERO_POWER")]
     if definition.power_id == "dagger_mastery":
         return [EquipWeaponEffect(player_id, Weapon("basic_dagger", "Dagger", 1, 2))]
     if definition.power_id == "totemic_call":
@@ -76,7 +76,7 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
             SummonTokenEffect(player_id, card_id) for card_id in available
         ], rng)]
     if definition.power_id == "life_tap":
-        return [DrawEffect(player_id), DamageEffect(player_id, 2, target_kind="hero", source_player_id=player_id)]
+        return [DrawEffect(player_id), DamageEffect(player_id, 2, target_kind="hero", source_player_id=player_id, hero_power=True)]
     if definition.power_id == "armor_up":
         return [GainArmorEffect(player_id, 2)]
     raise ValueError(f"Unsupported hero power: {definition.power_id}")

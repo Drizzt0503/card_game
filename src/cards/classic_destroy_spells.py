@@ -26,7 +26,7 @@ def register_classic_destroy_spells(registry):
     registry.register("naturalize", lambda s, p, c, t, r: [
         DestroyEffect(t.player_id, t.entity_id), DrawEffect(1 - p, 2)])
     registry.register("siphon_soul", lambda s, p, c, t, r: [
-        DestroyEffect(t.player_id, t.entity_id), HealEffect(p, 3, "hero")])
+        DestroyEffect(t.player_id, t.entity_id), HealEffect(p, 3, "hero", source_player_id=p, source_id=c.instance_id, source_kind="SPELL")])
     # One effect batch; Deathrattle summons occur after all original minions die.
     registry.register("twisting_nether", lambda s, p, c, t, r: [
         CompositeEffect([DestroyEffect(owner.player_id, m.instance_id)

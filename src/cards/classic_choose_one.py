@@ -127,6 +127,6 @@ def build_choose_one_effects(state, player_id, card, target, choice_index, posit
         return [SummonEffect(player_id, card, position), effect]
     if card.card_id == "ancient_of_lore":
         effect = (DrawEffect(player_id, 2) if choice_index == 0
-                  else HealEffect(target.player_id, 5, target.kind.value, target.entity_id))
+                  else HealEffect(target.player_id, 5, target.kind.value, target.entity_id, source_player_id=player_id, source_id=card.instance_id))
         return [SummonEffect(player_id, card, position), effect]
     raise ValueError("Unimplemented Choose One card")

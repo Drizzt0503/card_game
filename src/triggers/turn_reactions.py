@@ -58,7 +58,7 @@ class RandomDamagedFriendlyHealEffect(Effect):
         if not targets:
             return []
         target = self.rng.choice(targets)
-        return HealEffect(target.player_id, 3, target.kind.value, target.entity_id).apply(state)
+        return HealEffect(target.player_id, 3, target.kind.value, target.entity_id, source_player_id=self.owner).apply(state)
 
 
 class ChanceDrawEffect(Effect):

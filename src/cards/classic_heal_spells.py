@@ -1,7 +1,6 @@
 """Classic healing spells."""
 from ..domain.card import CardDefinition
-from ..effects.composite import CompositeEffect
-from ..effects.effect import DrawEffect, HealEffect
+from ..effects.effect import DrawEffect, HealEffect, HealAllMinionsEffect
 
 
 CLASSIC_HEAL_SPELLS = [
@@ -20,7 +19,6 @@ CLASSIC_HEAL_SPELLS = [
 
 def register_classic_heal_spells(registry):
     registry.register("lay_on_hands", lambda s, p, c, t, r: [
-        HealEffect(t.player_id, 8, t.kind.value, t.entity_id), DrawEffect(p, 3)])
+        HealEffect(t.player_id, 8, t.kind.value, t.entity_id, source_player_id=p, source_id=c.instance_id, source_kind="SPELL"), DrawEffect(p, 3)])
     registry.register("circle_of_healing", lambda s, p, c, t, r: [
-        CompositeEffect([HealEffect(owner.player_id, 4, "minion", m.instance_id)
-                         for owner in s.players for m in owner.board])])
+        HealAllMinionsEffect(p,4,c.instance_id)])
