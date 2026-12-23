@@ -56,7 +56,7 @@ _PUBLIC_EVENTS = frozenset({
     "hero_died", "game_over", "healed", "heal_all_friendly_characters",
     "armor_gained", "temporary_attack_gained", "temporary_attack_expired", "weapon_equipped",
     "weapon_modified", "weapon_destroyed", "weapon_durability_changed",
-    "charge_granted", "attack_set", "health_multiplied", "minion_stolen",
+    "charge_granted", "windfury_granted", "attack_set", "health_multiplied", "minion_stolen",
     "minion_return_failed", "minion_returned", "corrupted", "frozen",
     "freeze_all_enemy_minions", "minion_transformed", "buffed", "mana_modified",
     "destroyed", "health_set", "overload_queued", "overload_locked",

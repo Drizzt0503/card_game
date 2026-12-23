@@ -23,6 +23,7 @@ class Minion:
     attacks_remaining: int = 1
     temporary_attack: int = 0
     corrupted_by: set[int] = field(default_factory=set)
+    attacks_made: int = 0
 
     def __post_init__(self) -> None:
         self._base_attack = self.attack
@@ -41,6 +42,10 @@ class Minion:
     @property
     def alive(self) -> bool:
         return self.hp > 0
+
+    @property
+    def attack_limit(self) -> int:
+        return 2 if "windfury" in self.statuses else 1
 
     @property
     def targetable_by_enemy(self) -> bool:

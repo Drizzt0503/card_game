@@ -2613,7 +2613,7 @@
     "description_zh": "使一個手下獲得風怒。",
     "description_en": "Give a minion Windfury.",
     "effect_id": "windfury",
-    "target_rule": "friendly_minion",
+    "target_rule": "any_minion",
     "initial_statuses": [],
     "spell_power": 0,
     "aura_ids": [],

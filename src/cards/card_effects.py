@@ -9,7 +9,7 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               DiscardRandomEffect, DrawEffect, EquipWeaponEffect, FreezeAllEnemyMinionsEffect,
                               FreezeEffect, RandomChoiceEffect, RandomEnemyMinionDamageEffect, SplitEnemyDamageEffect,
                               GainArmorEffect, GenerateCardEffect, HealAllFriendlyCharactersEffect, HealEffect,
-                              DrawPerDamagedFriendlyMinionEffect, GrantChargeEffect,
+                              DrawPerDamagedFriendlyMinionEffect, GrantChargeEffect, GrantWindfuryEffect,
                               ModifyManaEffect, ModifyWeaponEffect, SetHealthEffect,
                               MultiplyHealthEffect, SetAttackEffect, StealMinionEffect,
                               CopyRandomHandCardEffect, ReturnAllMinionsEffect, ReturnToHandEffect,
@@ -232,7 +232,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [BuffEffect(player_id, "minion", minion.instance_id, health=2)
                 for minion in state.player(player_id).board if minion.tribe == "TOTEM"]
     if definition.effect_id == "windfury":
-        return [BuffEffect(target.player_id, "minion", target.entity_id, status="windfury")]
+        return [GrantWindfuryEffect(target.player_id, target.entity_id)]
     if definition.effect_id == "dread_infernal":
         return [DamageAllOtherCharactersEffect(player_id, card.instance_id, 1)]
     if definition.effect_id == "divine_spirit":

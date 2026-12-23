@@ -201,7 +201,8 @@ class GameEngine:
                 target.can_attack = False
                 stream.append(Event("frozen", target_player_id=enemy.player_id, target_id=target.instance_id))
             events = [f"{attacker.name} 與 {target.name} 互相造成傷害"]
-        attacker.attacks_remaining = max(0, attacker.attacks_remaining - 1)
+        attacker.attacks_made += 1
+        attacker.attacks_remaining = max(0, attacker.attack_limit - attacker.attacks_made)
         attacker.can_attack = attacker.attacks_remaining > 0
         return events
 
@@ -304,13 +305,14 @@ class GameEngine:
             stream.append(Event("overload_locked", target_player_id=player_id, amount=player.overload_locked))
         draw_events = self._resolve(state, [DrawEffect(player_id)], stream)
         for minion in player.board:
+            minion.attacks_made = 0
             if "frozen" in minion.statuses:
                 minion.statuses.remove("frozen")
                 minion.can_attack = False
                 minion.attacks_remaining = 0
             else:
                 minion.can_attack = True
-                minion.attacks_remaining = 2 if "windfury" in minion.statuses else 1
+                minion.attacks_remaining = minion.attack_limit
         return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, draw_events)
 
     def _hero_power(self, state: GameState, effects: list[Effect], stream: list[Event]) -> list[str]:

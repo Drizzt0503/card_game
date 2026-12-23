@@ -155,3 +155,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 血之小鬼：初代 1 Mana 0/1 惡魔、潛行；結束自己回合時隨機強化另一個存活友方手下 +1 生命，而非持續 Aura。目標只在效果執行時使用對局 seed RNG 選擇。回合結束事件由 EffectResolver 傳給 TriggerEngine，能組合其他結束回合效果。[官方卡牌](https://hearthstone.blizzard.com/en-us/cards/469-blood-imp/)。
 
 - 治療圖騰：己方回合結束時恢復所有友方手下（包含圖騰自己）1 生命，不治療英雄。沿用群體治療及北郡教士事件；若結束回合觸發抽牌造成致死疲勞，不再啟動下回合。[官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/764-healing-totem/)。
+
+- 風怒：每回合最多兩次攻擊；已攻擊一次可立即增加一次機會，重複賦予不重置已用次數，不解除召喚疲勞或凍結。可指定任一手下，衝鋒也不會重置已用攻擊次數。CoreMinion.attacks_made 公開已用次數。[官方風怒](https://hearthstone.blizzard.com/en-us/cards/51)。

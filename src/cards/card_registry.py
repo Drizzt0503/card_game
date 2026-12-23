@@ -239,7 +239,7 @@ CARD_DEFINITIONS = [
     CardDefinition("totemic_might", "圖騰之力", 0, 0, 0, card_class="SHAMAN", card_type="SPELL",
                    effect_id="totemic_might", description_zh="使你的圖騰獲得 +2 生命值。", description_en="Give your Totems +2 Health."),
     CardDefinition("windfury", "風怒", 2, 0, 0, card_class="SHAMAN", card_type="SPELL",
-                   effect_id="windfury", target_rule="friendly_minion", description_zh="使一個手下獲得風怒。", description_en="Give a minion Windfury."),
+                   effect_id="windfury", target_rule="any_minion", description_zh="使一個手下獲得風怒。", description_en="Give a minion Windfury."),
     CardDefinition("flametongue_totem", "火舌圖騰", 2, 0, 3, tribe="TOTEM", card_class="SHAMAN", aura_ids=("buff_adjacent_attack",), description_zh="相鄰手下獲得 +2 攻擊力。", description_en="Adjacent minions have +2 Attack."),
     CardDefinition("corruption", "腐蝕術", 1, 0, 0, card_class="WARLOCK", card_type="SPELL",
                    effect_id="corruption",

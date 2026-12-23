@@ -42,7 +42,7 @@ class SummonEffect(Effect):
             "grant_small_minion_charge" in m.aura_ids and minion.attack <= 3
             for m in player.board
         )
-        minion.attacks_remaining = 2 if "windfury" in minion.statuses else 1
+        minion.attacks_remaining = minion.attack_limit
         player.board.append(minion)
         state.note_entity_id(minion.instance_id)
         return [Event(
@@ -368,9 +368,29 @@ class GrantChargeEffect(Effect):
         if minion is None:
             return []
         minion.statuses.add("charge")
-        minion.can_attack = True
-        minion.attacks_remaining = 2 if "windfury" in minion.statuses else 1
+        minion.attacks_remaining = max(0, minion.attack_limit - minion.attacks_made)
+        minion.can_attack = (minion.attacks_remaining > 0 and "frozen" not in minion.statuses)
         return [Event("charge_granted", target_player_id=self.player_id,
+                      target_id=self.target_id)]
+
+
+class GrantWindfuryEffect(Effect):
+    def __init__(self, player_id: int, target_id: int):
+        self.player_id = player_id
+        self.target_id = target_id
+
+    def apply(self, state: GameState) -> list[Event]:
+        minion = next((m for m in state.player(self.player_id).board
+                       if m.instance_id == self.target_id), None)
+        if minion is None or not minion.alive or "windfury" in minion.statuses:
+            return []
+        was_ready = minion.can_attack or minion.attacks_made > 0
+        minion.statuses.add("windfury")
+        minion.attacks_remaining = max(0, minion.attack_limit - minion.attacks_made)
+        if self.player_id == state.current_player_id:
+            minion.can_attack = (was_ready and minion.attacks_remaining > 0
+                                 and "frozen" not in minion.statuses)
+        return [Event("windfury_granted", target_player_id=self.player_id,
                       target_id=self.target_id)]
 
 
