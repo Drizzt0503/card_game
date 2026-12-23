@@ -32,6 +32,9 @@
 - 每回合開始時增加 1 點最大 Mana，並補滿當前 Mana。
 - 出牌與英雄技能會消耗 Mana。
 - 幸運幣會在本回合增加 1 點 Mana。
+- 初代 Innervate 在本回合增加 2 點 Mana；可用 Mana 最多 10。
+- Wild Growth 增加一個空水晶而不補充可用 Mana。在最大 Mana 已為 10 時，改為獲得 0 費、抽一張牌的 Excess Mana。
+- 參考 [Blizzard 2017 更新](https://hearthstone.blizzard.com/en-gb/news/21029448/upcoming-balance-changes-update-91-9-5-2017)、[Wild Growth](https://hearthstone.blizzard.com/en-gb/cards/1124-wild-growth?set=wild)、[Excess Mana](https://hearthstone.blizzard.com/en-us/cards/1725-excess-mana/)。
 
 ## 手牌
 

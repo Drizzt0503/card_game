@@ -1,5 +1,6 @@
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
+from ..domain.player_state import MAX_MANA
 from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               DamageAllOtherCharactersEffect,
                               DamageAllMinionsEffect, DamageOtherEnemyCharactersEffect,
@@ -7,7 +8,7 @@ from ..effects.effect import (BuffEffect, DamageAllCharactersEffect,
                               DamageThenDrawIfKilledEffect, DestroyEffect, DestroyWeaponEffect,
                               DiscardRandomEffect, DrawEffect, EquipWeaponEffect, FreezeAllEnemyMinionsEffect,
                               FreezeEffect, RandomChoiceEffect, RandomEnemyDamageEffect,
-                              GainArmorEffect, HealAllFriendlyCharactersEffect, HealEffect,
+                              GainArmorEffect, GenerateCardEffect, HealAllFriendlyCharactersEffect, HealEffect,
                               DrawPerDamagedFriendlyMinionEffect, GrantChargeEffect,
                               ModifyManaEffect, ModifyWeaponEffect, SetHealthEffect,
                               MultiplyHealthEffect, SetAttackEffect, StealMinionEffect,
@@ -63,9 +64,13 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
             SummonEffect(player_id, make_token("mirror_image", base_id + 1)),
         ]
     if definition.effect_id == "innervate":
-        return [ModifyManaEffect(player_id, 1)]
+        return [ModifyManaEffect(player_id, 2)]
     if definition.effect_id == "wild_growth":
+        if state.player(player_id).max_mana >= MAX_MANA:
+            return [GenerateCardEffect(player_id, make_token("excess_mana", _next_entity_id(state)))]
         return [ModifyManaEffect(player_id, 1, maximum=True)]
+    if definition.effect_id == "excess_mana":
+        return [DrawEffect(player_id)]
     if definition.effect_id == "healing_touch":
         return [HealEffect(target.player_id, 8, target.kind.value, target.entity_id)]
     if definition.effect_id == "claw":
@@ -279,6 +284,7 @@ def _next_entity_id(state: GameState) -> int:
     ids = []
     for player in state.players:
         ids.extend(card.instance_id for card in player.hand.cards)
+        ids.extend(card.instance_id for card in player.deck.cards)
         ids.extend(minion.instance_id for minion in player.board)
     return max(ids, default=10000) + 1
 

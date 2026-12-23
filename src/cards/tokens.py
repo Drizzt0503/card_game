@@ -2,6 +2,11 @@ from ..domain.card import CardDefinition, CardInstance
 
 
 TOKEN_DEFINITIONS = {
+    "excess_mana": CardDefinition(
+        "excess_mana", "Excess Mana", 0, 0, 0,
+        card_class="DRUID", rarity="TOKEN", card_type="SPELL", collectible=False,
+        effect_id="excess_mana", description_zh="抽一張牌。", description_en="Draw a card.",
+    ),
     "healing_totem": CardDefinition(
         "healing_totem", "Healing Totem", 1, 0, 2,
         card_class="SHAMAN", rarity="TOKEN", collectible=False,

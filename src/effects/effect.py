@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
 from ..domain.minion import Minion
+from ..domain.player_state import MAX_MANA
 from ..domain.weapon import Weapon
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
@@ -633,11 +634,28 @@ class ModifyManaEffect(Effect):
     def apply(self, state: GameState) -> list[Event]:
         player = state.player(self.player_id)
         if self.maximum:
-            player.max_mana = min(10, player.max_mana + self.amount)
-            player.mana = min(player.max_mana, player.mana + self.amount)
+            before = player.max_mana
+            # Empty crystals increase capacity, not available mana this turn.
+            player.max_mana = max(0, min(MAX_MANA, player.max_mana + self.amount))
+            amount = player.max_mana - before
         else:
-            player.mana += self.amount
-        return [Event("mana_modified", target_player_id=self.player_id, amount=self.amount)]
+            before = player.mana
+            player.mana = max(0, min(MAX_MANA, player.mana + self.amount))
+            amount = player.mana - before
+        return [Event("mana_modified", target_player_id=self.player_id, amount=amount,
+                      data={"maximum": self.maximum})]
+
+
+class GenerateCardEffect(Effect):
+    def __init__(self, player_id: int, card: CardInstance):
+        self.player_id = player_id
+        self.card = card
+
+    def apply(self, state: GameState) -> list[Event]:
+        received = state.player(self.player_id).hand.add(self.card)
+        return [Event("card_generated" if received else "card_burned",
+                      target_player_id=self.player_id, card_id=self.card.card_id,
+                      data={"reason": "generate"})]
 
 
 class DestroyEffect(Effect):

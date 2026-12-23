@@ -59,12 +59,12 @@ _PUBLIC_EVENTS = frozenset({
     "freeze_all_enemy_minions", "minion_transformed", "buffed", "mana_modified",
     "destroyed", "health_set",
 })
-_PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_burned", "card_discarded"})
+_PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
 _PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died", "coin_granted"})
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
-    "weapon_id", "reason", "temporary", "winner_id",
+    "weapon_id", "reason", "temporary", "winner_id", "maximum",
 })
 
 

@@ -6,6 +6,9 @@ from .hero import Hero
 from .minion import Minion
 
 
+MAX_MANA = 10
+
+
 @dataclass
 class PlayerState:
     player_id: int

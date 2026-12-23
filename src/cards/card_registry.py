@@ -70,7 +70,7 @@ CARD_DEFINITIONS = [
         description_zh="召喚兩個 0/2 並具有嘲諷的幻象。", description_en="Summon two 0/2 minions with Taunt.",
     ),
     CardDefinition("innervate", "啟動", 0, 0, 0, card_class="DRUID", card_type="SPELL",
-                   effect_id="innervate", description_zh="本回合獲得 1 點 Mana。", description_en="Gain 1 Mana this turn."),
+                   effect_id="innervate", description_zh="本回合獲得 2 點 Mana。", description_en="Gain 2 Mana this turn."),
     CardDefinition("wild_growth", "野性成長", 2, 0, 0, card_class="DRUID", card_type="SPELL",
                    effect_id="wild_growth", description_zh="獲得一個空的 Mana 水晶。", description_en="Gain an empty Mana Crystal."),
     CardDefinition("healing_touch", "治療之觸", 3, 0, 0, card_class="DRUID", card_type="SPELL",
