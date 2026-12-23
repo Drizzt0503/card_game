@@ -187,6 +187,12 @@ class GameEngine:
             stream.append(Event("overload_queued", source_player_id=player.player_id,
                                 amount=card.definition.overload))
         pre_effects = self.effect_resolver.trigger_engine.process(state, play_event)
+        # Reserve the actual played minion on the board before card-play
+        # summons such as Illidan, then run its Battlecry. The new minion
+        # cannot trigger its own card-play event.
+        if card.definition.card_type == "MINION" and effects:
+            effect_events.extend(self._resolve(state, effects[:1], stream))
+            effects = effects[1:]
         effect_events.extend(self._resolve(state, pre_effects, stream))
         effect_events.extend(self._resolve(state, effects, stream))
         if card.definition.card_type == "SPELL":

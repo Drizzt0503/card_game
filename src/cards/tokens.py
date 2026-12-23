@@ -102,6 +102,8 @@ TOKEN_DEFINITIONS = {
     "devilsaur": CardDefinition("devilsaur","魔暴龍",5,5,5,tribe="BEAST",rarity="TOKEN",collectible=False),
     "squirrel": CardDefinition("squirrel","松鼠",1,1,1,tribe="BEAST",rarity="TOKEN",collectible=False),
 
+    "flame_of_azzinoth": CardDefinition("flame_of_azzinoth","埃辛諾斯之焰",1,2,1,rarity="TOKEN",collectible=False),
+
 }
 
 

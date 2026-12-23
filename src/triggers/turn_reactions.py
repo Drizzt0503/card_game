@@ -1,9 +1,11 @@
 """Turn-boundary reactions in original summon order."""
 from ..domain.game_state import GameState
+from ..domain.card import CardInstance
+from ..effects.minion_copy import minion_definition
 from ..effects.composite import CompositeEffect, LivingSourceEffect
 from ..effects.random_target import RandomEnemyDamageEffect
 from ..effects.effect import (BuffEffect, DamageAllOtherCharactersEffect, DamageEffect, DestroyEffect, DrawEffect, Effect, HealEffect, HealAllFriendlyMinionsEffect,
-                              RandomOtherFriendlyHealthBuffEffect, SummonTokenEffect)
+                              RandomOtherFriendlyHealthBuffEffect, SummonEffect, SummonTokenEffect)
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -28,6 +30,8 @@ def end_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
             add(RandomOtherFriendlyHealthBuffEffect(owner, minion.instance_id, 1, rng, attack=True))
         if "end_turn_heal_friendly_minions" in triggers:
             add(HealAllFriendlyMinionsEffect(owner, 1, source_id=minion.instance_id))
+        if "end_turn_buff_if_secret" in triggers and state.player(owner).secrets:
+            add(SecretDependentBuffEffect(owner, minion.instance_id))
         if "end_turn_draw" in triggers:
             add(DrawEffect(owner))
         if "end_turn_summon_gnoll" in triggers:
@@ -89,6 +93,8 @@ def start_turn_reactions(state: GameState, event: Event, rng) -> list[Effect]:
             add(RandomDamagedFriendlyHealEffect(owner, rng))
         if "start_turn_chance_draw" in triggers:
             add(ChanceDrawEffect(owner, rng))
+        if "start_turn_swap_minion" in triggers and any(c.definition.card_type == "MINION" for c in state.player(owner).hand.cards):
+            add(AlarmSwapEffect(owner, minion.instance_id, rng))
         if "start_turn_destroy_all" in triggers:
             add(DestroyAllMinionsEffect())
     return effects
@@ -113,3 +119,34 @@ class ImpMasterSummonEffect(Effect):
 
     def apply(self, state):
         return SummonTokenEffect(self.reaction.owner, "imp").apply(state) if self.reaction.triggered else []
+
+class SecretDependentBuffEffect(Effect):
+    def __init__(self, owner, source_id):
+        self.owner, self.source_id = owner, source_id
+
+    def apply(self, state):
+        if not state.player(self.owner).secrets:
+            return []
+        return BuffEffect(self.owner, "minion", self.source_id, attack=2, health=2).apply(state)
+
+
+class AlarmSwapEffect(Effect):
+    def __init__(self, owner, source_id, rng):
+        self.owner, self.source_id, self.rng = owner, source_id, rng
+
+    def apply(self, state):
+        p = state.player(self.owner)
+        index = next((i for i,m in enumerate(p.board) if m.instance_id == self.source_id and m.alive), None)
+        candidates = [i for i,c in enumerate(p.hand.cards) if c.definition.card_type == "MINION"]
+        if index is None or not candidates:
+            return []
+        bot = p.board[index]
+        definition = minion_definition(bot.card_id)
+        if definition is None:
+            return []
+        coming = p.hand.remove(self.rng.choice(candidates))
+        p.board.pop(index)
+        p.hand.add(CardInstance(bot.instance_id, definition))
+        events = [Event("minion_returned",target_player_id=self.owner,target_id=bot.instance_id)]
+        events.extend(SummonEffect(self.owner,coming,index).apply(state))
+        return events

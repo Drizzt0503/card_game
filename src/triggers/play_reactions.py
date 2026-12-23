@@ -1,5 +1,6 @@
 """Pre-resolution card-play listeners; never infer casts from summoned tokens."""
 from ..domain.game_state import GameState
+from ..effects.composite import LivingSourceEffect
 from ..effects.effect import BuffEffect, DamageAllMinionsEffect, DrawEffect, Effect, GenerateCardEffect, SummonTokenEffect
 from ..events.event import Event
 
@@ -31,6 +32,9 @@ def play_reactions(state: GameState, event: Event) -> list[Effect]:
                     effects.append(GenerateCardEffect(1-event.source_player_id, definition))
             if not own_play:
                 continue
+            if "summon_flame_on_card_play" in triggers:
+                effects.append(LivingSourceEffect(player.player_id, minion.instance_id,
+                    SummonTokenEffect(player.player_id, "flame_of_azzinoth", minion.instance_id)))
             if "buff_on_friendly_card_play" in triggers:
                 effects.append(BuffEffect(*target, attack=1, health=1))
             if has_overload and "buff_on_overload_play" in triggers:

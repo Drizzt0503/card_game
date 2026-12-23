@@ -8596,5 +8596,83 @@
         "target_rule": "no_target"
       }
     ]
+  },
+  {
+    "card_id": "alarm_o_bot",
+    "name": "警報機器人",
+    "cost": 3,
+    "attack": 0,
+    "health": 3,
+    "tribe": "MECHANICAL",
+    "card_class": "NEUTRAL",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "回合開始時，和手中隨機手下交換。",
+    "description_en": "At the start of your turn, swap with a random minion in hand.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "start_turn_swap_minion"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "ethereal_arcanist",
+    "name": "以太秘法師",
+    "cost": 4,
+    "attack": 3,
+    "health": 3,
+    "tribe": null,
+    "card_class": "MAGE",
+    "rarity": "RARE",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "自己的回合結束時若控制秘密，獲得 +2/+2。",
+    "description_en": "At your turn end, gain +2/+2 if you control a Secret.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "end_turn_buff_if_secret"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
+  },
+  {
+    "card_id": "illidan_stormrage",
+    "name": "伊利丹‧怒風",
+    "cost": 6,
+    "attack": 7,
+    "health": 5,
+    "tribe": "DEMON",
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "每當你打出一張牌，召喚一個 2/1 埃辛諾斯之焰。",
+    "description_en": "Whenever you play a card, summon a 2/1 Flame of Azzinoth.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [
+      "summon_flame_on_card_play"
+    ],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]
