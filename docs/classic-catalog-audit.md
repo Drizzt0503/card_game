@@ -188,3 +188,12 @@ python -B -m tools.audit_playability --seed 7
 ```
 
 440 個 runtime 定義（383 registry 含幸運幣 + 57 Token），每個抉擇模式各取代表性的合法行動，以隔離合成牌局測試，全部可執行。包括同名的法術與召喚 Token 分開測試。驗證 Mana、手牌/場地/秘密區容量、生命、武器耐久與 entity ID 唯一性；這不是完整卡牌交互組合的數學證明。
+
+## 召喚物資料核對
+
+```sh
+curl -fL https://api.hearthstonejson.com/v1/77662/enUS/cards.json -o /tmp/classic-all-77662.json
+python -B -m tools.audit_classic_tokens /tmp/classic-all-77662.json
+```
+
+57 個 Token 均對應明確參考 ID；優先 VANILLA 記錄，少數不具 VAN 版本的 Token 使用該版原 ID。核對成本、攻血、職業、種族、種類、Spell Damage、基本關鍵字，靜態比對零差異。修正魚人斥候（不是 2/1 魚人劫掠者）、0 費鏡像／綿羊／青蛙及夢境牌職業標記。2014 年的虛無之影會在回合末死亡，2015 年才移除該效果。

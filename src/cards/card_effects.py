@@ -118,8 +118,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(target, 3, player_id),
                 FreezeEffect(target.player_id, target.entity_id, target.kind.value)]
     if definition.effect_id == "mirror_image":
-        return [SummonTokenEffect(player_id, "mirror_image"),
-                SummonTokenEffect(player_id, "mirror_image")]
+        return [SummonTokenEffect(player_id, "mirror_image_token"),
+                SummonTokenEffect(player_id, "mirror_image_token")]
     if definition.effect_id == "innervate":
         return [ModifyManaEffect(player_id, 2)]
     if definition.effect_id == "wild_growth":
@@ -188,7 +188,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
         return [_damage_from_target(TargetRef(TargetKind.HERO, 1 - player_id), 3, player_id,
                                     spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "murloc_tidehunter":
-        return [SummonTokenEffect(player_id, "murloc_raider", card.instance_id)]
+        return [SummonTokenEffect(player_id, "murloc_scout", card.instance_id)]
     if definition.effect_id == "razorfen_hunter":
         return [SummonTokenEffect(player_id, "boar", card.instance_id)]
     if definition.effect_id == "shattered_sun_cleric":

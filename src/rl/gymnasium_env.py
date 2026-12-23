@@ -9,7 +9,7 @@ import numpy as np
 
 from ..core import GameConfig
 from .action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
-from .observation_codec import OBSERVATION_VERSION
+from .observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
 from .numpy_observation import as_arrays,observation_space
 from .player_environment import PlayerGameEnv
 
@@ -55,7 +55,7 @@ class HearthstoneGymEnv(gym.Env):
         return self._view()["action_mask"].astype(bool)
 
     def _info(self,opponent_actions):
-        return {"observation_version":OBSERVATION_VERSION,"action_space_version":ACTION_SPACE_VERSION,
+        return {"observation_version":OBSERVATION_VERSION,"vocabulary_revision":VOCABULARY_REVISION,"action_space_version":ACTION_SPACE_VERSION,
                 "player_id":self.player_id,"engine_actions":self._engine_actions,
                 "learner_actions":self._learner_actions,"opponent_actions":opponent_actions}
 

@@ -1,7 +1,10 @@
 """Frozen v1 observation vocabulary. Never reorder or remove existing IDs.
 
-Index 0 = padding; index 1 = unknown. New schemas must be versioned.
+Index 0 = padding; index 1 = unknown. Card IDs append only; schema changes are versioned.
+Vocabulary revision 2 adds corrected distinct token IDs without shifting earlier entries.
 """
+
+VOCABULARY_REVISION=2
 
 CARD_IDS = (
     '<PAD>',
@@ -449,6 +452,8 @@ CARD_IDS = (
     'youthful_brewmaster',
     'ysera',
     'ysera_awakens',
+    'mirror_image_token',
+    'murloc_scout',
 )
 
 STATUS_TAGS = (

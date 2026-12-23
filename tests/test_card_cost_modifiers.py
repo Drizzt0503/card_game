@@ -83,10 +83,10 @@ class CardCostModifierTests(unittest.TestCase):
         engine = GameEngine()
         engine.apply_action(state, PlayCardAction(0))
         state.current_player_id = 1
-        minion = Minion.from_card(make_token("mirror_image", 2), can_attack=True)
+        minion = Minion.from_card(make_token("mirror_image_token", 2), can_attack=True)
         minion.attack = 1
         state.current_player.board.append(minion)
         self.assertEqual(state_snapshot(state).players[1].board[0].card.card_type, "MINION")
         engine.apply_action(state, AttackAction(0, "hero"))
         bounced = state.current_player.hand.cards[0]
-        self.assertEqual((bounced.definition.card_type, bounced.cost), ("MINION", 3))
+        self.assertEqual((bounced.definition.card_type, bounced.cost), ("MINION", 2))

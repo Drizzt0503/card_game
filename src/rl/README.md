@@ -330,3 +330,5 @@ while True:
 GameCore 的公開 State snapshot、合法行動，以及 PlayerGameEnv 的玩家視角、Action ID/Mask、固定 Observation 均在同一 accepted action 之間重用 immutable 結果；成功執行動作或 reset 時清除。非法行動不修改狀態，也不使快取失效。
 
 同一雲端環境的單輪 A/B：18 場同 seed（31–48）、1,903 個 Action、逐步檢查合法列表／Mask／codec，10.665 秒 → 2.995 秒（約 3.56 倍吞吐，單次測量）。全部完賽，三組同 seed 的逐步 action/event trace 完全一致。測量包含驗證及 Python 介面開銷，未執行模型訓練。
+
+Vocabulary revision 2 在原 ID 表尾端新增 `mirror_image_token` 與 `murloc_scout`，解決早期可收集牌和 Token 共用 ID 的問題；原有 ID 全部不移動。Observation shape 和 Action Space 不變。使用類別 embedding 時記錄 `VOCABULARY_REVISION` 並確認 vocabulary 長度。

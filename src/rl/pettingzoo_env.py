@@ -9,7 +9,7 @@ from pettingzoo import AECEnv
 
 from ..core import GameConfig
 from .action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
-from .observation_codec import OBSERVATION_VERSION
+from .observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
 from .player_environment import PlayerGameEnv
 
 
@@ -45,7 +45,7 @@ class HearthstoneAECEnv(AECEnv):
         self._cumulative_rewards={a:0.0 for a in self.agents}
         self.terminations={a:False for a in self.agents}
         self.truncations={a:False for a in self.agents}
-        self.infos={a:{"observation_version":OBSERVATION_VERSION,"action_space_version":ACTION_SPACE_VERSION} for a in self.agents}
+        self.infos={a:{"observation_version":OBSERVATION_VERSION,"vocabulary_revision":VOCABULARY_REVISION,"action_space_version":ACTION_SPACE_VERSION} for a in self.agents}
         if seed is not None:
             for i,name in enumerate(self.possible_agents):
                 self._action_spaces[name].seed(seed+i)

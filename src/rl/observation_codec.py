@@ -9,7 +9,7 @@ from collections.abc import Sequence
 
 from .observation import PlayerObservation
 from .action_codec import ACTION_SPACE_SIZE
-from .vocabulary_v1 import CARD_IDS,POWER_IDS,STATUS_TAGS,AURA_TAGS,TRIGGER_TAGS,ATTACK_TRIGGER_TAGS
+from .vocabulary_v1 import VOCABULARY_REVISION,CARD_IDS,POWER_IDS,STATUS_TAGS,AURA_TAGS,TRIGGER_TAGS,ATTACK_TRIGGER_TAGS
 from ..heroes.hero_powers import hero_power_for
 
 

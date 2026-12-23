@@ -78,7 +78,7 @@ CARD_DEFINITIONS = [
     CardDefinition("kobold_geomancer", "狗頭人地卜師", 2, 2, 2, spell_power=1),
     CardDefinition("lord_of_the_arena", "競技場之王", 6, 6, 5, initial_statuses=("taunt",)),
     CardDefinition("magma_rager", "熔岩暴怒者", 3, 5, 1),
-    CardDefinition("murloc_raider", "魚人斥候", 1, 2, 1, tribe="MURLOC"),
+    CardDefinition("murloc_raider", "魚人劫掠者", 1, 2, 1, tribe="MURLOC"),
     CardDefinition("murloc_tidehunter", "魚人海潮術士", 2, 2, 1, tribe="MURLOC", effect_id="murloc_tidehunter", description_zh="戰吼：召喚一個 1/1 魚人斥候。", description_en="Battlecry: Summon a 1/1 Murloc Scout."),
     CardDefinition("nightblade", "夜刃刺客", 5, 4, 4, effect_id="nightblade", description_zh="戰吼：對敵方英雄造成 3 點傷害。", description_en="Battlecry: Deal 3 damage to the enemy hero."),
     CardDefinition("novice_engineer", "見習工程師", 2, 1, 1, effect_id="novice_engineer", description_zh="戰吼：抽一張牌。", description_en="Battlecry: Draw a card."),

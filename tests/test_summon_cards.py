@@ -11,7 +11,7 @@ from test_adjacent_battlecries import card, fixture
 class SummonCardsTests(unittest.TestCase):
     def test_battlecry_position(self):
         for name, token in (("silver_hand_knight", "squire"), ("razorfen_hunter", "boar"),
-                            ("murloc_tidehunter", "murloc_raider"), ("dragonling_mechanic", "mechanical_dragonling")):
+                            ("murloc_tidehunter", "murloc_scout"), ("dragonling_mechanic", "mechanical_dragonling")):
             state = fixture(name)
             GameEngine().apply_action(state, PlayCardAction(0, position=1))
             self.assertEqual([m.card_id for m in state.current_player.board], ["wisp", name, token, "wisp"])

@@ -70,7 +70,7 @@ class EntityIdentityTests(unittest.TestCase):
                 CardInstance(100+i, CARD_REGISTRY["bloodfen_raptor"]),
             ))
         before = copy.deepcopy(state)
-        self.assertEqual(SummonTokenEffect(0, "mirror_image").apply(state), [])
+        self.assertEqual(SummonTokenEffect(0, "mirror_image_token").apply(state), [])
         self.assertEqual(state, before)
 
     def test_deck_and_opening_coin_unique_and_seed_reproducible(self):

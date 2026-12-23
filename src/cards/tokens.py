@@ -31,8 +31,8 @@ TOKEN_DEFINITIONS = {
         "silver_hand_recruit", "Silver Hand Recruit", 1, 1, 1,
         card_class="PALADIN", rarity="TOKEN", collectible=False,
     ),
-    "mirror_image": CardDefinition(
-        "mirror_image", "Mirror Image", 1, 0, 2,
+    "mirror_image_token": CardDefinition(
+        "mirror_image_token", "Mirror Image", 0, 0, 2,
         card_class="MAGE", rarity="TOKEN", collectible=False,
         description_zh="嘲諷。", description_en="Taunt.", initial_statuses=("taunt",),
     ),
@@ -41,10 +41,10 @@ TOKEN_DEFINITIONS = {
     ),
     "mechanical_dragonling": CardDefinition(
         "mechanical_dragonling", "機械幼龍", 1, 2, 1,
-        tribe="MECH", rarity="TOKEN", collectible=False,
+        tribe="MECHANICAL", rarity="TOKEN", collectible=False,
     ),
-    "murloc_raider": CardDefinition(
-        "murloc_raider", "魚人斥候", 1, 2, 1,
+    "murloc_scout": CardDefinition(
+        "murloc_scout", "魚人斥候", 0, 1, 1,
         tribe="MURLOC", card_class="NEUTRAL", rarity="TOKEN", collectible=False,
     ),
     "spirit_wolf": CardDefinition(
@@ -53,17 +53,17 @@ TOKEN_DEFINITIONS = {
         description_en="Taunt.", initial_statuses=("taunt",),
     ),
     "sheep": CardDefinition(
-        "sheep", "綿羊", 1, 1, 1, rarity="TOKEN", collectible=False,
+        "sheep", "綿羊", 0, 1, 1, tribe="BEAST", rarity="TOKEN", collectible=False,
     ),
-    "huffer": CardDefinition("huffer", "呼呼", 3, 4, 2, tribe="BEAST", rarity="TOKEN", collectible=False,
+    "huffer": CardDefinition("huffer", "呼呼", 3, 4, 2, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False,
                              description_zh="衝鋒。", description_en="Charge.", initial_statuses=("charge",)),
-    "misha": CardDefinition("misha", "米莎", 3, 4, 4, tribe="BEAST", rarity="TOKEN", collectible=False,
+    "misha": CardDefinition("misha", "米莎", 3, 4, 4, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False,
                             description_zh="嘲諷。", description_en="Taunt.", initial_statuses=("taunt",)),
-    "leokk": CardDefinition("leokk", "雷歐克", 3, 2, 4, tribe="BEAST", rarity="TOKEN", collectible=False,
+    "leokk": CardDefinition("leokk", "雷歐克", 3, 2, 4, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False,
                             aura_ids=("buff_other_minions_attack",),
                             description_zh="你的其他手下獲得 +1 攻擊力。", description_en="Your other minions have +1 Attack."),
     "frog": CardDefinition(
-        "frog", "青蛙", 1, 0, 1, tribe="BEAST", card_class="SHAMAN",
+        "frog", "青蛙", 0, 0, 1, tribe="BEAST",
         rarity="TOKEN", collectible=False, initial_statuses=("taunt",),
         description_zh="嘲諷。", description_en="Taunt.",
     ),
@@ -79,7 +79,7 @@ TOKEN_DEFINITIONS = {
     "imp": CardDefinition("imp", "小鬼", 1, 1, 1, tribe="DEMON", rarity="TOKEN", collectible=False),
     "spellbender_token": CardDefinition("spellbender_token", "法術扭曲者", 0, 1, 3, card_class="MAGE", rarity="TOKEN", collectible=False),
     "worthless_imp": CardDefinition("worthless_imp", "無用的小鬼", 1, 1, 1, tribe="DEMON", card_class="WARLOCK", rarity="TOKEN", collectible=False),
-    "shadow_of_nothing": CardDefinition("shadow_of_nothing", "虛無之影", 0, 0, 1, card_class="PRIEST", rarity="TOKEN", collectible=False),
+    "shadow_of_nothing": CardDefinition("shadow_of_nothing", "虛無之影", 0, 0, 1, card_class="PRIEST", rarity="TOKEN", collectible=False, initial_statuses=("destroy_at_turn_end",)),
 
     "squire": CardDefinition("squire", "侍從", 1, 2, 2, rarity="TOKEN", collectible=False),
     "whelp": CardDefinition("whelp", "幼龍", 1, 1, 1, tribe="DRAGON", rarity="TOKEN", collectible=False),
@@ -90,7 +90,7 @@ TOKEN_DEFINITIONS = {
 
     "defias_bandit": CardDefinition("defias_bandit", "迪菲亞強盜", 1, 2, 1, card_class="ROGUE", rarity="TOKEN", collectible=False),
 
-    "forest_treant": CardDefinition("forest_treant", "樹人", 2, 2, 2, card_class="DRUID", rarity="TOKEN", collectible=False),
+    "forest_treant": CardDefinition("forest_treant", "樹人", 1, 2, 2, card_class="DRUID", rarity="TOKEN", collectible=False),
 
     "charge_treant": CardDefinition("charge_treant", "樹人", 1, 2, 2, card_class="DRUID", rarity="TOKEN", collectible=False,
                                     initial_statuses=("charge", "destroy_at_turn_end")),
@@ -110,15 +110,15 @@ TOKEN_DEFINITIONS = {
                               effect_id="bananas",target_rule="any_minion",description_zh="一個手下 +1/+1。",
                               description_en="Give a minion +1/+1."),
 
-    "laughing_sister": CardDefinition("laughing_sister","歡笑姊妹",3,3,5,rarity="TOKEN",collectible=False,
+    "laughing_sister": CardDefinition("laughing_sister","歡笑姊妹",3,3,5,card_class="DREAM",rarity="TOKEN",collectible=False,
                                      initial_statuses=("cant_be_targeted_by_spells","cant_be_targeted_by_hero_powers")),
-    "ysera_awakens": CardDefinition("ysera_awakens","伊瑟拉甦醒",2,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",
+    "ysera_awakens": CardDefinition("ysera_awakens","伊瑟拉甦醒",2,0,0,card_class="DREAM",rarity="TOKEN",collectible=False,card_type="SPELL",
                                     effect_id="ysera_awakens",description_zh="除伊瑟拉外所有角色受到 5 傷害。",
                                     description_en="Deal 5 damage to all characters except Ysera."),
-    "emerald_drake": CardDefinition("emerald_drake","翡翠幼龍",4,7,6,tribe="DRAGON",rarity="TOKEN",collectible=False),
-    "dream": CardDefinition("dream","夢境",0,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",effect_id="dream",
+    "emerald_drake": CardDefinition("emerald_drake","翡翠幼龍",4,7,6,tribe="DRAGON",card_class="DREAM",rarity="TOKEN",collectible=False),
+    "dream": CardDefinition("dream","夢境",0,0,0,card_class="DREAM",rarity="TOKEN",collectible=False,card_type="SPELL",effect_id="dream",
                             target_rule="any_minion",description_zh="將手下返回手牌。",description_en="Return a minion to hand."),
-    "nightmare": CardDefinition("nightmare","夢魘",0,0,0,rarity="TOKEN",collectible=False,card_type="SPELL",effect_id="nightmare",
+    "nightmare": CardDefinition("nightmare","夢魘",0,0,0,card_class="DREAM",rarity="TOKEN",collectible=False,card_type="SPELL",effect_id="nightmare",
                                 target_rule="any_minion",description_zh="手下 +5/+5，於你的下回合開始時死亡。",
                                 description_en="Give a minion +5/+5; destroy it at the start of your next turn."),
 
