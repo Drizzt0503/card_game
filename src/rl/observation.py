@@ -51,7 +51,7 @@ class VisibleEvent:
 _PUBLIC_EVENTS = frozenset({
     "attack_declared", "card_played", "minion_summoned", "minion_died",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
-    "damage_dealt", "damage_all_characters", "damage_all_other_characters",
+    "damage_dealt", "divine_shield_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "fatigue_damage",
     "hero_died", "game_over", "healed", "heal_all_friendly_characters",
     "armor_gained", "temporary_attack_gained", "temporary_attack_expired", "weapon_equipped",
@@ -66,7 +66,7 @@ _PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died"
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",
-    "weapon_id", "reason", "temporary", "winner_id", "maximum",
+    "weapon_id", "reason", "temporary", "winner_id", "maximum", "prevented",
 })
 
 

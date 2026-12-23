@@ -85,24 +85,26 @@ class DamageEffect(Effect):
             amount += sum(
                 minion.spell_power for minion in state.player(self.source_player_id).board
             )
+        if amount <= 0:
+            return []
         if self.target_kind == "hero":
-            if "divine_shield" in player.hero.statuses:
-                player.hero.statuses.remove("divine_shield")
-            else:
-                player.hero.take_damage(amount)
+            target = player.hero
         elif self.target_kind == "minion":
-            minion = next(
+            target = next(
                 (m for m in player.board if m.instance_id == self.target_id),
                 None,
             )
-            if minion is None:
+            if target is None:
                 return []
-            if "divine_shield" in minion.statuses:
-                minion.statuses.remove("divine_shield")
-            else:
-                minion.take_damage(amount)
         else:
             raise ValueError(f"Unknown damage target kind: {self.target_kind}")
+        if "divine_shield" in target.statuses:
+            target.statuses.remove("divine_shield")
+            return [Event("divine_shield_lost", source_player_id=self.source_player_id,
+                          target_player_id=self.target_player_id, source_id=self.source_id,
+                          target_id=self.target_id, amount=0,
+                          data={"target_kind": self.target_kind, "prevented": amount})]
+        target.take_damage(amount)
         return [Event(
             event_type="damage_dealt",
             source_player_id=self.source_player_id,

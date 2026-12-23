@@ -153,20 +153,24 @@ class GameEngine:
                             target_id=target.instance_id if target else None,
                             data={"source_kind": "minion", "target_kind": "minion" if target else "hero"}))
         if target is None:
-            self._resolve(state, [DamageEffect(
+            damage_events = self._resolve(state, [DamageEffect(
                 enemy.player_id,
                 attacker.attack,
                 target_kind="hero",
                 source_player_id=player.player_id,
                 source_id=attacker.instance_id,
             )], stream)
-            if "freeze_attack_target" in attacker.attack_trigger_ids:
+            if enemy.hero.alive and "freeze_attack_target" in attacker.attack_trigger_ids and any(
+                event.event_type == "damage_dealt" and event.source_id == attacker.instance_id
+                and event.target_player_id == enemy.player_id and event.target_id is None
+                for event in damage_events
+            ):
                 enemy.hero.statuses.add("frozen")
                 stream.append(Event("frozen", target_player_id=enemy.player_id))
             events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
         else:
             target_attack = target.attack
-            self._resolve(state, [
+            damage_events = self._resolve(state, [
                 DamageEffect(
                     enemy.player_id,
                     attacker.attack,
@@ -184,7 +188,10 @@ class GameEngine:
                     source_id=target.instance_id,
                 ),
             ], stream)
-            if "freeze_attack_target" in attacker.attack_trigger_ids:
+            if target.alive and "freeze_attack_target" in attacker.attack_trigger_ids and any(
+                event.event_type == "damage_dealt" and event.source_id == attacker.instance_id
+                and event.target_id == target.instance_id for event in damage_events
+            ):
                 target.statuses.add("frozen")
                 target.can_attack = False
                 stream.append(Event("frozen", target_player_id=enemy.player_id, target_id=target.instance_id))
