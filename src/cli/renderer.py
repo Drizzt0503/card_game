@@ -22,7 +22,7 @@ def format_statuses(statuses) -> str:
 def render(state: GameState) -> str:
     current = state.current_player
     enemy = state.opponent
-    hero_power = hero_power_for(current.player_class)
+    hero_power = hero_power_for(current.player_class, current.hero.hero_power_id)
     enemy_weapon = (
         f"{enemy.hero.weapon.name} {enemy.hero.weapon.effective_attack}/{enemy.hero.weapon.durability}"
         if enemy.hero.weapon else "無"

@@ -69,7 +69,7 @@ class RuleBasedAgent(AIAgent):
         ):
             return HeroAttackAction(self._hero_attack_target(state, taunts))
 
-        definition = hero_power_for(player.player_class)
+        definition = hero_power_for(player.player_class, player.hero.hero_power_id)
         if not player.hero.hero_power_used and player.mana >= definition.cost:
             target = self._hero_power_target(state, definition.target_rule)
             action = HeroPowerAction(target)
@@ -185,7 +185,7 @@ class RuleBasedAgent(AIAgent):
 
     def _hero_power_target(self, state, rule):
         legal = self.targeting.legal_targets(state, state.current_player.player_id, rule, "HERO_POWER")
-        if state.current_player.player_class == "PRIEST":
+        if hero_power_for(state.current_player.player_class, state.current_player.hero.hero_power_id).power_id == "lesser_heal":
             player = state.current_player
             friendly = [target for target in legal if target.player_id == player.player_id]
 
@@ -200,7 +200,7 @@ class RuleBasedAgent(AIAgent):
                          if target.player_id != state.current_player.player_id]
         if enemy_targets:
             enemy_minions = [target for target in enemy_targets if target.kind.value == "minion"]
-            power_damage = HERO_POWER_DAMAGE.get(hero_power_for(state.current_player.player_class).power_id, 0)
+            power_damage = HERO_POWER_DAMAGE.get(hero_power_for(state.current_player.player_class, state.current_player.hero.hero_power_id).power_id, 0)
             if enemy_minions and power_damage:
                 killable = [target for target in enemy_minions
                             if power_damage >= next(

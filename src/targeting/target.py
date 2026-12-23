@@ -134,7 +134,10 @@ class TargetingService:
                 if rule == TargetRule.ENEMY_TAUNT:
                     return "taunt" in minion.statuses
                 return minion.attack <= 2
-            return [t for t in candidates if qualifies(next(m for m in state.player(t.player_id).board if m.instance_id == t.entity_id))]
+            selected = [t for t in candidates if qualifies(next(m for m in state.player(t.player_id).board if m.instance_id == t.entity_id))]
+            if rule == TargetRule.ANY_DEMON:
+                selected.extend(TargetRef(TargetKind.HERO,p.player_id) for p in state.players if p.hero.hero_id=="lord_jaraxxus")
+            return selected
         if rule in (TargetRule.ANY_MINION_ATTACK_LE_3, TargetRule.ANY_MINION_ATTACK_GE_5,
                     TargetRule.UNDAMAGED_MINION, TargetRule.DAMAGED_MINION):
             def matches(minion):

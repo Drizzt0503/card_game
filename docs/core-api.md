@@ -463,3 +463,5 @@ PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不
 `pending_spell_returns` 暴露已公開打出的待回手法術；保留原 instance ID，結束回合後回手。被照明彈移除的秘密僅公開數量，不公開卡牌身份。
 
 武器的 `attack` 是目前有效攻擊，`base_attack` 與 `aura_attack` 分別為基礎與持續光環加成。
+
+英雄的 `hero_id`、`hero_power_id` 為公開替換資訊；None 代表原職業英雄或技能。ActionCodec 的英雄技能 ID 不變，合法目標依當前技能判斷。

@@ -172,12 +172,12 @@ def prepare_action(state: GameState, action: Action, rng: random.Random) -> Prep
         return PreparedAction(attack_target=_attack_target(state.opponent, action.target))
     if isinstance(action, HeroPowerAction):
         try:
-            definition = hero_power_for(player.player_class)
+            definition = hero_power_for(player.player_class, player.hero.hero_power_id)
             if player.hero.hero_power_used:
                 raise InvalidAction("本回合已經使用過英雄技能", "HERO_POWER_USED")
             if player.mana < definition.cost:
                 raise InvalidAction("Mana 不足", "INSUFFICIENT_MANA")
-            if definition.power_id in ("reinforce", "totemic_call") and len(player.board) >= MAX_BOARD_SIZE:
+            if definition.power_id in ("reinforce", "totemic_call", "inferno") and len(player.board) >= MAX_BOARD_SIZE:
                 raise InvalidAction("場上已經有 7 個手下", "BOARD_FULL")
             _check_target(state, action.target, definition.target_rule, "HERO_POWER")
             return PreparedAction(effects=build_effects(

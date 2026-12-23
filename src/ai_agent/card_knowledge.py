@@ -20,5 +20,5 @@ REMOVAL_WEAPONS = {
 }
 
 HERO_POWER_DAMAGE = {
-    "fireblast": 1,
+    "fireblast": 1, "mind_spike": 2, "mind_shatter": 3,
 }

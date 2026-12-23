@@ -69,7 +69,7 @@ class LegalActionGenerator:
             yield HeroAttackAction(target)
 
         try:
-            power = hero_power_for(player.player_class)
+            power = hero_power_for(player.player_class, player.hero.hero_power_id)
         except ValueError:
             pass
         else:

@@ -38,16 +38,23 @@ HERO_POWERS = {
 }
 
 
-def hero_power_for(player_class: str) -> HeroPowerDefinition:
+REPLACEMENT_POWERS = {
+    "mind_spike": HeroPowerDefinition("mind_spike","Mind Spike",2,TargetRule.ANY_CHARACTER),
+    "mind_shatter": HeroPowerDefinition("mind_shatter","Mind Shatter",2,TargetRule.ANY_CHARACTER),
+    "inferno": HeroPowerDefinition("inferno","INFERNO!",2,TargetRule.NO_TARGET),
+}
+
+
+def hero_power_for(player_class: str, override: str | None = None) -> HeroPowerDefinition:
     try:
-        return HERO_POWERS[player_class]
+        return REPLACEMENT_POWERS[override] if override is not None else HERO_POWERS[player_class]
     except KeyError:
         raise ValueError(f"No hero power for class: {player_class}") from None
 
 
 def build_effects(state: GameState, player_id: int, target: TargetRef | None, rng):
     player = state.player(player_id)
-    definition = hero_power_for(player.player_class)
+    definition = hero_power_for(player.player_class, player.hero.hero_power_id)
     if definition.target_rule != TargetRule.NO_TARGET:
         if target is None or not TargetingService().is_legal_target(
             state, player_id, definition.target_rule, target, "HERO_POWER"
@@ -61,6 +68,13 @@ def build_effects(state: GameState, player_id: int, target: TargetRef | None, rn
     if definition.power_id == "fireblast":
         return [DamageEffect(target.player_id, 1, target_kind=target.kind.value,
                              target_id=target.entity_id, source_player_id=player_id, hero_power=True)]
+    if definition.power_id in ("mind_spike","mind_shatter"):
+        return [DamageEffect(target.player_id,2 if definition.power_id=="mind_spike" else 3,
+                             target_kind=target.kind.value,target_id=target.entity_id,source_player_id=player_id,hero_power=True)]
+    if definition.power_id == "inferno":
+        if len(player.board)>=7:
+            raise ValueError("Requires room to summon an Infernal")
+        return [SummonTokenEffect(player_id,"infernal")]
     if definition.power_id == "reinforce":
         return [SummonTokenEffect(player_id, "silver_hand_recruit")]
     if definition.power_id == "lesser_heal":

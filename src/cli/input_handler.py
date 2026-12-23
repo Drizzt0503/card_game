@@ -89,7 +89,7 @@ def read_action(state):
 
 
 def read_hero_power_target(state):
-    definition = hero_power_for(state.current_player.player_class)
+    definition = hero_power_for(state.current_player.player_class, state.current_player.hero.hero_power_id)
     if definition.target_rule == TargetRule.NO_TARGET:
         return None
 

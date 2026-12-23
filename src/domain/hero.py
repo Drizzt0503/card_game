@@ -15,6 +15,8 @@ class Hero:
     attacks_made: int = 0
     is_attacking: bool = False
     ice_block_active: bool = False
+    hero_id: str | None = None
+    hero_power_id: str | None = None
 
     @property
     def attack(self) -> int:

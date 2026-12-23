@@ -203,7 +203,10 @@ class GameEngine:
                 effect_events.extend(self._finish_spell(state, player.player_id, stream))
         if card.definition.card_type == "MINION":
             played = TargetRef(TargetKind.MINION, player.player_id, card.instance_id)
-            for reaction in self.secret_engine.after_minion_play(state, played):
+            reactions = (self.secret_engine.after_jaraxxus_play(state,player.player_id)
+                         if card.card_id=="lord_jaraxxus" and any(e.event_type=="hero_replaced" for e in effect_events)
+                         else self.secret_engine.after_minion_play(state, played))
+            for reaction in reactions:
                 effect_events.extend(self._resolve(state, reaction, stream))
             result = f"{player.name} 打出 {card.name} ({card.definition.attack}/{card.definition.health})"
         elif secret:
@@ -408,7 +411,7 @@ class GameEngine:
 
     def _hero_power(self, state: GameState, effects: list[Effect], stream: list[Event]) -> list[str]:
         player = state.current_player
-        definition = hero_power_for(player.player_class)
+        definition = hero_power_for(player.player_class, player.hero.hero_power_id)
         player.mana -= definition.cost
         player.hero.hero_power_used = True
         stream.append(Event("hero_power_used", source_player_id=player.player_id,

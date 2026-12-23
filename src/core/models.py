@@ -85,6 +85,8 @@ class CoreHero:
     weapon: CoreWeapon | None
     attacks_made: int = 0
     attacks_remaining: int = 1
+    hero_id: str | None = None
+    hero_power_id: str | None = None
 
 
 @dataclass(frozen=True)

@@ -104,6 +104,8 @@ TOKEN_DEFINITIONS = {
 
     "flame_of_azzinoth": CardDefinition("flame_of_azzinoth","埃辛諾斯之焰",1,2,1,rarity="TOKEN",collectible=False),
 
+    "infernal": CardDefinition("infernal","煉獄火",6,6,6,tribe="DEMON",card_class="WARLOCK",rarity="TOKEN",collectible=False),
+
 }
 
 

@@ -5,7 +5,7 @@ import random
 
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
-from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect, SummonTokenEffect
+from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect, SummonEffect, SummonTokenEffect
 from ..effects.minion_copy import CopyMinionEffect, minion_definition
 from ..effects.death_placement import DeathSlotSummonEffect
 from ..events.event import Event
@@ -224,6 +224,15 @@ class SecretEngine:
                 yield [RevealSecretEffect(owner_id, secret), *reaction]
 
 
+    def after_jaraxxus_play(self, state, owner_id):
+        # Classic Mirror Entity produces an ordinary 3/15 minion, without
+        # repeating the hero-replacement Battlecry.
+        enemy=state.player(1-owner_id)
+        for secret in tuple(enemy.secrets):
+            if secret.card_id=="mirror_entity" and len(enemy.board)<7:
+                yield [RevealSecretEffect(enemy.player_id,secret), SummonJaraxxusCopyEffect(enemy.player_id)]
+
+
     def after_minion_play(self, state: GameState, played: TargetRef) -> Iterator[list[Effect]]:
         """Wait for the played minion's Battlecry, not each token summon."""
         owner_id = 1 - played.player_id
@@ -238,6 +247,15 @@ class SecretEngine:
                 reaction = handler(state, owner_id, secret, played)
                 if reaction:
                     yield [RevealSecretEffect(owner_id, secret), *reaction]
+
+
+class SummonJaraxxusCopyEffect(Effect):
+    def __init__(self,owner):
+        self.owner=owner
+
+    def apply(self,state):
+        from ..cards.card_registry import CARD_REGISTRY
+        return SummonEffect(self.owner,CardInstance(state.allocate_entity_id(),CARD_REGISTRY["lord_jaraxxus"])).apply(state)
 
 
 class RedemptionEffect(Effect):

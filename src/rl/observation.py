@@ -62,7 +62,7 @@ class VisibleEvent:
 _PUBLIC_EVENTS = frozenset({
     "attack_declared", "attack_cancelled", "attack_redirected", "card_played", "card_countered", "spell_redirected", "minion_summoned", "minion_died",
     "choice_opened", "choice_resolved", "secret_revealed", "secret_destroyed", "spell_return_queued", "spell_returned",
-    "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
+    "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used", "hero_replaced", "hero_power_replaced",
     "damage_floor_granted", "damage_floor_expired", "damage_dealt", "damage_prevented", "immune_granted", "immune_expired", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
     "damage_all_minions", "damage_all_enemy_minions", "damage_all_enemies", "fatigue_damage",
     "hero_died", "game_over", "healed", "heal_all_friendly_characters",
@@ -74,7 +74,7 @@ _PUBLIC_EVENTS = frozenset({
     "destroyed", "deathrattle_granted", "attack_trigger_granted", "health_set", "spell_power_granted", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
-_PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed", "spell_return_queued", "spell_returned"})
+_PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed", "hero_replaced", "spell_return_queued", "spell_returned"})
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",

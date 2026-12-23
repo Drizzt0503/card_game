@@ -1,5 +1,6 @@
 """Classic weapon or minion sacrifice and mass stat-setting spells."""
 from ..domain.card import CardDefinition
+from ..events.event import Event
 from ..effects.effect import (DamageAllEnemiesEffect, DamageAllEnemyMinionsEffect, DestroyEffect,
                               DestroyWeaponEffect, Effect, HealEffect, SetHealthEffect)
 
@@ -60,6 +61,21 @@ class EqualityEffect(Effect):
                 for event in SetHealthEffect(p.player_id, m.instance_id, 1).apply(state)]
 
 
+class SacrificeDemonEffect(Effect):
+    def __init__(self,target):
+        self.target=target
+
+    def apply(self,state):
+        t=self.target
+        if t.kind.value=="hero":
+            hero=state.player(t.player_id).hero
+            if hero.hero_id!="lord_jaraxxus":
+                return []
+            hero.hp=0
+            return [Event("destroyed",target_player_id=t.player_id,data={"target_kind":"hero"})]
+        return DestroyEffect(t.player_id,t.entity_id).apply(state)
+
+
 def register_classic_sacrifice_spells(registry):
     def blade(s, p, c, t, r):
         if s.player(p).hero.weapon is None:
@@ -70,4 +86,4 @@ def register_classic_sacrifice_spells(registry):
     registry.register("shadowflame", lambda s, p, c, t, r: [ShadowflameEffect(p, t)])
     registry.register("equality", lambda s, p, c, t, r: [EqualityEffect()])
     registry.register("sacrificial_pact", lambda s, p, c, t, r: [
-        DestroyEffect(t.player_id, t.entity_id), HealEffect(p, 5, "hero", source_player_id=p, source_id=c.instance_id, source_kind="SPELL")])
+        SacrificeDemonEffect(t), HealEffect(p, 5, "hero", source_player_id=p, source_id=c.instance_id, source_kind="SPELL")])
