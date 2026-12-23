@@ -1735,7 +1735,7 @@
   {
     "card_id": "soulfire",
     "name": "靈魂之火",
-    "cost": 1,
+    "cost": 0,
     "attack": 0,
     "health": 0,
     "tribe": null,
@@ -1746,7 +1746,7 @@
     "description_zh": "造成 4 點傷害。隨機棄一張牌。",
     "description_en": "Deal 4 damage. Discard a random card.",
     "effect_id": "soulfire",
-    "target_rule": "enemy_character",
+    "target_rule": "any_character",
     "initial_statuses": [],
     "spell_power": 0,
     "aura_ids": [],

@@ -34,3 +34,5 @@ python -m tools.audit_classic_catalog /tmp/classic-77662.json
 下一步：修正種族、稀有度及 Mana/生命差異，檢查其對技能與牌組的影響。
 
 功能 46 完成：全部 7 筆種族與 10 筆稀有度差異依參考資料校正。新增 runtime registry 與 data/cards.json 一致性測試，剩餘 2 筆靜態差異為 Soulfire 和 Warsong Commander。
+
+功能 47 完成：Soulfire (VAN_EX1_308) 0 Mana，可指定任一角色；傷害 4，然後隨機棄掉剩餘手牌一張。剩餘 1 筆靜態差異。
