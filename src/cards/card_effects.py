@@ -247,6 +247,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "holy_fire":
         return [_damage_from_target(target, 5, player_id), HealEffect(player_id, 5, "hero")]
     if definition.effect_id == "mind_control":
+        if len(state.player(player_id).board) >= 7:
+            raise ValueError("Requires room for the controlled minion")
         return [StealMinionEffect(player_id, target.player_id, target.entity_id)]
     if definition.effect_id == "mind_vision":
         return [CopyRandomHandCardEffect(player_id, 1 - player_id, rng)]
