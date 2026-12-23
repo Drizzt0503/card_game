@@ -138,6 +138,7 @@ class CoreState:
     game_over: bool
     opening_first_player_id: int | None
     pending_choice: CoreChoice | None = None
+    turn_time_limit_seconds: int | None = None
 
     def player(self, player_id: int) -> CorePlayer:
         if type(player_id) is not int or player_id not in (0, 1):

@@ -40,6 +40,8 @@ def render(state: GameState) -> str:
         "",
         "手牌：",
     ]
+    if state.turn_time_limit_seconds is not None:
+        lines.insert(2,f"回合時間限制：{state.turn_time_limit_seconds} 秒")
     for index, card in enumerate(current.hand.cards, start=1):
         stats = (f"{card.definition.attack} 攻擊/{card.definition.durability} 耐久"
                  if card.definition.card_type == "WEAPON"

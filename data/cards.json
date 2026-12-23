@@ -8970,5 +8970,31 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "nozdormu",
+    "name": "諾茲多姆",
+    "cost": 9,
+    "attack": 8,
+    "health": 8,
+    "tribe": "DRAGON",
+    "card_class": "NEUTRAL",
+    "rarity": "LEGENDARY",
+    "card_type": "MINION",
+    "collectible": true,
+    "description_zh": "雙方玩家的回合時間限制為 15 秒。",
+    "description_en": "Players have 15 seconds to take their turns.",
+    "effect_id": null,
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [
+      "turn_limit_15_seconds"
+    ],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

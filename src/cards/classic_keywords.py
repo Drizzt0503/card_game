@@ -78,4 +78,9 @@ CLASSIC_KEYWORD_CARDS = [
                    initial_statuses=("cant_be_targeted_by_spells", "cant_be_targeted_by_hero_powers"),
                    description_zh="無法被法術或英雄技能指定。", description_en="Cannot be selected by spells or Hero Powers."),
 
+    # VAN_EX1_560
+    CardDefinition("nozdormu","諾茲多姆",9,8,8,tribe="DRAGON",rarity="LEGENDARY",
+                   aura_ids=("turn_limit_15_seconds",),description_zh="雙方玩家的回合時間限制為 15 秒。",
+                   description_en="Players have 15 seconds to take their turns."),
+
 ]

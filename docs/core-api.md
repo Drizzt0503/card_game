@@ -465,3 +465,5 @@ PublicPlayer.minions_played_this_turn 為本回合實際打出的手下數（不
 武器的 `attack` 是目前有效攻擊，`base_attack` 與 `aura_attack` 分別為基礎與持續光環加成。
 
 英雄的 `hero_id`、`hero_power_id` 為公開替換資訊；None 代表原職業英雄或技能。ActionCodec 的英雄技能 ID 不變，合法目標依當前技能判斷。
+
+`turn_time_limit_seconds` 為公開規則值：諾茲多姆存活且未沉默時為 15，否則為 None。Core/RL 不依賴系統時計，Terminal 的真人輸入 adapter 負責倒數，RL 可依需要自行限制時間。

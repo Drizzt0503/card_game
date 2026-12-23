@@ -57,5 +57,11 @@ class GameState:
         return self.player(1 - self.current_player_id)
 
     @property
+    def turn_time_limit_seconds(self) -> int | None:
+        if any(m.alive and "turn_limit_15_seconds" in m.aura_ids for p in self.players for m in p.board):
+            return 15
+        return None
+
+    @property
     def game_over(self) -> bool:
         return self.phase == "GAME_OVER" or self.winner_id is not None

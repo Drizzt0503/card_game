@@ -1,6 +1,6 @@
 import random
 
-from ..actions.action import AttackAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..ai_agent import RuleBasedAgent
 from ..cards.starter_decks import CLASSES
 from ..actions.hero_attack import HeroAttackAction
@@ -8,6 +8,7 @@ from ..actions.hero_power import HeroPowerAction
 from .game_mode import read_player2_control
 from .input_handler import read_action, read_class, read_mulligan
 from .renderer import clear_screen, render
+from .turn_clock import TurnClock,TurnTimeout
 from ..engine.game_engine import InvalidAction
 from ..session.game_session import new_game
 
@@ -37,6 +38,7 @@ def main() -> None:
     clear_screen()
     input("換牌完成，請將畫面交給先手。按 Enter 開始...")
     agent = RuleBasedAgent() if player2_is_ai else None
+    turn_clock = TurnClock()
     first_player = state.player(state.current_player_id)
     second_player = state.player(1 - state.current_player_id)
     pending_logs = [
@@ -66,12 +68,22 @@ def main() -> None:
         print(render(state))
         print("\n".join(pending_logs))
         pending_logs = []
+        turn_clock.sync(state.turn_number,state.turn_time_limit_seconds)
         try:
-            action = read_action(state)
+            action = read_action(state,read=turn_clock.read)
             pending_logs.extend(engine.apply_action(state, action))
+        except TurnTimeout:
+            pending_logs.append("諾茲多姆：時間到！")
+            if state.phase == "CHOICE":
+                # A timed-out pending selection must finish before end turn.
+                pending_logs.extend(engine.apply_action(state,ChoiceAction(0)))
+            action=EndTurnAction()
+            if not state.game_over:
+                pending_logs.extend(engine.apply_action(state,action))
         except InvalidAction as error:
             pending_logs = [f"無法執行：{error}"]
-            input("按 Enter 繼續...")
+            if turn_clock.remaining() is None:
+                input("按 Enter 繼續...")
             continue
         if state.game_over:
             break

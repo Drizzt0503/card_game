@@ -65,7 +65,7 @@ def state_snapshot(state: GameState) -> CoreState:
               if pending is not None else None)
     return CoreState(state.turn_number, state.current_player_id, state.phase,
                      tuple(player_info(player, state) for player in state.players),
-                     state.winner_id, state.game_over, state.opening_first_player_id, choice)
+                     state.winner_id, state.game_over, state.opening_first_player_id, choice,state.turn_time_limit_seconds)
 
 
 def event_snapshot(event: Event) -> CoreEvent:

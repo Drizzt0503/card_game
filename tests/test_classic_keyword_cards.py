@@ -15,7 +15,7 @@ from src.engine.legal_actions import LegalActionGenerator
 
 class ClassicKeywordCardTests(unittest.TestCase):
     def test_new_cards_have_actual_keyword_metadata(self):
-        self.assertEqual(len(CLASSIC_KEYWORD_CARDS), 24)
+        self.assertEqual(len(CLASSIC_KEYWORD_CARDS), 25)
         expected = {
             "wisp": (0, 1, 1, set()),
             "young_dragonhawk": (1, 1, 1, {"windfury"}),

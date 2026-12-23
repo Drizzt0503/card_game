@@ -43,6 +43,7 @@ class PlayerObservation:
     choice_kind: str | None = None
     choice_options: tuple[CardInfo, ...] = ()
     secrets: tuple[CardInfo, ...] = ()
+    turn_time_limit_seconds: int | None = None
 
 
 @dataclass(frozen=True)
@@ -102,7 +103,7 @@ class ObservationBuilder:
             public(own), public(opponent), own.hand, state.game_over, state.winner_id,
             choice.kind if choice is not None else None,
             choice.options if choice is not None and choice.player_id == player_id else (),
-            own.secrets,
+            own.secrets, state.turn_time_limit_seconds,
         )
 
     @staticmethod
