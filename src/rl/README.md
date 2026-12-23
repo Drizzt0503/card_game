@@ -324,3 +324,9 @@ while True:
 ```
 
 符合 [Gymnasium Env API](https://gymnasium.farama.org/api/env/)。對手預設只從玩家自己的合法 Action Mask 隨機取樣，可傳入 `opponent_policy(observation, rng) -> int`，其中 observation 僅包括對手自己的向量與 Mask，無全知狀態。每次 learner step 後，若輪到對手則自動行動，直到輪回 learner 或終局。Reward 以 learner 視角計算；其步數或全局引擎步數達上限時回傳 truncated。提供 `action_masks()` 給 MaskablePPO 類的演算法；此環境要求合法動作，無視 Mask 的隨機 sampling/check_env 不適用，非法動作將拒絕且不改狀態。
+
+## 每一步的快取與效能
+
+GameCore 的公開 State snapshot、合法行動，以及 PlayerGameEnv 的玩家視角、Action ID/Mask、固定 Observation 均在同一 accepted action 之間重用 immutable 結果；成功執行動作或 reset 時清除。非法行動不修改狀態，也不使快取失效。
+
+同一雲端環境的單輪 A/B：18 場同 seed（31–48）、1,903 個 Action、逐步檢查合法列表／Mask／codec，10.665 秒 → 2.995 秒（約 3.56 倍吞吐，單次測量）。全部完賽，三組同 seed 的逐步 action/event trace 完全一致。測量包含驗證及 Python 介面開銷，未執行模型訓練。

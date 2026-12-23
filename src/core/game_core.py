@@ -13,6 +13,8 @@ class GameCore:
     def __init__(self) -> None:
         self._state: GameState | None = None
         self._engine: GameEngine | None = None
+        self._snapshot: CoreState | None = None
+        self._legal_cache: dict[int, tuple[Action, ...]] = {}
 
     def reset(self, config: GameConfig | None = None) -> CoreState:
         config = config or GameConfig()
@@ -20,7 +22,12 @@ class GameCore:
             seed=config.seed, player_classes=config.player_classes,
             deck_lists=config.deck_lists, defer_mulligan=config.defer_mulligan,
         )
+        self._invalidate_cache()
         return self.get_state()
+
+    def _invalidate_cache(self) -> None:
+        self._snapshot = None
+        self._legal_cache.clear()
 
     def _require_game(self) -> tuple[GameState, GameEngine]:
         if self._state is None or self._engine is None:
@@ -29,11 +36,17 @@ class GameCore:
 
     def get_state(self) -> CoreState:
         state, _ = self._require_game()
-        return state_snapshot(state)
+        if self._snapshot is None:
+            self._snapshot = state_snapshot(state)
+        return self._snapshot
 
     def get_legal_actions(self, player_id: int) -> tuple[Action, ...]:
         state, engine = self._require_game()
-        return tuple(LegalActionGenerator(engine.validate_action).get_legal_actions(state, player_id))
+        if type(player_id) is not int or player_id not in (0,1):
+            raise ValueError("player_id must be 0 or 1")
+        if player_id not in self._legal_cache:
+            self._legal_cache[player_id]=tuple(LegalActionGenerator(engine.validate_action).get_legal_actions(state, player_id))
+        return self._legal_cache[player_id]
 
     def validate_action(self, action: Action) -> ActionValidation:
         state, engine = self._require_game()
@@ -48,6 +61,7 @@ class GameCore:
             result = engine.apply_action_with_events(state, action)
         except InvalidAction as error:
             return ActionResult(False, self.get_state(), (), CoreError(error.code, str(error)))
+        self._invalidate_cache()
         return ActionResult(True, self.get_state(), tuple(event_snapshot(event) for event in result.events))
 
     def is_terminal(self) -> bool:

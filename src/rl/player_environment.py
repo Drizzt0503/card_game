@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 
 from ..core import CoreAction, CoreError, CoreEvent, GameConfig, GameCore
 from .observation import ObservationBuilder, PlayerObservation, VisibleEvent
-from .action_codec import ActionCodec
+from .action_codec import ActionCodec, ACTION_SPACE_SIZE
 from .observation_codec import ObservationCodec, EncodedObservation
 
 
@@ -45,6 +45,10 @@ class PlayerGameEnv:
         self._terminated = False
         self._truncated = False
         self._last_events: tuple[CoreEvent, ...] = ()
+        self._observations: dict[int,PlayerObservation] = {}
+        self._action_ids: dict[int,tuple[int,...]] = {}
+        self._masks: dict[int,tuple[bool,...]] = {}
+        self._encoded: dict[int,EncodedObservation] = {}
 
     @property
     def done(self) -> bool:
@@ -57,10 +61,21 @@ class PlayerGameEnv:
         self._terminated = False
         self._truncated = False
         self._last_events = ()
-        return ObservationBuilder.build(state, state.current_player_id)
+        self._invalidate_views()
+        return self.observe(state.current_player_id)
+
+    def _invalidate_views(self):
+        self._observations.clear()
+        self._action_ids.clear()
+        self._masks.clear()
+        self._encoded.clear()
 
     def observe(self, player_id: int) -> PlayerObservation:
-        return ObservationBuilder.build(self._core.get_state(), player_id)
+        if type(player_id) is not int or player_id not in (0,1):
+            raise ValueError("player_id must be 0 or 1")
+        if player_id not in self._observations:
+            self._observations[player_id]=ObservationBuilder.build(self._core.get_state(),player_id)
+        return self._observations[player_id]
 
     def get_legal_actions(self, player_id: int) -> tuple[CoreAction, ...]:
         self._core.get_state()  # Make reset requirement explicit.
@@ -69,13 +84,25 @@ class PlayerGameEnv:
         return () if self.done else self._core.get_legal_actions(player_id)
 
     def get_legal_action_ids(self, player_id: int) -> tuple[int, ...]:
-        return ActionCodec().legal_ids(self.get_legal_actions(player_id), self.observe(player_id))
+        obs=self.observe(player_id)
+        if player_id not in self._action_ids:
+            self._action_ids[player_id]=ActionCodec().legal_ids(self.get_legal_actions(player_id),obs)
+        return self._action_ids[player_id]
 
     def get_action_mask(self, player_id: int) -> tuple[bool, ...]:
-        return ActionCodec().action_mask(self.get_legal_actions(player_id), self.observe(player_id))
+        ids=self.get_legal_action_ids(player_id)
+        if player_id not in self._masks:
+            mask=[False]*ACTION_SPACE_SIZE
+            for action_id in ids:
+                mask[action_id]=True
+            self._masks[player_id]=tuple(mask)
+        return self._masks[player_id]
 
     def encode_observation(self, player_id: int) -> EncodedObservation:
-        return ObservationCodec().encode(self.observe(player_id), self.get_action_mask(player_id))
+        obs=self.observe(player_id)
+        if player_id not in self._encoded:
+            self._encoded[player_id]=ObservationCodec().encode(obs,self.get_action_mask(player_id))
+        return self._encoded[player_id]
 
     def step_id(self, player_id: int, action_id: int) -> PlayerStep:
         state = self._core.get_state()
@@ -83,7 +110,7 @@ class PlayerGameEnv:
             raise RuntimeError("The episode is already done; call reset()")
         if type(player_id) is not int or player_id != state.current_player_id:
             raise InvalidPlayerAction(CoreError("NOT_CURRENT_PLAYER", "Not the acting player"))
-        observation = ObservationBuilder.build(state, player_id)
+        observation = self.observe(player_id)
         try:
             action = ActionCodec().decode(action_id, observation)
         except ValueError as error:
@@ -104,6 +131,7 @@ class PlayerGameEnv:
         result = self._core.apply_action(action)
         if not result.accepted:
             raise InvalidPlayerAction(result.error or CoreError("INVALID_ACTION", "Invalid action"))
+        self._invalidate_views()
         self._step_count += 1
         self._last_events = result.events
         self._terminated = result.state.game_over
@@ -115,7 +143,7 @@ class PlayerGameEnv:
         if self._terminated and result.state.winner_id is not None:
             rewards = (1.0, -1.0) if result.state.winner_id == 0 else (-1.0, 1.0)
         return PlayerStep(
-            ObservationBuilder.build(result.state, player_id), rewards,
+            self.observe(player_id), rewards,
             self._terminated, self._truncated, self.last_events_for_player(player_id),
             None if self.done else result.state.current_player_id,
         )
