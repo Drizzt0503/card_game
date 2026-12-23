@@ -7,6 +7,7 @@ class Weapon:
     name: str
     attack: int
     durability: int
+    heal_on_attack: int = 0
 
     def lose_durability(self, amount: int = 1) -> None:
         self.durability = max(0, self.durability - amount)

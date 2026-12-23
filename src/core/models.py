@@ -54,6 +54,7 @@ class CoreWeapon:
     name: str
     attack: int
     durability: int
+    heal_on_attack: int = 0
 
 
 @dataclass(frozen=True)

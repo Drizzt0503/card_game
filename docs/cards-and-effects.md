@@ -163,3 +163,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - 戰鬥傷害：CombatDamageEffect 用同一批次處理攻擊及反擊，先擷取雙方攻擊值，再結算聖盾與凍結，最後由 Resolver 處理死亡。水元素在防守時造成的實際傷害也會凍結對方（包含英雄），即使水元素同次戰鬥死亡。
 
 - 武器：裝備新武器前發出舊武器摧毀事件，英雄已使用的攻擊機會不會因換武器或盜賊英雄技能重置；致命毒藥需要已裝備武器，否則不是合法出牌。
+
+- 真銀勇士劍：初代 4 Mana 4/2，英雄每次攻擊前先恢復 2 生命，滿血不保留給隨後受到的傷害。共用 Weapon.heal_on_attack 和 HealEffect，CoreWeapon 公開此能力。2013 [官方更新](https://hearthstone.blizzard.com/en-us/news/11868609) 記錄每次攻擊只觸發一次；2023 [Core 更新資料](https://bnetcmsus-a.akamaihd.net/cms/content_entry_media/6TFP77K62FEJ1679527943503.pdf) 將治療改成 3，並非初代數值。

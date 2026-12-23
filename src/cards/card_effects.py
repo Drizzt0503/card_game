@@ -256,7 +256,7 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "lights_justice":
         return [EquipWeaponEffect(player_id, Weapon("lights_justice", "Light's Justice", 1, 4))]
     if definition.effect_id == "truesilver_champion":
-        return [EquipWeaponEffect(player_id, Weapon("truesilver_champion", "Truesilver Champion", 4, 2))]
+        return [EquipWeaponEffect(player_id, Weapon("truesilver_champion", "Truesilver Champion", 4, 2, heal_on_attack=2))]
     if definition.effect_id == "moonfire":
         return [_damage_from_target(target, 1, player_id)]
     if definition.effect_id == "mark_of_the_wild":

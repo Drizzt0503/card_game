@@ -221,7 +221,7 @@ CARD_DEFINITIONS = [
     CardDefinition("lights_justice", "光之正義", 1, 0, 0, card_class="PALADIN", card_type="WEAPON",
                    effect_id="lights_justice", description_zh="裝備一把 1/4 的武器。", description_en="Equip a 1/4 weapon."),
     CardDefinition("truesilver_champion", "真銀勇士", 4, 0, 0, card_class="PALADIN", card_type="WEAPON",
-                   effect_id="truesilver_champion", description_zh="裝備一把 4/2 的武器。", description_en="Equip a 4/2 weapon."),
+                   effect_id="truesilver_champion", description_zh="裝備一把 4/2 武器。每當英雄攻擊時，先恢復 2 點生命。", description_en="Equip a 4/2 weapon. Whenever your hero attacks, restore 2 Health to it."),
     CardDefinition("sap", "悶棍", 2, 0, 0, card_class="ROGUE", card_type="SPELL",
                    effect_id="sap", target_rule="enemy_minion", description_zh="將一個敵方手下移回其擁有者的手牌。", description_en="Return an enemy minion to its owner's hand."),
     CardDefinition("shiv", "剃骨刀", 2, 0, 0, card_class="ROGUE", card_type="SPELL",

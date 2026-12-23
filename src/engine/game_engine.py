@@ -6,7 +6,7 @@ from ..actions.action import Action, AttackAction, EndTurnAction, MulliganAction
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
-from ..effects.effect import DrawEffect, Effect, EndTurnEffect, ThawEffect
+from ..effects.effect import DrawEffect, Effect, EndTurnEffect, ThawEffect, HealEffect
 from ..effects.combat import CombatDamageEffect
 from ..targeting.target import TargetKind, TargetRef
 from ..triggers.trigger import TriggerEngine
@@ -209,6 +209,8 @@ class GameEngine:
                             data={"source_kind": "hero", "target_kind": "minion" if target else "hero"}))
         defender = TargetRef(TargetKind.HERO if target is None else TargetKind.MINION,
                              enemy.player_id, target.instance_id if target else None)
+        if hero.weapon is not None and hero.weapon.heal_on_attack:
+            self._resolve(state, [HealEffect(player.player_id, hero.weapon.heal_on_attack, "hero")], stream)
         self._resolve(state, [CombatDamageEffect(TargetRef(TargetKind.HERO, player.player_id),
                                                 defender)], stream)
         if target is None:
