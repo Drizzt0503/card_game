@@ -54,6 +54,16 @@ class SpellDamageSourcesTests(unittest.TestCase):
         GameEngine().apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 1)))
         self.assertEqual(state.opponent.hero.hp, 21)
 
+    def test_sinister_strike_spell_damage_but_not_nightblade_battlecry(self):
+        for name, expected in (("sinister_strike", 4), ("nightblade", 3)):
+            with self.subTest(card=name):
+                state = fixture()
+                state.current_player.hand.add(card(name, 1))
+                result = GameEngine().apply_action_with_events(state, PlayCardAction(0))
+                self.assertEqual(state.opponent.hero.hp, 30 - expected)
+                damage = next(e for e in result.events if e.event_type == "damage_dealt")
+                self.assertEqual((damage.amount, damage.source_id), (expected, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

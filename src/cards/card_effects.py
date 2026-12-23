@@ -124,7 +124,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "backstab":
         return [_damage_from_target(target, 2, player_id)]
     if definition.effect_id == "sinister_strike":
-        return [DamageEffect(1 - player_id, 3, target_kind="hero", source_player_id=player_id)]
+        return [_damage_from_target(TargetRef(TargetKind.HERO, 1 - player_id), 3, player_id,
+                                    source_id=card.instance_id)]
     if definition.effect_id == "acidic_swamp_ooze":
         return [DestroyWeaponEffect(1 - player_id)]
     if definition.effect_id == "elven_archer":
@@ -138,7 +139,8 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "ironforge_rifleman":
         return [_damage_from_target(target, 1, player_id, spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "nightblade":
-        return [DamageEffect(1 - player_id, 3, target_kind="hero", source_player_id=player_id)]
+        return [_damage_from_target(TargetRef(TargetKind.HERO, 1 - player_id), 3, player_id,
+                                    spell_damage=False, source_id=card.instance_id)]
     if definition.effect_id == "murloc_tidehunter":
         return [SummonTokenEffect(player_id, "murloc_raider")]
     if definition.effect_id == "razorfen_hunter":
