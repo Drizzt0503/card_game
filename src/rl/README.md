@@ -72,7 +72,33 @@ state = core.reset(GameConfig(seed=7))
 observation = ObservationBuilder.build(state, state.current_player_id)
 ```
 
-`PlayerObservation` 只含自己的手牌、雙方公開 Hero/場面/Mana/疲勞及手牌/牌庫數量；任何玩家都不會得到牌庫順序。它不保存 CoreState 或 Engine 參照。事件需先呼叫 `ObservationBuilder.events_for_player(result.events, player_id)` 才能交給 Agent；另一方的抽牌、生成/複製、燒牌與棄牌的卡牌 ID 被遮罩，未定義可見性的事件不轉發。既有 CardGameEnv 仍是完整資訊的舊介面，請勿直接拿其完整 GameState 訓練玩家視角 Agent；後續再封裝 player-safe step/reset。
+`PlayerObservation` 只含自己的手牌、雙方公開 Hero/場面/Mana/疲勞及手牌/牌庫數量；任何玩家都不會得到牌庫順序。它不保存 CoreState 或 Engine 參照。事件需先呼叫 `ObservationBuilder.events_for_player(result.events, player_id)` 才能交給 Agent；另一方的抽牌、生成/複製、燒牌與棄牌的卡牌 ID 被遮罩，未定義可見性的事件不轉發。既有 CardGameEnv 仍是完整資訊的舊介面，請勿直接拿其完整 GameState 訓練玩家視角 Agent；新的 PlayerGameEnv 是以玩家視角設計的介面，建議新 RL Agent 使用。
+
+## PlayerGameEnv：玩家對戰介面
+
+```python
+import random
+from src.core import GameConfig
+from src.rl import PlayerGameEnv
+
+env = PlayerGameEnv(GameConfig(seed=7), max_steps=500)
+rng = random.Random(7)
+obs = env.reset()
+
+while True:
+    action = rng.choice(env.get_legal_actions(obs.player_id))
+    result = env.step(obs.player_id, action)
+    if result.done:
+        print(result.rewards, result.terminated, result.truncated)
+        break
+    obs = env.observe(result.next_player_id)
+```
+
+- reset 回傳目前行動玩家的 PlayerObservation；step 只回傳**原行動玩家**的 Observation 與遮罩後事件，不會把下一個玩家的手牌交給原 Agent。
+- 雙方 reward 固定依 player ID 0/1 排列，勝 +1、敗 -1、平局/非終局/截斷 0。
+- terminated 表示勝負已決；truncated 表示到達 max_steps，兩者分開。
+- 非法行動與非當前玩家操作會拋 InvalidPlayerAction，帶 CoreError，不扣步數、不改 State。
+- 由可信的 match runner 呼叫 observe(player_id) / last_events_for_player(player_id)，只把相應玩家資料傳給該玩家。這是 API 資訊隔離，不是 Python process 安全隔離；不可信 Agent 不應拿到整個 env 或 core 物件。
 
 ## Observation 規劃
 
