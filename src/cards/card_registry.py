@@ -15,6 +15,7 @@ from .classic_choose_one import CLASSIC_CHOOSE_ONE_CARDS
 from .classic_stat_spells import CLASSIC_STAT_SPELLS
 from .classic_reactive_minions import CLASSIC_REACTIVE_MINIONS
 from .classic_death_listeners import CLASSIC_DEATH_LISTENERS
+from .classic_play_listeners import CLASSIC_PLAY_LISTENERS
 
 
 CARD_DEFINITIONS = [
@@ -299,6 +300,7 @@ CARD_DEFINITIONS.extend(CLASSIC_CHOOSE_ONE_CARDS)
 CARD_DEFINITIONS.extend(CLASSIC_STAT_SPELLS)
 CARD_DEFINITIONS.extend(CLASSIC_REACTIVE_MINIONS)
 CARD_DEFINITIONS.extend(CLASSIC_DEATH_LISTENERS)
+CARD_DEFINITIONS.extend(CLASSIC_PLAY_LISTENERS)
 
 CARD_REGISTRY = {card.card_id: card for card in CARD_DEFINITIONS}
 

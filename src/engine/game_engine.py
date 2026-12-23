@@ -125,18 +125,24 @@ class GameEngine:
         # a Combo card cannot enable its own Combo.
         player.cards_played_this_turn += 1
         secret = is_secret(card.card_id)
-        stream.append(Event(
+        play_data = {"card_type": card.definition.card_type, "overload": card.definition.overload}
+        if action.choice_index is not None:
+            play_data["choice_index"] = action.choice_index
+        play_event = Event(
             "secret_played" if secret else "card_played", source_player_id=player.player_id, source_id=card.instance_id,
             target_player_id=action.target.player_id if action.target else None,
             target_id=action.target.entity_id if action.target else None,
             card_id=card.card_id, amount=card.cost,
-            data={"choice_index": action.choice_index} if action.choice_index is not None else {},
-        ))
+            data=play_data,
+        )
+        stream.append(play_event)
         if card.definition.overload:
             player.overload_pending += card.definition.overload
             stream.append(Event("overload_queued", source_player_id=player.player_id,
                                 amount=card.definition.overload))
-        effect_events = self._resolve(state, effects, stream)
+        pre_effects = self.effect_resolver.trigger_engine.process(state, play_event)
+        effect_events = self._resolve(state, pre_effects, stream)
+        effect_events.extend(self._resolve(state, effects, stream))
         if card.definition.card_type == "MINION":
             played = TargetRef(TargetKind.MINION, player.player_id, card.instance_id)
             for reaction in self.secret_engine.after_minion_play(state, played):

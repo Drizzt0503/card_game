@@ -1,6 +1,6 @@
 """Classic stat enchantment spells."""
 from ..domain.card import CardDefinition
-from ..effects.effect import BuffEffect, SetAttackEffect
+from ..effects.effect import BuffEffect, Effect, SetAttackEffect
 
 
 CLASSIC_STAT_SPELLS = [
@@ -27,16 +27,28 @@ CLASSIC_STAT_SPELLS = [
 ]
 
 
-def _target_minion(state, target):
-    return next(m for m in state.player(target.player_id).board if m.instance_id == target.entity_id)
+class ResolveStatSpellEffect(Effect):
+    """Read the target's stats after pre-spell triggers have resolved."""
+    def __init__(self, target, stat: str):
+        self.target = target
+        self.stat = stat
+
+    def apply(self, state):
+        t = self.target
+        minion = next((m for m in state.player(t.player_id).board if m.instance_id == t.entity_id), None)
+        if minion is None or not minion.alive:
+            return []
+        if self.stat == "health_to_attack":
+            return SetAttackEffect(t.player_id, t.entity_id, minion.hp).apply(state)
+        return BuffEffect(t.player_id, "minion", t.entity_id, attack=minion.attack).apply(state)
 
 
 def register_classic_stat_spells(registry):
     registry.register("inner_fire", lambda s, p, c, t, r: [
-        SetAttackEffect(t.player_id, t.entity_id, _target_minion(s, t).hp)])
+        ResolveStatSpellEffect(t, "health_to_attack")])
     registry.register("cold_blood", lambda s, p, c, t, r: [
         BuffEffect(t.player_id, "minion", t.entity_id, attack=4 if s.player(p).cards_played_this_turn else 2)])
     registry.register("rampage", lambda s, p, c, t, r: [
         BuffEffect(t.player_id, "minion", t.entity_id, attack=3, health=3)])
     registry.register("blessed_champion", lambda s, p, c, t, r: [
-        BuffEffect(t.player_id, "minion", t.entity_id, attack=_target_minion(s, t).attack)])
+        ResolveStatSpellEffect(t, "double_attack")])

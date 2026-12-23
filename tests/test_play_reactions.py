@@ -1,0 +1,76 @@
+import unittest
+
+from src.actions.action import EndTurnAction, PlayCardAction
+from src.cards.card_registry import CARD_REGISTRY
+from src.domain.card import CardInstance
+from src.domain.deck import Deck
+from src.domain.game_state import GameState
+from src.domain.hero import Hero
+from src.domain.player_state import PlayerState
+from src.effects.effect import SummonEffect
+from src.engine.game_engine import GameEngine
+from src.engine.resolver import EffectResolver
+
+
+def card(name, entity_id):
+    return CardInstance(entity_id, CARD_REGISTRY[name])
+
+
+def fixture():
+    return GameState([
+        PlayerState(0, "A", Hero(), Deck(), "MAGE", mana=10),
+        PlayerState(1, "B", Hero(), Deck(), "MAGE", mana=10),
+    ])
+
+
+class PlayReactionTests(unittest.TestCase):
+    def test_questing_adventurer_does_not_trigger_on_its_own_play_or_tokens(self):
+        state = fixture()
+        state.current_player.hand.add(card("questing_adventurer", 1))
+        state.current_player.hand.add(card("mirror_image", 2))
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(state.current_player.board[0].attack, 2)
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(state.current_player.board[0].attack, 3)
+        self.assertEqual(len(state.current_player.board), 3)
+
+    def test_mana_wyrm_and_addict_spell_only_temporary_buff_expires(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("mana_wyrm", 1)),
+                                         SummonEffect(0, card("mana_addict", 2)),
+                                         SummonEffect(1, card("mana_wyrm", 3))])
+        state.current_player.hand.add(card("arcane_intellect", 4))
+        state.current_player.hand.add(card("wisp", 5))
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(1))
+        self.assertEqual([m.attack for m in state.current_player.board[:2]], [1, 1])
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual([m.attack for m in state.current_player.board[:2]], [2, 3])
+        self.assertEqual(state.opponent.board[0].attack, 1)
+        engine.apply_action(state, EndTurnAction())
+        self.assertEqual(state.player(0).board[1].attack, 1)
+
+    def test_secretkeeper_tracks_either_side_secret_play_not_reveal(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("secretkeeper", 1)),
+                                         SummonEffect(1, card("secretkeeper", 2))])
+        state.current_player.hand.add(card("ice_barrier", 3))
+        GameEngine().apply_action(state, PlayCardAction(0))
+        self.assertEqual([(p.board[0].attack, p.board[0].hp) for p in state.players], [(2, 3), (2, 3)])
+
+    def test_unbound_elemental_counts_overload_weapon(self):
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("unbound_elemental", 1))])
+        state.current_player.hand.add(card("stormforged_axe", 2))
+        GameEngine().apply_action(state, PlayCardAction(0))
+        self.assertEqual((state.current_player.board[0].attack, state.current_player.board[0].hp), (3, 5))
+        self.assertEqual(state.current_player.overload_pending, 1)
+
+    def test_spell_uses_updated_stats_after_cast_listener(self):
+        from src.targeting.target import TargetKind, TargetRef
+        state = fixture()
+        EffectResolver().resolve(state, [SummonEffect(0, card("mana_wyrm", 1))])
+        state.current_player.hand.add(card("blessed_champion", 2))
+        GameEngine().apply_action(state, PlayCardAction(0, TargetRef(TargetKind.MINION, 0, 1)))
+        self.assertEqual(state.current_player.board[0].attack, 4)
