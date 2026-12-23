@@ -182,3 +182,54 @@ class MinionPlaySecretTests(unittest.TestCase):
         engine.apply_action(state, PlayCardAction(0))
         self.assertEqual(len(state.current_player.board), 2)
         self.assertEqual([s.card_id for s in state.opponent.secrets], ["snipe"])
+
+class SummonSecretTests(unittest.TestCase):
+    def prepare(self, secrets):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, idx+1) for idx, name in enumerate(secrets)]
+        engine = GameEngine()
+        for _ in secrets:
+            engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_noble_sacrifice_redirects_and_defender_retaliates(self):
+        state, engine = self.prepare(["noble_sacrifice", "ice_barrier"])
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 10), can_attack=True))
+        result = engine.apply_action_with_events(state, AttackAction(0, "hero"))
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.current_player.board[0].hp, 3)
+        self.assertEqual(state.current_player.board[0].attacks_made, 1)
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["ice_barrier"])
+        self.assertEqual(state.opponent.board, [])
+        self.assertIn("attack_redirected", [e.event_type for e in result.events])
+
+    def test_noble_sacrifice_on_hero_attacker_damage_is_redirected(self):
+        state, engine = self.prepare(["noble_sacrifice"])
+        engine.apply_action(state, HeroAttackAction("hero"))
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.current_player.hero.hp, 28)
+        self.assertTrue(state.current_player.hero.hero_attack_used)
+
+    def test_full_board_keeps_summon_secret_armed(self):
+        for secret, attack_target in (("noble_sacrifice", "hero"), ("snake_trap", "minion:0")):
+            state, engine = self.prepare([secret])
+            state.opponent.board.extend(Minion.from_card(card("wisp", 10+i)) for i in range(7))
+            state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 20), can_attack=True))
+            engine.apply_action(state, AttackAction(0, attack_target))
+            self.assertEqual([s.card_id for s in state.opponent.secrets], [secret])
+
+    def test_snake_trap_summons_only_available_slots_and_original_target_still_hit(self):
+        state, engine = self.prepare(["snake_trap"])
+        state.opponent.board.extend(Minion.from_card(card("wisp", 10+i)) for i in range(6))
+        state.current_player.board.append(Minion.from_card(card("chillwind_yeti", 20), can_attack=True))
+        engine.apply_action(state, AttackAction(0, "minion:0"))
+        self.assertEqual(sum(m.card_id == "snake" for m in state.opponent.board), 1)
+        self.assertNotIn(10, [m.instance_id for m in state.opponent.board])
+        self.assertEqual(state.opponent.secrets, [])
+
+    def test_snake_trap_not_triggered_by_hero_target(self):
+        state, engine = self.prepare(["snake_trap"])
+        state.opponent.board.append(Minion.from_card(card("wisp", 10)))
+        engine.apply_action(state, HeroAttackAction("hero"))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["snake_trap"])

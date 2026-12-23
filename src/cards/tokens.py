@@ -71,6 +71,8 @@ TOKEN_DEFINITIONS = {
     "hyena": CardDefinition("hyena", "土狼", 2, 2, 2, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False),
     "damaged_golem": CardDefinition("damaged_golem", "損壞的魔像", 1, 2, 1, tribe="MECHANICAL", rarity="TOKEN", collectible=False),
     "finkle_einhorn": CardDefinition("finkle_einhorn", "芬克‧恩霍爾", 3, 3, 3, rarity="TOKEN", collectible=False),
+    "defender": CardDefinition("defender", "防衛者", 1, 2, 1, card_class="PALADIN", rarity="TOKEN", collectible=False),
+    "snake": CardDefinition("snake", "蛇", 0, 1, 1, tribe="BEAST", card_class="HUNTER", rarity="TOKEN", collectible=False),
 
 }
 

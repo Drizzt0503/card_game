@@ -1,9 +1,10 @@
 """Hidden secret zone and pre-combat reaction dispatch."""
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
-from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect
+from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect, SummonTokenEffect
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -34,24 +35,62 @@ class RevealSecretEffect(Effect):
                       source_id=self.secret.instance_id, card_id=self.secret.card_id)]
 
 
-def _ice_barrier(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+@dataclass
+class AttackContext:
+    attacker: TargetRef
+    defender: TargetRef
+
+
+class SummonDefenderEffect(Effect):
+    """Create the Noble Sacrifice token and update only this attack's target."""
+    def __init__(self, attack: AttackContext):
+        self.attack = attack
+
+    def apply(self, state: GameState) -> list[Event]:
+        owner = self.attack.defender.player_id
+        events = SummonTokenEffect(owner, "defender").apply(state)
+        if events:
+            new_id = events[0].source_id
+            self.attack.defender = TargetRef(TargetKind.MINION, owner, new_id)
+            events.append(Event("attack_redirected", source_player_id=self.attack.attacker.player_id,
+                                source_id=self.attack.attacker.entity_id,
+                                target_player_id=owner, target_id=new_id))
+        return events
+
+
+def _ice_barrier(state: GameState, attack: AttackContext) -> list[Effect]:
+    defender = attack.defender
     return [GainArmorEffect(defender.player_id, 8)] if defender.kind == TargetKind.HERO else []
 
 
-def _vaporize(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+def _vaporize(state: GameState, attack: AttackContext) -> list[Effect]:
+    attacker, defender = attack.attacker, attack.defender
     if attacker.kind == TargetKind.MINION and defender.kind == TargetKind.HERO:
         return [DestroyEffect(attacker.player_id, attacker.entity_id)]
     return []
 
 
-def _explosive_trap(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+def _explosive_trap(state: GameState, attack: AttackContext) -> list[Effect]:
+    defender = attack.defender
     return [DamageAllEnemiesEffect(defender.player_id, 2)] if defender.kind == TargetKind.HERO else []
 
 
-def _freezing_trap(attacker: TargetRef, defender: TargetRef) -> list[Effect]:
+def _freezing_trap(state: GameState, attack: AttackContext) -> list[Effect]:
+    attacker, defender = attack.attacker, attack.defender
     if attacker.kind == TargetKind.MINION:
         return [ReturnToHandEffect(defender.player_id, attacker.player_id, attacker.entity_id, cost_delta=2)]
     return []
+
+
+def _noble_sacrifice(state: GameState, attack: AttackContext) -> list[Effect]:
+    return [SummonDefenderEffect(attack)] if len(state.player(attack.defender.player_id).board) < 7 else []
+
+
+def _snake_trap(state: GameState, attack: AttackContext) -> list[Effect]:
+    defender = attack.defender
+    if defender.kind != TargetKind.MINION or len(state.player(defender.player_id).board) >= 7:
+        return []
+    return [SummonTokenEffect(defender.player_id, "snake") for _ in range(3)]
 
 
 def attack_participants_alive(state: GameState, attacker: TargetRef, defender: TargetRef) -> bool:
@@ -69,6 +108,8 @@ ATTACK_REACTIONS = {
     "vaporize": _vaporize,
     "explosive_trap": _explosive_trap,
     "freezing_trap": _freezing_trap,
+    "noble_sacrifice": _noble_sacrifice,
+    "snake_trap": _snake_trap,
 }
 
 
@@ -94,19 +135,19 @@ def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
 
 
 class SecretEngine:
-    def before_attack(self, state: GameState, attacker: TargetRef, defender: TargetRef) -> Iterator[list[Effect]]:
-        """Yield one reaction at a time so cancellation can stop later secrets."""
-        if attacker.player_id == defender.player_id or defender.player_id == state.current_player_id:
+    def before_attack(self, state: GameState, attack: AttackContext) -> Iterator[list[Effect]]:
+        """Yield one reaction at a time against the current redirected target."""
+        if attack.attacker.player_id == attack.defender.player_id or attack.defender.player_id == state.current_player_id:
             return
-        for secret in tuple(state.player(defender.player_id).secrets):
-            if not attack_participants_alive(state, attacker, defender):
+        for secret in tuple(state.player(attack.defender.player_id).secrets):
+            if not attack_participants_alive(state, attack.attacker, attack.defender):
                 break
             handler = ATTACK_REACTIONS.get(secret.card_id)
             if handler is None:
                 continue
-            reaction = handler(attacker, defender)
+            reaction = handler(state, attack)
             if reaction:
-                yield [RevealSecretEffect(defender.player_id, secret), *reaction]
+                yield [RevealSecretEffect(attack.defender.player_id, secret), *reaction]
 
 
     def after_minion_play(self, state: GameState, played: TargetRef) -> Iterator[list[Effect]]:

@@ -34,6 +34,16 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="freezing_trap",
                    description_zh="秘密：將進攻的敵方手下退回手牌，使其費用增加 2。",
                    description_en="Secret: Return an attacking enemy minion to hand; it costs 2 more."),
+    # VAN_EX1_130
+    CardDefinition("noble_sacrifice", "光榮犧牲", 1, 0, 0, card_class="PALADIN", rarity="COMMON",
+                   card_type="SPELL", effect_id="noble_sacrifice",
+                   description_zh="秘密：敵方進攻時召喚 2/1 防衛者接下攻擊。",
+                   description_en="Secret: Summon a 2/1 Defender to intercept an attack."),
+    # VAN_EX1_554
+    CardDefinition("snake_trap", "放蛇陷阱", 2, 0, 0, card_class="HUNTER", rarity="EPIC",
+                   card_type="SPELL", effect_id="snake_trap",
+                   description_zh="秘密：你的手下受到攻擊時，召喚三條 1/1 蛇。",
+                   description_en="Secret: Summon three 1/1 Snakes when a friendly minion is attacked."),
 ]
 
 

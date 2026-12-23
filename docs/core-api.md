@@ -427,6 +427,8 @@ ChoiceAction 使用零起算索引；空牌庫的 Tracking 不開選擇、不觸
 
 ### 秘密區
 
-CorePlayer.secrets 是完整可信狀態。玩家環境只顯示自己秘密的 CardInfo，敵方只公開 secret_count。secret_played 對對手隱藏 card_id、source_id；secret_revealed 對雙方公開卡牌。秘密以法術出牌 ID 進入區域，不能重複放同名秘密，總容量五張。攻擊前由 SecretEngine 依布置順序處理；目前實作寒冰護體、氣化、爆炸陷阱、狙擊、懺悔、冰凍陷阱（其他秘密仍待逐張實作）；攻擊者於觸發後死亡則發出 attack_cancelled，不再執行戰鬥。
+CorePlayer.secrets 是完整可信狀態。玩家環境只顯示自己秘密的 CardInfo，敵方只公開 secret_count。secret_played 對對手隱藏 card_id、source_id；secret_revealed 對雙方公開卡牌。秘密以法術出牌 ID 進入區域，不能重複放同名秘密，總容量五張。攻擊前由 SecretEngine 依布置順序處理；目前實作寒冰護體、氣化、爆炸陷阱、狙擊、懺悔、冰凍陷阱、光榮犧牲、放蛇陷阱（其他秘密仍待逐張實作）；攻擊者於觸發後死亡則發出 attack_cancelled，不再執行戰鬥。
 
 CardInfo.cost 為牌局中該卡實際費用（包含附魔且最低 0），牌庫/手牌各 instance 獨立。
+
+光榮犧牲觸發 attack_redirected 公開事件，目標 ID 為新召喚的防衛者。

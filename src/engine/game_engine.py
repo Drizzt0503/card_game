@@ -7,7 +7,7 @@ from ..actions.hero_power import HeroPowerAction
 from ..domain.game_state import GameState
 from ..effects.effect import DrawEffect, Effect, EndTurnEffect, ThawEffect, HealEffect
 from ..effects.combat import CombatDamageEffect
-from ..secrets.engine import SecretEngine, attack_participants_alive, is_secret
+from ..secrets.engine import AttackContext, SecretEngine, attack_participants_alive, is_secret
 from ..targeting.target import TargetKind, TargetRef
 from ..triggers.trigger import TriggerEngine
 from ..domain.minion import Minion
@@ -174,12 +174,13 @@ class GameEngine:
         defender = TargetRef(TargetKind.HERO if target is None else TargetKind.MINION,
                              enemy.player_id, target.instance_id if target else None)
         attacker_ref = TargetRef(TargetKind.MINION, player.player_id, attacker.instance_id)
-        reaction_events = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
+        reaction_events, defender = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
         if not attack_participants_alive(state, attacker_ref, defender):
             stream.append(Event("attack_cancelled", source_player_id=player.player_id,
                                 source_id=attacker_ref.entity_id, target_player_id=enemy.player_id,
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
+        target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
         self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
         if target is None:
             events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
@@ -191,11 +192,12 @@ class GameEngine:
         return self._secret_logs(reaction_events) + events
 
     def _resolve_attack_secrets(self, state: GameState, attacker: TargetRef,
-                                defender: TargetRef, stream: list[Event]) -> list[Event]:
+                                defender: TargetRef, stream: list[Event]) -> tuple[list[Event], TargetRef]:
         events = []
-        for reaction in self.secret_engine.before_attack(state, attacker, defender):
+        attack = AttackContext(attacker, defender)
+        for reaction in self.secret_engine.before_attack(state, attack):
             events.extend(self._resolve(state, reaction, stream))
-        return events
+        return events, attack.defender
 
     @staticmethod
     def _secret_logs(events: list[Event]) -> list[str]:
@@ -244,12 +246,13 @@ class GameEngine:
         if hero.weapon is not None and hero.weapon.heal_on_attack:
             self._resolve(state, [HealEffect(player.player_id, hero.weapon.heal_on_attack, "hero")], stream)
         attacker_ref = TargetRef(TargetKind.HERO, player.player_id)
-        reaction_events = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
+        reaction_events, defender = self._resolve_attack_secrets(state, attacker_ref, defender, stream)
         if not attack_participants_alive(state, attacker_ref, defender):
             stream.append(Event("attack_cancelled", source_player_id=player.player_id,
                                 source_id=attacker_ref.entity_id, target_player_id=enemy.player_id,
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
+        target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
         self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
         if target is None:
             events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
