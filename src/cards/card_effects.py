@@ -151,7 +151,9 @@ def _build_card_effects(state: GameState, player_id: int, card: CardInstance,
     if definition.effect_id == "voodoo_doctor":
         return [HealEffect(target.player_id, 2, target.kind.value, target.entity_id)]
     if definition.effect_id == "frostwolf_warlord":
-        amount = max(0, len(state.player(player_id).board) - 1)
+        # The effect plan is built before the Warlord is summoned, so all
+        # existing living friendly minions are "other" minions.
+        amount = sum(minion.alive for minion in state.player(player_id).board)
         return [BuffEffect(player_id, "minion", card.instance_id, attack=amount, health=amount)]
     if definition.effect_id == "lightning_bolt":
         return [_damage_from_target(target, 3, player_id)]

@@ -133,3 +133,5 @@ Token 定義在 `src/cards/tokens.py`，包括圖騰、Silver Hand Recruit、Mir
 - Rockbiter Weapon：初代 1 Mana，可指定友方英雄或手下，本回合攻擊 +3。參考 [2016 平衡更新](https://hearthstone.blizzard.com/en-gb/news/20303030)、[官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/239-rockbiter-weapon/)。
 
 - Totemic Might：0 Mana，僅友方圖騰 +2 生命；基本圖騰及 Flametongue Totem 的種族標記為 TOTEM。參考 [官方卡牌](https://hearthstone.blizzard.com/en-us/cards/830-totemic-might) 與 [官方牌組頁的 0 Mana 資料](https://hearthstone.blizzard.com/en-us/deckbuilder/AAECAaoIAvAH5qUDDvkDgQS%2BBuIGkwmdowPapQP5pQP9pwO1rQO2rQP5rgPbuAOWuQMA/)。
+
+- Frostwolf Warlord：依其他友方手下數量各加 1 攻擊與生命；出牌前場上已有的手下不需再扣掉自己。參考 [官方卡牌](https://hearthstone.blizzard.com/en-gb/cards/496-frostwolf-warlord/)。
