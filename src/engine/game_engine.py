@@ -118,7 +118,7 @@ class GameEngine:
         events = self.effect_resolver.resolve_deaths(state)
         stream.extend(events)
         return ([f"{event.data['minion'].name} dies" for event in events
-                 if event.event_type == "minion_died"] + self._draw_logs(state, events))
+                 if event.event_type == "minion_died"] + self._secret_logs(events) + self._draw_logs(state, events))
 
     def _play_card(self, state: GameState, action: PlayCardAction, effects: list[Effect], stream: list[Event]) -> list[str]:
         player = state.current_player
@@ -214,7 +214,7 @@ class GameEngine:
                                 target_id=defender.entity_id))
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
         target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
-        self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
+        reaction_events.extend(self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream))
         if target is None:
             events = [f"{attacker.name} 攻擊敵方英雄，造成 {attacker.attack} 點傷害"]
         else:
@@ -255,7 +255,7 @@ class GameEngine:
                     minion.temporary_attack = 0
         ending_player.overload_locked = 0
         end_events = self._resolve(state, [EndTurnEffect(ending_player.player_id)], stream)
-        end_logs = self._draw_logs(state, end_events)
+        end_logs = self._secret_logs(end_events) + self._draw_logs(state, end_events)
         # End-of-turn triggers can produce fatigue; do not begin another turn
         # if a hero has already died. The outer action finalizes the outcome.
         if not all(player.alive for player in state.players):
@@ -295,7 +295,7 @@ class GameEngine:
             return self._secret_logs(reaction_events) + ["攻擊中斷"]
         target = next((m for m in enemy.board if m.instance_id == defender.entity_id), None)
         striking_weapon = hero.weapon
-        self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream)
+        reaction_events.extend(self._resolve(state, [CombatDamageEffect(attacker_ref, defender)], stream))
         if target is None:
             events = [f"{player.name} 的 Hero 攻擊敵方 Hero，造成 {hero.attack} 點傷害"]
         else:
@@ -353,7 +353,7 @@ class GameEngine:
         start_events = self._resolve(state, start_effects, stream)
         if all(p.alive for p in state.players):
             start_events.extend(self._resolve(state, [DrawEffect(player_id)], stream))
-        return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._draw_logs(state, start_events)
+        return death_logs + [f"{player.name} 的回合開始：Mana {player.mana}/{player.max_mana}"] + self._secret_logs(start_events) + self._draw_logs(state, start_events)
 
     def _hero_power(self, state: GameState, effects: list[Effect], stream: list[Event]) -> list[str]:
         player = state.current_player
@@ -363,7 +363,7 @@ class GameEngine:
         stream.append(Event("hero_power_used", source_player_id=player.player_id,
                             amount=definition.cost, data={"power_id": definition.power_id}))
         effect_events = self._resolve(state, effects, stream)
-        return [f"{player.name} 使用英雄技能：{definition.name}"] + self._draw_logs(state, effect_events)
+        return [f"{player.name} 使用英雄技能：{definition.name}"] + self._secret_logs(effect_events) + self._draw_logs(state, effect_events)
 
     def _check_game_over(self, state: GameState, stream: list[Event]) -> None:
         survivors = [player.player_id for player in state.players if player.alive]

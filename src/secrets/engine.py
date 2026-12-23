@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from ..domain.card import CardInstance
 from ..domain.game_state import GameState
 from ..effects.effect import DamageAllEnemiesEffect, DamageEffect, DestroyEffect, Effect, GainArmorEffect, ReturnToHandEffect, SetHealthEffect, SummonTokenEffect
+from ..effects.minion_copy import CopyMinionEffect, ResurrectMinionEffect, minion_definition
 from ..events.event import Event
 from ..targeting.target import TargetKind, TargetRef
 
@@ -113,20 +114,26 @@ ATTACK_REACTIONS = {
 }
 
 
-def _snipe(owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
+def _snipe(state: GameState, owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
     return [DamageEffect(played.player_id, 4, target_kind="minion", target_id=played.entity_id,
                          source_player_id=owner_id, source_id=secret.instance_id, spell_damage=True)]
 
 
-def _repentance(owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
+def _repentance(state: GameState, owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
     return [SetHealthEffect(played.player_id, played.entity_id, 1)]
 
 
-MINION_PLAY_REACTIONS = {"snipe": _snipe, "repentance": _repentance}
+def _mirror_entity(state: GameState, owner_id: int, secret: CardInstance, played: TargetRef) -> list[Effect]:
+    if len(state.player(owner_id).board) >= 7:
+        return []
+    return [CopyMinionEffect(owner_id, played.player_id, played.entity_id)]
+
+
+MINION_PLAY_REACTIONS = {"snipe": _snipe, "repentance": _repentance, "mirror_entity": _mirror_entity}
 
 
 def is_secret(card_id: str) -> bool:
-    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id == "counterspell"
+    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id in {"counterspell", "redemption"}
 
 
 def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
@@ -169,4 +176,26 @@ class SecretEngine:
                 break
             handler = MINION_PLAY_REACTIONS.get(secret.card_id)
             if handler is not None:
-                yield [RevealSecretEffect(owner_id, secret), *handler(owner_id, secret, played)]
+                reaction = handler(state, owner_id, secret, played)
+                if reaction:
+                    yield [RevealSecretEffect(owner_id, secret), *reaction]
+
+
+class RedemptionEffect(Effect):
+    def __init__(self, owner_id, secret, dead_card_id):
+        self.owner_id, self.secret, self.dead_card_id = owner_id, secret, dead_card_id
+
+    def apply(self, state):
+        player = state.player(self.owner_id)
+        if self.secret not in player.secrets or len(player.board) >= 7 or minion_definition(self.dead_card_id) is None:
+            return []
+        return (RevealSecretEffect(self.owner_id, self.secret).apply(state)
+                + ResurrectMinionEffect(self.owner_id, self.dead_card_id, 1).apply(state))
+
+
+def death_secret_reactions(state: GameState, event: Event) -> list[Effect]:
+    if event.event_type != "minion_died" or event.source_player_id == state.current_player_id:
+        return []
+    owner_id = event.source_player_id
+    return [RedemptionEffect(owner_id, secret, event.card_id)
+            for secret in state.player(owner_id).secrets if secret.card_id == "redemption"]

@@ -49,6 +49,16 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="counterspell",
                    description_zh="秘密：反制對手施放的法術。",
                    description_en="Secret: Counter a spell cast by your opponent."),
+    # VAN_EX1_294
+    CardDefinition("mirror_entity", "鏡像體", 3, 0, 0, card_class="MAGE", rarity="COMMON",
+                   card_type="SPELL", effect_id="mirror_entity",
+                   description_zh="秘密：對手打出手下時，召喚其分身。",
+                   description_en="Secret: Summon a copy of a minion played by your opponent."),
+    # VAN_EX1_136
+    CardDefinition("redemption", "救贖", 1, 0, 0, card_class="PALADIN", rarity="COMMON",
+                   card_type="SPELL", effect_id="redemption",
+                   description_zh="秘密：友方手下死亡時，將其以 1 生命復活。",
+                   description_en="Secret: Return a friendly minion to life with 1 Health."),
 ]
 
 

@@ -279,3 +279,50 @@ class CounterspellTests(unittest.TestCase):
         engine.apply_action(state, HeroPowerAction(TargetRef(TargetKind.HERO, 0)))
         self.assertEqual([s.card_id for s in state.opponent.secrets], ["counterspell"])
         self.assertEqual(state.opponent.hero.hp, 29)
+
+class CopyResurrectSecretTests(unittest.TestCase):
+    def prepare(self, name):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card(name, 1)]
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_mirror_entity_copies_battlecry_damaged_minion_without_repeating_battlecry(self):
+        state, engine = self.prepare("mirror_entity")
+        state.current_player.hand.add(card("injured_blademaster", 2))
+        engine.apply_action(state, PlayCardAction(0))
+        original = state.current_player.board[0]
+        clone = state.opponent.board[0]
+        self.assertEqual((original.hp, clone.hp), (3, 3))
+        self.assertNotEqual(original.instance_id, clone.instance_id)
+        self.assertEqual(clone.card_id, original.card_id)
+        self.assertEqual(state.opponent.secrets, [])
+
+    def test_mirror_entity_full_board_does_not_reveal(self):
+        state, engine = self.prepare("mirror_entity")
+        state.opponent.board.extend(Minion.from_card(card("wisp", i)) for i in range(10, 17))
+        state.current_player.hand.add(card("wisp", 2))
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["mirror_entity"])
+        self.assertEqual(len(state.opponent.board), 7)
+
+    def test_redemption_resurrects_only_one_in_simultaneous_batch_and_has_new_id(self):
+        state, engine = self.prepare("redemption")
+        state.opponent.board.extend(Minion.from_card(card("wisp", i)) for i in range(10, 12))
+        state.current_player.hand.add(card("whirlwind", 2))
+        engine.apply_action(state, PlayCardAction(0))
+        self.assertEqual(len(state.opponent.board), 1)
+        self.assertNotIn(state.opponent.board[0].instance_id, (10, 11))
+        self.assertEqual(state.opponent.board[0].hp, 1)
+        self.assertEqual(state.opponent.secrets, [])
+
+    def test_redemption_does_not_trigger_on_own_turn(self):
+        from src.effects.effect import DestroyEffect, SummonEffect
+        from src.engine.resolver import EffectResolver
+        state, engine = self.prepare("redemption")
+        state.current_player_id = 0
+        EffectResolver().resolve(state, [SummonEffect(0, card("wisp", 10)), DestroyEffect(0, 10)])
+        self.assertEqual(state.player(0).board, [])
+        self.assertEqual([s.card_id for s in state.player(0).secrets], ["redemption"])
