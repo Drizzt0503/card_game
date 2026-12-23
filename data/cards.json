@@ -5820,5 +5820,29 @@
     "overload": 0,
     "durability": 0,
     "choice_modes": []
+  },
+  {
+    "card_id": "counterspell",
+    "name": "法術反制",
+    "cost": 3,
+    "attack": 0,
+    "health": 0,
+    "tribe": null,
+    "card_class": "MAGE",
+    "rarity": "RARE",
+    "card_type": "SPELL",
+    "collectible": true,
+    "description_zh": "秘密：反制對手施放的法術。",
+    "description_en": "Secret: Counter a spell cast by your opponent.",
+    "effect_id": "counterspell",
+    "target_rule": "no_target",
+    "initial_statuses": [],
+    "spell_power": 0,
+    "aura_ids": [],
+    "trigger_ids": [],
+    "attack_trigger_ids": [],
+    "overload": 0,
+    "durability": 0,
+    "choice_modes": []
   }
 ]

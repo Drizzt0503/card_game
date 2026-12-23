@@ -10,8 +10,11 @@ def play_reactions(state: GameState, event: Event) -> list[Effect]:
     from ..cards.card_registry import CARD_REGISTRY
     from ..cards.tokens import TOKEN_DEFINITIONS
     effects = []
-    is_spell = event.data.get("card_type") == "SPELL"
-    is_secret = event.event_type == "secret_played"
+    # The 2014 rules predate the Oct 2017 change enabling cast-trigger effects
+    # for countered spells. Paid card-play triggers remain distinct.
+    countered = event.data.get("countered", False)
+    is_spell = event.data.get("card_type") == "SPELL" and not countered
+    is_secret = event.event_type == "secret_played" and not countered
     has_overload = event.data.get("overload", 0) > 0
     for player in state.players:
         for minion in player.board:

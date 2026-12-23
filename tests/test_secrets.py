@@ -233,3 +233,49 @@ class SummonSecretTests(unittest.TestCase):
         state.opponent.board.append(Minion.from_card(card("wisp", 10)))
         engine.apply_action(state, HeroAttackAction("hero"))
         self.assertEqual([s.card_id for s in state.opponent.secrets], ["snake_trap"])
+
+class CounterspellTests(unittest.TestCase):
+    def fixture(self):
+        state = fixture()
+        state.current_player.hand.cards[:] = [card("counterspell", 1)]
+        engine = GameEngine()
+        engine.apply_action(state, PlayCardAction(0))
+        state.current_player_id = 1
+        return state, engine
+
+    def test_countered_spell_spends_mana_but_no_damage_or_overload(self):
+        state, engine = self.fixture()
+        state.current_player.hand.add(card("lava_burst", 2))
+        result = engine.apply_action_with_events(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+        self.assertEqual(state.current_player.mana, 7)
+        self.assertEqual(state.current_player.overload_pending, 0)
+        self.assertEqual(state.opponent.hero.hp, 30)
+        self.assertEqual(state.opponent.secrets, [])
+        self.assertIn("card_countered", [e.event_type for e in result.events])
+        self.assertNotIn("damage_dealt", [e.event_type for e in result.events])
+
+    def test_countered_secret_not_armed_and_identity_now_public(self):
+        state, engine = self.fixture()
+        state.current_player.hand.add(card("ice_barrier", 2))
+        result = engine.apply_action_with_events(state, PlayCardAction(0))
+        self.assertEqual(state.current_player.secrets, [])
+        views = ObservationBuilder.events_for_player(tuple(event_snapshot(e) for e in result.events), 0)
+        self.assertEqual(next(e.card_id for e in views if e.event_type == "card_countered"), "ice_barrier")
+
+    def test_countered_spell_does_not_award_cast_buff_and_counts_as_play(self):
+        state, engine = self.fixture()
+        state.current_player.board.extend(Minion.from_card(card(name, idx))
+                                          for name, idx in [("mana_wyrm", 3), ("questing_adventurer", 4)])
+        state.current_player.hand.add(card("fireball", 2))
+        engine.apply_action(state, PlayCardAction(0, TargetRef(TargetKind.HERO, 0)))
+        self.assertEqual([m.attack for m in state.current_player.board], [1, 3])
+        self.assertEqual(state.current_player.cards_played_this_turn, 1)
+
+    def test_counterspell_does_not_block_minion_or_hero_power(self):
+        from src.actions.hero_power import HeroPowerAction
+        state, engine = self.fixture()
+        state.current_player.hand.add(card("wisp", 2))
+        engine.apply_action(state, PlayCardAction(0))
+        engine.apply_action(state, HeroPowerAction(TargetRef(TargetKind.HERO, 0)))
+        self.assertEqual([s.card_id for s in state.opponent.secrets], ["counterspell"])
+        self.assertEqual(state.opponent.hero.hp, 29)

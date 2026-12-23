@@ -54,7 +54,7 @@ class VisibleEvent:
 # Explicitly allow only known public events. Unknown future events are not
 # forwarded until their visibility is defined.
 _PUBLIC_EVENTS = frozenset({
-    "attack_declared", "attack_cancelled", "attack_redirected", "card_played", "minion_summoned", "minion_died",
+    "attack_declared", "attack_cancelled", "attack_redirected", "card_played", "card_countered", "minion_summoned", "minion_died",
     "choice_opened", "choice_resolved", "secret_revealed",
     "mulligan_completed", "coin_granted", "turn_started", "turn_ended", "hero_power_used",
     "damage_dealt", "damage_prevented", "divine_shield_lost", "stealth_lost", "damage_all_characters", "damage_all_other_characters",
@@ -68,7 +68,7 @@ _PUBLIC_EVENTS = frozenset({
     "destroyed", "health_set", "overload_queued", "overload_locked",
 })
 _PRIVATE_CARD_EVENTS = frozenset({"card_drawn", "card_copied", "card_generated", "card_burned", "card_discarded"})
-_PUBLIC_CARD_EVENTS = frozenset({"card_played", "minion_summoned", "minion_died", "coin_granted", "secret_revealed"})
+_PUBLIC_CARD_EVENTS = frozenset({"card_played", "card_countered", "minion_summoned", "minion_died", "coin_granted", "secret_revealed"})
 # Nested minion objects and undocumented keys are deliberately excluded.
 _VISIBLE_DATA_KEYS = frozenset({
     "target_kind", "source_kind", "turn_number", "mana", "power_id",

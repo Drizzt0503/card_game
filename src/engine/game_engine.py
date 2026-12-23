@@ -125,7 +125,10 @@ class GameEngine:
         # a Combo card cannot enable its own Combo.
         player.cards_played_this_turn += 1
         secret = is_secret(card.card_id)
-        play_data = {"card_type": card.definition.card_type, "overload": card.definition.overload}
+        counter = (self.secret_engine.counter_spell(state, player.player_id)
+                   if card.definition.card_type == "SPELL" else [])
+        play_data = {"card_type": card.definition.card_type, "overload": card.definition.overload,
+                     "countered": bool(counter)}
         if action.choice_index is not None:
             play_data["choice_index"] = action.choice_index
         play_event = Event(
@@ -136,6 +139,14 @@ class GameEngine:
             data=play_data,
         )
         stream.append(play_event)
+        if counter:
+            reaction_events = self._resolve(state, counter, stream)
+            stream.append(Event("card_countered", source_player_id=player.player_id,
+                                source_id=card.instance_id, card_id=card.card_id))
+            # A card was paid/played but its spell text and Overload never resolve.
+            play_effects = self.effect_resolver.trigger_engine.process(state, play_event)
+            reaction_events.extend(self._resolve(state, play_effects, stream))
+            return [f"{player.name} 的 {card.name} 被反制"] + self._secret_logs(reaction_events) + self._draw_logs(state, reaction_events)
         if card.definition.overload:
             player.overload_pending += card.definition.overload
             stream.append(Event("overload_queued", source_player_id=player.player_id,

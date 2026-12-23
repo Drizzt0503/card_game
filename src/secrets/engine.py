@@ -126,7 +126,7 @@ MINION_PLAY_REACTIONS = {"snipe": _snipe, "repentance": _repentance}
 
 
 def is_secret(card_id: str) -> bool:
-    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS
+    return card_id in ATTACK_REACTIONS or card_id in MINION_PLAY_REACTIONS or card_id == "counterspell"
 
 
 def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
@@ -135,6 +135,14 @@ def can_set_secret(state: GameState, player_id: int, card_id: str) -> bool:
 
 
 class SecretEngine:
+    def counter_spell(self, state: GameState, caster_id: int) -> list[Effect]:
+        """Counter the next spell before it resolves; the owner then reveals it."""
+        owner_id = 1 - caster_id
+        for secret in state.player(owner_id).secrets:
+            if secret.card_id == "counterspell":
+                return [RevealSecretEffect(owner_id, secret)]
+        return []
+
     def before_attack(self, state: GameState, attack: AttackContext) -> Iterator[list[Effect]]:
         """Yield one reaction at a time against the current redirected target."""
         if attack.attacker.player_id == attack.defender.player_id or attack.defender.player_id == state.current_player_id:

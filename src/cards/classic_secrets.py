@@ -44,6 +44,11 @@ CLASSIC_SECRET_CARDS = [
                    card_type="SPELL", effect_id="snake_trap",
                    description_zh="秘密：你的手下受到攻擊時，召喚三條 1/1 蛇。",
                    description_en="Secret: Summon three 1/1 Snakes when a friendly minion is attacked."),
+    # VAN_EX1_287
+    CardDefinition("counterspell", "法術反制", 3, 0, 0, card_class="MAGE", rarity="RARE",
+                   card_type="SPELL", effect_id="counterspell",
+                   description_zh="秘密：反制對手施放的法術。",
+                   description_en="Secret: Counter a spell cast by your opponent."),
 ]
 
 
