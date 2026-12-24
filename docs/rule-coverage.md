@@ -17,10 +17,12 @@ RL 將全知 CoreState 轉成玩家視角 POMDP observation，以固定 Action I
 
 秘密直接造成的傷害會套用揭露當下的法術傷害與費倫倍率；例如以眼還眼（[2014 玩家對局紀錄](https://www.hearthpwn.com/forums/class-discussion/paladin/5852-fun-with-eye-for-an-eye)）。
 
+賈拉克瑟斯領主的 2014 版秘密互動：戰吼替換英雄後，狙擊會對新英雄造成傷害，懺悔會將其生命上限設成 1；2017/10/17 的 [Blizzard 官方更新](https://hearthstone.blizzard.com/en-us/news/21098848/hearthstone-update-october-17-happy-hallow-s-end) 才移除這些觸發。2013 年 [實際對局驗證](https://blizzpro.com/2013/09/29/lord-jaraxxus-vs-sacrificial-pact/) 同時記錄了懺悔使新英雄只剩 1 生命的結果。
+
 ## 尚未完全驗證的行為
 
 1. **觸發時序**：服務端歷史版本存在繁複的 phase、death creation step、同時召喚/死亡的先後與 bug；此引擎使用可測試的 Effect/Event/Trigger 分層模型，而非逐位元重現官方服務端。個別 Battlecry、死亡之聲、秘密、武器和光環的罕見交互可能存在差異。
-2. **英雄替換**：賈拉克瑟斯、暗影形態的主要狀態和技能已支援；英雄替換與特殊秘密/死亡鏈的所有歷史時序並未逐一驗證。
+2. **英雄替換**：賈拉克瑟斯、暗影形態的主要狀態和技能已支援；賈拉克瑟斯的 Snipe、Repentance、Mirror Entity 已補案例；其他英雄替換／死亡鏈的所有歷史時序仍未逐一驗證。
 3. **時間規則**：諾茲多姆公開 15 秒限制；Terminal 針對真人輸入倒數，RL 以決策步為主。未模擬官方伺服器動畫耗時、一般回合 rope、連線延遲或 AFK 特殊計時。
 4. **資料稽核的界線**：可比對的成本、職業、攻血、耐久、種族、稀有度、基礎關鍵字、超載與法術傷害在參考資料中一致；不表示所有自然語言效果、目標規則、隨機分佈和稀有連鎖皆已完美復刻。Token 非 VANILLA fallback ID 已明確記錄在稽核程式。
 5. **AI**：目前有合法隨機策略及不偷看對手手牌的規則型 baseline；未訓練神經網路模型，對抗隨機的勝率不是對真人實力證明。

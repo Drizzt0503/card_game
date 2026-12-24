@@ -225,13 +225,25 @@ class SecretEngine:
 
 
     def after_jaraxxus_play(self, state, owner_id):
-        # Classic Mirror Entity produces an ordinary 3/15 minion, without
-        # repeating the hero-replacement Battlecry.
-        enemy=state.player(1-owner_id)
-        for secret in tuple(enemy.secrets):
-            if secret.card_id=="mirror_entity" and len(enemy.board)<7:
-                yield [RevealSecretEffect(enemy.player_id,secret), SummonJaraxxusCopyEffect(enemy.player_id)]
+        """June 2014 play Secrets observe Jaraxxus *after* hero replacement.
 
+        Blizzard removed the Snipe/Repentance interaction in October 2017.
+        Mirror Entity retains the printed 3/15 minion without Battlecry.
+        Resolve only one reaction at a time in the existing Secret order.
+        """
+        enemy = state.player(1 - owner_id)
+        for secret in tuple(enemy.secrets):
+            if not all(p.alive for p in state.players):
+                break
+            if secret.card_id == "mirror_entity" and len(enemy.board) < 7:
+                yield [RevealSecretEffect(enemy.player_id, secret), SummonJaraxxusCopyEffect(enemy.player_id)]
+            elif secret.card_id == "repentance":
+                yield [RevealSecretEffect(enemy.player_id, secret), JaraxxusRepentanceEffect(owner_id)]
+            elif secret.card_id == "snipe":
+                yield [RevealSecretEffect(enemy.player_id, secret),
+                       DamageEffect(owner_id, 4, target_kind="hero",
+                                    source_player_id=enemy.player_id,
+                                    source_id=secret.instance_id, spell_damage=True)]
 
     def after_minion_play(self, state: GameState, played: TargetRef) -> Iterator[list[Effect]]:
         """Wait for the played minion's Battlecry, not each token summon."""
@@ -247,6 +259,20 @@ class SecretEngine:
                 reaction = handler(state, owner_id, secret, played)
                 if reaction:
                     yield [RevealSecretEffect(owner_id, secret), *reaction]
+
+
+class JaraxxusRepentanceEffect(Effect):
+    """The original minion Health enchantment remains on the replaced hero."""
+    def __init__(self, player_id):
+        self.player_id = player_id
+
+    def apply(self, state):
+        hero = state.player(self.player_id).hero
+        if not hero.alive or hero.hero_id != "lord_jaraxxus":
+            return []
+        hero.max_hp = hero.hp = 1
+        return [Event("health_set", target_player_id=self.player_id, amount=1,
+                      data={"target_kind": "hero", "maximum": 1})]
 
 
 class SummonJaraxxusCopyEffect(Effect):
