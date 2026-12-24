@@ -332,6 +332,17 @@ int32；Observation 的數字欄位只在超出 int32 可表現範圍時飽和�
 避免 NumPy 轉換溢位或發生負數環繞。正常卡牌數值不變，Action Mask 與 ID 不變。
 Core snapshot 仍保留未截斷的真實值。
 
+## Adapter 交叉驗證
+
+```sh
+python -B -m tools.audit_rl_adapters --seed 37 --pairs 9
+```
+
+以相同 Seed、固定牌組和策略，把 PlayerGameEnv 與 PettingZoo AEC、Gymnasium
+（兩種 learner 座位）逐步對照。每步比對 Observation、Mask、reward、acting player、
+terminal/truncated 和動作計數；另外獨立驗證引擎步數與 learner 步數兩種截斷。
+Seed 37 共 30 場（27 正常終局、3 刻意截斷）、1,917 個引擎動作，無差異。
+
 ## 每一步的快取與效能
 
 GameCore 的公開 State snapshot、合法行動，以及 PlayerGameEnv 的玩家視角、Action ID/Mask、固定 Observation 均在同一 accepted action 之間重用 immutable 結果；成功執行動作或 reset 時清除。非法行動不修改狀態，也不使快取失效。
