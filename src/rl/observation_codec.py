@@ -14,6 +14,16 @@ from ..heroes.hero_powers import hero_power_for
 
 
 OBSERVATION_VERSION=1
+INT32_MIN=-(2**31)
+INT32_MAX=2**31-1
+
+
+def _int32_row(row):
+    # Core math uses arbitrary-precision integers. The documented fixed int32
+    # adapter must not wrap or reject extreme repeated enchantments.
+    if min(row, default=0) >= INT32_MIN and max(row, default=0) <= INT32_MAX:
+        return row
+    return tuple(max(INT32_MIN, min(INT32_MAX, value)) for value in row)
 CARD_INDEX={value:i for i,value in enumerate(CARD_IDS)}
 POWER_INDEX={value:i for i,value in enumerate(POWER_IDS)}
 CLASS_IDS=("NEUTRAL","DRUID","HUNTER","MAGE","PALADIN","PRIEST","ROGUE","SHAMAN","WARLOCK","WARRIOR")
@@ -69,8 +79,8 @@ def _tags(values,vocabulary,player_id):
 
 
 def _card(card):
-    return (_id(CARD_INDEX,card.card_id),1,_category(CARD_TYPE_IDS,card.card_type),card.cost,card.cost_delta,
-            card.attack,card.health,card.durability,card.overload,card.spell_power,len(card.choice_modes))
+    return _int32_row((_id(CARD_INDEX,card.card_id),1,_category(CARD_TYPE_IDS,card.card_type),card.cost,card.cost_delta,
+            card.attack,card.health,card.durability,card.overload,card.spell_power,len(card.choice_modes)))
 
 
 def _pad(rows,size,width):
@@ -82,11 +92,11 @@ def _pad(rows,size,width):
 
 def _minion(m,obs,rank):
     p=obs.player_id
-    return _card(m.card)+(m.attack,m.hp,m.max_hp,int(m.can_attack),m.attacks_remaining,m.attacks_made,int(m.summoning_sick),
+    return _int32_row(_card(m.card)+(m.attack,m.hp,m.max_hp,int(m.can_attack),m.attacks_remaining,m.attacks_made,int(m.summoning_sick),
         int(m.charge_from_aura),m.temporary_attack,m.base_attack,m.base_max_hp,m.buff_attack,m.buff_health,m.aura_attack,
         m.aura_health,m.spell_power,int(p in m.corrupted_by),int(1-p in m.corrupted_by),int(m.entered_turn==obs.turn_number),rank,
         *_tags(m.statuses,STATUS_TAGS,p),*_tags(m.aura_ids,AURA_TAGS,p),*_tags(m.trigger_ids,TRIGGER_TAGS,p),
-        *_tags(m.attack_trigger_ids,ATTACK_TRIGGER_TAGS,p))
+        *_tags(m.attack_trigger_ids,ATTACK_TRIGGER_TAGS,p)))
 
 
 def _player(player,obs):
@@ -95,12 +105,12 @@ def _player(player,obs):
     weapon=(_id(CARD_INDEX,w.weapon_id),w.attack,w.attack if w.base_attack is None else w.base_attack,w.aura_attack,
             w.durability,w.heal_on_attack,int(w.windfury),int(w.attack_loss_on_minion),int(w.immune_while_attacking)) if w else (0,)*9
     power=hero_power_for(player.player_class,h.hero_power_id).power_id
-    return (_category(CLASS_IDS,player.player_class),_id(CARD_INDEX,h.hero_id),_id(POWER_INDEX,power),h.hp,h.max_hp,h.armor,
+    return _int32_row((_category(CLASS_IDS,player.player_class),_id(CARD_INDEX,h.hero_id),_id(POWER_INDEX,power),h.hp,h.max_hp,h.armor,
         h.attack,h.temporary_attack,int(h.hero_power_used),h.attacks_made,h.attacks_remaining,*weapon,
         player.mana,player.max_mana,player.fatigue,player.hand_count,player.deck_count,player.secret_count,player.overload_pending,
         player.overload_locked,player.cards_played_this_turn,player.minions_played_this_turn,player.next_spell_discount,
         int(player.next_secret_free),int(player.spells_free_turn==obs.turn_number),int(player.damage_floor_turn==obs.turn_number),
-        len(player.pending_spell_returns),*_tags(h.statuses,STATUS_TAGS,obs.player_id))
+        len(player.pending_spell_returns),*_tags(h.statuses,STATUS_TAGS,obs.player_id)))
 
 
 class ObservationCodec:
@@ -118,7 +128,7 @@ class ObservationCodec:
         global_features=(obs.turn_number,_category(PHASE_IDS,obs.phase),int(obs.current_player_id==obs.player_id),int(obs.game_over),
                          int(obs.game_over and obs.winner_id==obs.player_id),int(obs.game_over and obs.winner_id==1-obs.player_id),
                          obs.turn_time_limit_seconds or 0,len(obs.choice_options))
-        return EncodedObservation(global_features,tuple(_player(p,obs) for p in players),
+        return EncodedObservation(_int32_row(global_features),tuple(_player(p,obs) for p in players),
             tuple(_pad((_minion(m,obs,ranks[m.instance_id]) for m in p.board),7,len(MINION_FIELDS)) for p in players),
             _pad(map(_card,obs.hand),10,len(CARD_FIELDS)),_pad(map(_card,obs.secrets),5,len(CARD_FIELDS)),
             _pad(map(_card,obs.choice_options),3,len(CARD_FIELDS)),tuple(action_mask))

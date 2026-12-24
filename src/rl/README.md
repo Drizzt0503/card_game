@@ -325,6 +325,13 @@ while True:
 
 符合 [Gymnasium Env API](https://gymnasium.farama.org/api/env/)。對手預設只從玩家自己的合法 Action Mask 隨機取樣，可傳入 `opponent_policy(observation, rng) -> int`，其中 observation 僅包括對手自己的向量與 Mask，無全知狀態。每次 learner step 後，若輪到對手則自動行動，直到輪回 learner 或終局。Reward 以 learner 視角計算；其步數或全局引擎步數達上限時回傳 truncated。提供 `action_masks()` 給 MaskablePPO 類的演算法；此環境要求合法動作，無視 Mask 的隨機 sampling/check_env 不適用，非法動作將拒絕且不改狀態。
 
+## 數值範圍
+
+核心仍使用 Python 精確整數。極端連續加倍（例如重複生成神聖之靈）可能超過
+int32；Observation 的數字欄位只在超出 int32 可表現範圍時飽和至其上下限，
+避免 NumPy 轉換溢位或發生負數環繞。正常卡牌數值不變，Action Mask 與 ID 不變。
+Core snapshot 仍保留未截斷的真實值。
+
 ## 每一步的快取與效能
 
 GameCore 的公開 State snapshot、合法行動，以及 PlayerGameEnv 的玩家視角、Action ID/Mask、固定 Observation 均在同一 accepted action 之間重用 immutable 結果；成功執行動作或 reset 時清除。非法行動不修改狀態，也不使快取失效。
