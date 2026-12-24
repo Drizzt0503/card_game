@@ -444,3 +444,20 @@ Observation 與 Action schema 版本。每筆均以相同玩家的決策為起�
 範例驗證：seed 311–319、固定 DRUID / ROGUE 牌組，9 場完整對局，
 465 筆 decision transition，兩方共 18 筆正常終局標記，0 截斷。
 檔案重新載入後驗證一致，未訓練模型。
+
+### CPU 訓練連通性驗證（不是正式模型）
+
+```sh
+python -B -m tools.smoke_train_masked --episodes 20 --seed 501 --classes DRUID ROGUE --opponent random
+```
+
+範例僅用 NumPy 線性策略與 REINFORCE 進行小量 CPU 測試，經標準
+Gymnasium 介面取得 Observation / Mask、採樣合法動作、收回 reward、更新權重。
+只選用公開數值特徵，不把卡牌 ID 當成連續數值或讀取對手私有資料；
+對截斷牌局不套用虛假的終局報酬，也不新增 Core 依賴或 GPU 需求。
+此 smoke trainer 限制 100 場，正式訓練可改由使用者的框架實作。
+
+Seed 501–520，固定 DRUID/ROGUE 牌組、random 對手：20 場正常終局，
+663 次 learner decision、1,406 個引擎動作，零非法動作與截斷；
+權重 L2 由 0 變成非零（0.033978）。這證明訓練輸入、reward 及
+參數更新流程可執行，不證明策略強度或學習成效；未儲存任何模型。
