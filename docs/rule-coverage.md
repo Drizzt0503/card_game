@@ -33,6 +33,7 @@ RL 將全知 CoreState 轉成玩家視角 POMDP observation，以固定 Action I
 - `tools.audit_classic_catalog`、`tools.audit_classic_tokens`：可重現靜態資料比較。
 - `tools.audit_playability --all-actions --edge-boards`：常態、空場、滿場合成狀態的合法出牌、抉擇、站位與區域上限測試。
 - `python -B -m tools.audit_interactions --seed 29 --sample 4`：四種觸發密集的合成場面（死亡鏈、法術監聽、秘密與武器、傷害下限）。440 個定義 × 4 = 1,760 個情境，逐一檢查合法動作、Action ID 雙向轉換及行動後狀態；同時測試普通／英雄攻擊、英雄技能、結束回合。這是規則壓力測試，不是官方錄影。seed 29 測得 6,894 個動作零失敗。
+- `python -m unittest discover -s tests -p test_classic_combos.py -v`：9 職業的 11 個經典 Combo 腳本，以實際合法 Action ID 逐步驗證。包含 14 / 22 傷害的自然之力雙咆哮、26 傷害的火車王暗影閃現、末日錘雙石化武器、獵人放狗抽牌、戰士戰歌與狂戰士等。自然之力與咆哮的舊版組合由 [2016 Blizzard 改版公告](https://hearthstone.blizzard.com/en-us/news/20097355) 確認，Classic 版本基準依 [2021 官方 Classic 公告](https://news.blizzard.com/en-us/article/23620129/introducing-the-core-set-and-classic-format)。
 - `tools.smoke_classic`：完整跨職業對戰，逐步檢查 Action Mask／解碼，統計終止、截斷、失敗。
 - `tools.audit_episodes`：完整對局逐步檢查狀態、Entity ID、區域上限、玩家視角、Observation/Mask。
   - `python -B -m tools.audit_episodes --games 81 --seed 7`：隨機牌組、隨機策略。
