@@ -414,3 +414,33 @@ for transition in p0:
 ```
 
 每筆 transition 以同一玩家的決策點為單位，包含自己所見的向量與 Mask。若對手在中間有行動，`engine_steps` 記錄跨越的引擎步數；終局時將勝負 reward 歸給各玩家最近一次行動（即使最後一動是對手）。截斷與正常終局分開，兩者最後 Mask 都為零。兩份序列供可信離線訓練端使用：不應向對手曝光另一方的觀測或提前提供終局資料。此 API 本身不執行訓練。
+
+### 匯出可直接訓練的離線資料
+
+```sh
+python -B -m tools.export_rl_rollouts rollouts.npz --episodes 9 --seed 311 --classes DRUID ROGUE --policies heuristic random --preset-decks
+```
+
+```python
+from src.rl.dataset import load_dataset
+batch = load_dataset("rollouts.npz")  # 先驗證 schema、卡池 fingerprint、動作及軌跡
+x = batch.arrays["observations"]    # int32[N, 2238]
+mask = batch.arrays["action_masks"] # int8[N, 3671]
+a = batch.arrays["actions"]         # int32[N]
+r = batch.arrays["rewards"]         # float32[N]
+x_next = batch.arrays["next_observations"]
+mask_next = batch.arrays["next_action_masks"]
+terminated = batch.arrays["terminated"]
+truncated = batch.arrays["truncated"]
+```
+
+NPZ 內一併保留 episode、player、step_index、engine_steps、Seed／職業／牌組、
+Observation 與 Action schema 版本。每筆均以相同玩家的決策為起點及終點；
+對手的隱藏資訊不在該筆 Observation。兩方完整軌跡只供離線訓練，不能把整份
+資料交給正在對戰的 Agent。驗證器會拒絕非法動作、不同 schema 或中斷的軌跡。
+檔案不覆蓋既有路徑，使用 NumPy `allow_pickle=False`。
+大量資料建議以小批次分檔收集，避免一次占用過多記憶體。
+
+範例驗證：seed 311–319、固定 DRUID / ROGUE 牌組，9 場完整對局，
+465 筆 decision transition，兩方共 18 筆正常終局標記，0 截斷。
+檔案重新載入後驗證一致，未訓練模型。
