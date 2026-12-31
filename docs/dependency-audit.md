@@ -24,7 +24,7 @@
 | Core/adapter 交叉驗證 | 30 場、1,917 動作，27 正常終局、3 刻意截斷；另 3 場 ai_v2 adapter 對照、251 動作全部一致 |
 | Headless | 81 場一般 smoke / 8,177 動作；9 場 ai_v2 vs heuristic 完賽 / 647 動作；18 場交換座位對照完賽 |
 | 資料集、Replay、訓練入口 | 2 場 ai_v2 資料集、198 transitions；77 動作 replay 驗證；ai_v2 對手的 1 場 CPU training smoke 終局；NumPy-only 資料集測試通過 |
-| PyInstaller | Linux 乾淨 venv 僅安裝 PyInstaller，onefile 成功；heuristic 與 ai_v2 均由 CLI 實際完整對戰。Windows workflow 加入相同測試，Windows 結果需查看 Actions。 |
+| PyInstaller | Linux 乾淨 venv 僅安裝 PyInstaller，onefile 成功；heuristic 與 ai_v2 均由 CLI 實際完整對戰。Windows onefile 也已由 GitHub Actions 成功建置、heuristic 與 ai_v2 實際完賽，並上傳執行檔（[Run 52885766404](https://github.com/Drizzt0503/card_game/actions/runs/52885766404)，驗證程式 commit dae490e）。 |
 
 以上是相依性、規則回歸與介面檢查，不表示所有歷史遊戲交互作用皆與原版完全等價。未重新下載歷史卡牌來源；目錄稽核工具的 CLI 和既有測試已驗證。
 
