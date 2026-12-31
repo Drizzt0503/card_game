@@ -7,7 +7,7 @@ from src.cards.classic_presets import preset_decks
 from src.cards.starter_decks import CLASSES
 from src.core import GameConfig
 from src.rl.dataset import build_dataset, load_dataset, save_dataset
-from src.rl.policies import POLICIES
+from src.ai_agent.policies import POLICIES
 
 
 def main():

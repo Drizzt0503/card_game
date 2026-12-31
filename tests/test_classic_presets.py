@@ -2,8 +2,8 @@ import random
 import unittest
 from src.cards.classic_presets import CLASSIC_PRESETS,preset_decks
 from src.cards.starter_decks import CLASSES,build_fixed_deck
-from src.rl.self_play import run_policy_match
-from src.rl.policies import heuristic_policy,random_policy
+from src.agent_api.self_play import run_policy_match
+from src.ai_agent.policies import heuristic_policy,random_policy
 
 
 class ClassicPresetTests(unittest.TestCase):

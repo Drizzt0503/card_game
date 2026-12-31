@@ -4,9 +4,9 @@ from importlib.util import find_spec
 from src.core.snapshot import state_snapshot
 from src.effects.effect import MultiplyHealthEffect
 from src.engine.resolver import EffectResolver
-from src.rl.action_codec import ACTION_SPACE_SIZE
-from src.rl.observation import ObservationBuilder
-from src.rl.observation_codec import MINION_FIELDS, ObservationCodec
+from src.agent_api.action_codec import ACTION_SPACE_SIZE
+from src.agent_api.observation import ObservationBuilder
+from src.agent_api.observation_codec import MINION_FIELDS, ObservationCodec
 from test_adjacent_battlecries import fixture
 
 
@@ -28,7 +28,7 @@ class NumericObservationBoundsTests(unittest.TestCase):
         self.assertEqual(raw.hp, 5 * 2**40, "Only the RL encoding is bounded")
 
     def test_normal_values_preserved_and_extreme_signed_values_do_not_wrap(self):
-        from src.rl.observation_codec import _int32_row
+        from src.agent_api.observation_codec import _int32_row
         row = (0, 3, -9, 2000, 2**31 - 1)
         self.assertIs(_int32_row(row), row)
         self.assertEqual(_int32_row((2**50, -2**50)), (2**31 - 1, -2**31))

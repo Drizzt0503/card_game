@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from src.actions.action import ChoiceAction, EndTurnAction, PlayCardAction
-from src.ai_agent.rule_based_agent import RuleBasedAgent
+from src.ai_agent.rule_based.rule_based_agent import RuleBasedAgent
 from src.cards.card_registry import CARD_REGISTRY
 from src.cli.input_handler import read_action
 from src.core.snapshot import event_snapshot, state_snapshot
@@ -15,9 +15,9 @@ from src.domain.hero import Hero
 from src.domain.player_state import PlayerState
 from src.engine.game_engine import GameEngine, InvalidAction
 from src.engine.legal_actions import LegalActionGenerator
-from src.rl.action_codec import ActionCodec, CHOICE_START, ACTION_SPACE_SIZE
-from src.rl.observation import ObservationBuilder
-from src.rl.player_environment import PlayerGameEnv, InvalidPlayerAction
+from src.agent_api.action_codec import ActionCodec, CHOICE_START, ACTION_SPACE_SIZE
+from src.agent_api.observation import ObservationBuilder
+from src.agent_api.player_environment import PlayerGameEnv, InvalidPlayerAction
 
 
 def card(name, entity_id):

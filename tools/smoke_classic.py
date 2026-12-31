@@ -4,7 +4,7 @@ from collections import Counter
 import json
 
 from src.cards.starter_decks import CLASSES
-from src.rl.self_play import run_random_match
+from src.agent_api.self_play import run_random_match
 
 
 def smoke_matches(games=36, seed=1, max_steps=500, verify_codec=True):

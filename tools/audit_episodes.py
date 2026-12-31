@@ -11,10 +11,10 @@ import random
 from src.cards.classic_presets import preset_decks
 from src.cards.starter_decks import CLASSES
 from src.core import GameConfig, GameCore
-from src.rl.action_codec import ActionCodec
-from src.rl.observation import ObservationBuilder
-from src.rl.observation_codec import ObservationCodec
-from src.rl.policies import POLICIES
+from src.agent_api.action_codec import ActionCodec
+from src.agent_api.observation import ObservationBuilder
+from src.agent_api.observation_codec import ObservationCodec
+from src.ai_agent.policies import POLICIES
 
 
 def check_state(state):

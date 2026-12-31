@@ -3,7 +3,7 @@ import unittest
 
 from src.core import GameConfig, MulliganAction, TargetKind, TargetRef, PlayCardAction
 from src.rl import ACTION_SPACE_SIZE, ACTION_SPACE_VERSION, ActionCodec, InvalidPlayerAction, PlayerGameEnv
-from src.rl.action_codec import PLAY_START
+from src.agent_api.action_codec import PLAY_START
 
 
 class ActionCodecTests(unittest.TestCase):

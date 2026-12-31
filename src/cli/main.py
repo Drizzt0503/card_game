@@ -4,9 +4,9 @@ import random
 from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..core.snapshot import state_snapshot
 from ..engine.legal_actions import LegalActionGenerator
-from ..rl.observation import ObservationBuilder
-from ..rl.action_codec import ActionCodec
-from ..rl.policies import POLICIES
+from ..agent_api.observation import ObservationBuilder
+from ..agent_api.action_codec import ActionCodec
+from ..ai_agent.policies import POLICIES
 from ..cards.starter_decks import CLASSES
 from ..cards.classic_presets import PRESET_NAMES, preset_decks
 from ..actions.hero_attack import HeroAttackAction

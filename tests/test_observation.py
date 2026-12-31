@@ -2,7 +2,7 @@ from dataclasses import asdict, replace
 import unittest
 
 from src.core import CoreEvent, EndTurnAction, GameConfig, GameCore
-from src.rl.observation import ObservationBuilder
+from src.agent_api.observation import ObservationBuilder
 
 
 class ObservationTests(unittest.TestCase):

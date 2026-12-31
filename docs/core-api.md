@@ -6,7 +6,7 @@
 
 RL、CLI 與其他外部使用者不應依賴 `GameEngine`、`EffectResolver` 或其他 Core 內部模組；它們應透過本文件定義的 `GameCore` 介面使用遊戲。
 
-目前已實作 `src.core.GameCore`，以及 PlayerGameEnv、ActionCodec v4、Observation v1 與可選 PettingZoo/Gymnasium adapter。公開視角及固定特徵由 `src/rl/` 提供；精細交互規則仍持續回歸驗證。
+目前已實作 `src.core.GameCore`，以及 PlayerGameEnv、ActionCodec v4、Observation v1 與可選 PettingZoo/Gymnasium adapter。公開視角及固定特徵由 `src/agent_api/` 提供；精細交互規則仍持續回歸驗證。
 
 ## 設計方向
 

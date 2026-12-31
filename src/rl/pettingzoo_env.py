@@ -8,9 +8,9 @@ from gymnasium import spaces
 from pettingzoo import AECEnv
 
 from ..core import GameConfig
-from .action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
-from .observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
-from .player_environment import PlayerGameEnv
+from ..agent_api.action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
+from ..agent_api.observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
+from ..agent_api.player_environment import PlayerGameEnv
 
 
 from .numpy_observation import FLAT_FIELDS,FLAT_OFFSETS,FLAT_OBSERVATION_SIZE,as_arrays,observation_space

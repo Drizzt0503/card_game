@@ -3,10 +3,10 @@ import unittest
 from src.actions.action import AttackAction,PlayCardAction
 from src.core.snapshot import state_snapshot
 from src.engine.legal_actions import LegalActionGenerator
-from src.rl.action_codec import ActionCodec
-from src.rl.observation import ObservationBuilder
-from src.rl.policies import heuristic_policy,random_policy
-from src.rl.self_play import run_policy_match
+from src.agent_api.action_codec import ActionCodec
+from src.agent_api.observation import ObservationBuilder
+from src.ai_agent.policies import heuristic_policy,random_policy
+from src.agent_api.self_play import run_policy_match
 from test_adjacent_battlecries import card,fixture
 
 

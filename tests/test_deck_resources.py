@@ -10,7 +10,7 @@ from src.domain.game_state import GameState
 from src.domain.hero import Hero
 from src.domain.player_state import PlayerState
 from src.engine.game_engine import GameEngine
-from src.rl.observation import ObservationBuilder
+from src.agent_api.observation import ObservationBuilder
 from src.targeting.target import TargetKind, TargetRef
 
 

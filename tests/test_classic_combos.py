@@ -15,8 +15,8 @@ from src.effects.effect import SummonEffect, DamageEffect
 from src.engine.game_engine import GameEngine
 from src.engine.legal_actions import LegalActionGenerator
 from src.engine.resolver import EffectResolver
-from src.rl.action_codec import ActionCodec
-from src.rl.observation import ObservationBuilder
+from src.agent_api.action_codec import ActionCodec
+from src.agent_api.observation import ObservationBuilder
 from src.targeting.target import TargetKind, TargetRef
 from tools.audit_episodes import check_state
 

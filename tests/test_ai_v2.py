@@ -10,12 +10,12 @@ from src.domain.minion import Minion
 from src.domain.game_state import GameState
 from src.engine.game_engine import GameEngine
 from src.engine.legal_actions import LegalActionGenerator
-from src.rl.observation import ObservationBuilder
+from src.agent_api.observation import ObservationBuilder
 from src.core.snapshot import state_snapshot
-from src.rl.action_codec import ActionCodec
-from src.rl.ai_v2 import ai_v2, public_hypothesis, CATALOG, UNKNOWN
-from src.rl.self_play import run_policy_match
-from src.rl.policies import heuristic_policy, POLICIES
+from src.agent_api.action_codec import ActionCodec
+from src.ai_agent.rule_based.ai_v2 import ai_v2, public_hypothesis, CATALOG, UNKNOWN
+from src.agent_api.self_play import run_policy_match
+from src.ai_agent.policies import heuristic_policy, POLICIES
 from src.cards.classic_presets import preset_decks
 from src.actions.action import EndTurnAction
 from src.cli.main import parse_args

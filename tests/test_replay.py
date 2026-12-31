@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 from src.core import GameConfig
-from src.rl.replay import record_random_match,record_to_json,record_from_json,verify_replay,ReplayMismatch
+from src.agent_api.replay import record_random_match,record_to_json,record_from_json,verify_replay,ReplayMismatch
 
 
 class ReplayTests(unittest.TestCase):
