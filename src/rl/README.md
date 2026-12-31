@@ -327,7 +327,7 @@ while True:
         break
 ```
 
-符合 [Gymnasium Env API](https://gymnasium.farama.org/api/env/)。對手預設只從玩家自己的合法 Action Mask 隨機取樣，可傳入 `opponent_policy(observation, rng) -> int`，其中 observation 僅包括對手自己的向量與 Mask，無全知狀態。每次 learner step 後，若輪到對手則自動行動，直到輪回 learner 或終局。Reward 以 learner 視角計算；其步數或全局引擎步數達上限時回傳 truncated。提供 `action_masks()` 給 MaskablePPO 類的演算法；此環境要求合法動作，無視 Mask 的隨機 sampling/check_env 不適用，非法動作將拒絕且不改狀態。
+符合 [Gymnasium Env API](https://gymnasium.farama.org/api/env/)。對手預設只從玩家自己的合法 Action Mask 隨機取樣，可傳入 `opponent_policy(observation, rng) -> int`，其中 observation 僅包括對手自己的向量與 Mask，無全知狀態。若要接入共用的公開視角 Agent（包括載入權重的 RL 模型），使用 `public_opponent_policy=policy`，其介面為 `(PlayerObservation, legal_action_ids, rng) -> action_id`；不得同時設定舊的 `opponent_policy`。命名規則型 AI 仍用 `opponent_policy="ai_v2"`，舊數值向量 callable 仍相容。每次 learner step 後，若輪到對手則自動行動，直到輪回 learner 或終局。Reward 以 learner 視角計算；其步數或全局引擎步數達上限時回傳 truncated。提供 `action_masks()` 給 MaskablePPO 類的演算法；此環境要求合法動作，無視 Mask 的隨機 sampling/check_env 不適用，非法動作將拒絕且不改狀態。
 
 ## 數值範圍
 
@@ -372,7 +372,7 @@ Replay 用於離線問題重現；即使不儲存原始隱藏手牌，seed 和�
 python -m src.agent_api.self_play --seed 7 --policies heuristic random --verify-codec
 ```
 
-Policy 介面為 `policy(PlayerObservation, legal_action_ids, rng) -> action_id`，提供 random 與 heuristic。規則型對手只根據公開場面、自己的牌和合法動作挑選攻擊、解場、出牌或結束回合；不依賴 Engine 私有狀態。Gymnasium 可設定 `opponent_policy="heuristic"`。真人 CLI 的 AI 同樣由公開視角 policy 選擇動作。
+Policy 介面為 `policy(PlayerObservation, legal_action_ids, rng) -> action_id`，提供 random、heuristic、ai_v2（tactical 相容別名）。規則型對手只根據公開場面、自己的牌和合法動作挑選攻擊、解場、出牌或結束回合；不依賴 Engine 私有狀態。Gymnasium 可設定 `opponent_policy="heuristic"`。真人 CLI 的 AI 同樣由公開視角 policy 選擇動作。
 
 小規模基準（seed 101–118，兩側交換策略，36 場）：heuristic 對 random 勝 36 場，無截斷、2,017 個動作；這只是對隨機策略的 sanity check，不代表對真人或訓練模型的實力。
 
@@ -442,7 +442,7 @@ NPZ 內一併保留 episode、player、step_index、engine_steps、Seed／職業
 Observation 與 Action schema 版本。每筆均以相同玩家的決策為起點及終點；
 對手的隱藏資訊不在該筆 Observation。兩方完整軌跡只供離線訓練，不能把整份
 資料交給正在對戰的 Agent。驗證器會拒絕非法動作、不同 schema 或中斷的軌跡。
-檔案不覆蓋既有路徑，使用 NumPy `allow_pickle=False`。
+資料集匯出、載入及數值向量轉換只需要 NumPy，不會載入 Gymnasium/PettingZoo。檔案不覆蓋既有路徑，使用 NumPy `allow_pickle=False`。
 大量資料建議以小批次分檔收集，避免一次占用過多記憶體。
 
 範例驗證：seed 311–319、固定 DRUID / ROGUE 牌組，9 場完整對局，

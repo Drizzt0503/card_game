@@ -67,6 +67,8 @@ policy = MaskedLinearPolicy.from_weights(weights)  # 外部訓練產生的權重
 action_id = policy(obs, legal_action_ids, rng)
 ```
 
+要將這個已載入權重的推論模型當作 Gymnasium 對手，可設定 `HearthstoneGymEnv(public_opponent_policy=policy)`；舊的二參數數值向量對手使用 `opponent_policy`。
+
 需要 RL 訓練時才進入 `src/rl/`。既有 REINFORCE smoke trainer 在 `src/rl/training/masked_reinforce.py`，使用相同模型並延伸參數更新，不變動原訓練邏輯。訓練並不會在匯入推論模型時發生。
 
 ```sh

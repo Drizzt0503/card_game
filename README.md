@@ -71,11 +71,14 @@ python -m pip install -r requirements-rl.txt
 
 ```sh
 python -m unittest discover -s tests -v
+python -B -m tools.audit_dependencies --static-only
+# 安裝所有可選依賴後，逐檔以獨立 Python 程序驗證 import
+python -B -m tools.audit_dependencies
 python -B -m tools.audit_playability --all-actions --edge-boards
 python -B -m tools.smoke_classic --games 81 --seed 7 --max-steps 500
 ```
 
-可選依賴未安裝時，標準 RL adapter 測試自動跳過。
+可選依賴未安裝時，標準 RL adapter 測試自動跳過。完整相依性與打包稽核結果見 [相依性稽核](docs/dependency-audit.md)。
 
 ```sh
 python -B -m tools.replay_match record match.json --seed 18 --classes PRIEST WARLOCK
