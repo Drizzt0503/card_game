@@ -43,3 +43,6 @@ CLI 的 render 是給真人閱讀的 presentation layer，不是遊戲規則來�
 ## Windows
 
 Linux 開發環境可以透過 GitHub Actions 的 Windows runner 打包。設定位於 `.github/workflows/build-windows.yml`，產物名稱是 `card_game-windows`，下載後包含 `card_game.exe`。
+
+
+Windows CLI 啟動時將可重新設定的文字串流設為 UTF-8（包含重導向的輸入、輸出及錯誤），避免非中文 Windows 或 PyInstaller 環境因傳統 ANSI code page 無法顯示中文而中止。

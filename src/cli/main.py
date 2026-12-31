@@ -1,5 +1,6 @@
 import argparse
 import random
+import sys
 
 from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
 from ..core.snapshot import state_snapshot
@@ -33,7 +34,23 @@ def new_cli_match(player_classes, *, seed=None, use_presets=False):
                     defer_mulligan=True)
 
 
+def configure_cli_stdio():
+    # PyInstaller's isolated Python can ignore PYTHONIOENCODING/UTF8.
+    # On Windows redirected streams may default to cp1252/cp950, which
+    # cannot represent all Chinese game text. Make the CLI stream contract
+    # UTF-8; Windows's native Unicode console already uses it.
+    if sys.platform != "win32":
+        return
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is None or not callable(getattr(stream, "reconfigure", None)):
+            continue
+        encoding = (getattr(stream, "encoding", "") or "").lower().replace("_", "-")
+        if encoding not in ("utf-8", "utf8"):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main(argv=None) -> None:
+    configure_cli_stdio()
     args = parse_args(argv)
     selection_rng = random.Random(args.seed)
     clear_screen()

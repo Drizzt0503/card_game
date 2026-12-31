@@ -74,3 +74,19 @@ assert not any(name in sys.modules for name in ("gymnasium","pettingzoo"))
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("ai_v2", result.stdout)
+
+    def test_windows_redirected_cli_streams_are_utf8(self):
+        import io
+        from unittest.mock import patch
+        from src.cli.main import configure_cli_stdio
+        stdin = io.TextIOWrapper(io.BytesIO("測試".encode("utf-8")), encoding="cp1252")
+        output = io.BytesIO()
+        stdout = io.TextIOWrapper(output, encoding="cp1252", write_through=True)
+        stderr = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with patch("sys.platform", "win32"), patch("sys.stdin", stdin), patch("sys.stdout", stdout), patch("sys.stderr", stderr):
+            configure_cli_stdio()
+            self.assertEqual(stdin.read(), "測試")
+            print("遊戲結束！")
+            self.assertEqual(stderr.encoding, "utf-8")
+            configure_cli_stdio()  # already-read UTF-8 stdin must not be reconfigured
+        self.assertEqual(output.getvalue().decode("utf-8"), "遊戲結束！\n")

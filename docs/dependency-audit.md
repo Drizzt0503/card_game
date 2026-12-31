@@ -7,7 +7,7 @@
 - 離線資料集仍從舊 RL NumPy 模組匯入數值轉換，造成僅安裝 NumPy 也被迫載入 Gymnasium。轉換改走 agent_api，框架 observation space 獨立至 rl/spaces.py；舊匯入保留延遲轉接。
 - 既有 Gymnasium 的自訂對手接受二參數數值向量，而新共用推論模型是三參數 PlayerObservation policy。新增明確、互斥的 public_opponent_policy 入口，保留命名策略及舊 callable。
 - 訓練 smoke CLI 的對手選項未與策略註冊同步，改用共用 POLICIES；審計工具及一般測試改用正式 import，舊路徑只在相容性測試中驗證。
-- Windows 打包 workflow 增加 heuristic / ai_v2 的完整可執行檔煙霧測試，不安裝 RL 依賴。
+- Windows 打包 workflow 增加 heuristic / ai_v2 的完整可執行檔煙霧測試，不安裝 RL 依賴。首次真實 Windows 執行檔測試發現 PyInstaller 的隔離環境仍以 cp1252 輸出，中文造成 UnicodeEncodeError；CLI 啟動時明確設定 Windows 文字串流為 UTF-8，另加回歸測試。
 - 新增全 repo 靜態匯入及 fresh-process 驗證工具，找出缺少的模組或符號、未宣告第三方依賴、反向層間依賴。對全部內部 Python import 做解析，包括函式內的 import。
 
 ## 本地驗證
@@ -15,10 +15,10 @@
 | 項目 | 結果 |
 | --- | --- |
 | Python 檔案 | 324 檔，173 個 src 模組；全部編譯與獨立 Python 程序載入成功 |
-| import | 3,069 筆引用，2,655 筆專案內部引用；599 條 src 模組間顯式 import 邊；0 錯誤 |
+| import | 3,073 筆引用，2,656 筆專案內部引用；599 條 src 模組間顯式 import 邊；0 錯誤 |
 | 依賴 | NumPy、Gymnasium、PettingZoo 皆有宣告；規則型 AI、CLI 與共用玩家 API 不匯入 RL 訓練層 |
 | 靜態循環 | 重構前 AI v2 與 policy 註冊的延遲循環已消除；既有 47 個卡牌/效果/秘密模組的一組延遲 import 循環不變，fresh-process 載入均成功 |
-| 單元測試 | 578/578（含選配 RL adapters） |
+| 單元測試 | 579/579（含選配 RL adapters） |
 | 逐卡可玩性 | 440/440 卡、1,320 場景、3,905 個合法動作全通過 |
 | 交互作用 | 1,760 個卡牌場景、15,042 個動作，0 失敗；14 個場景因條件不具合法出牌故跳過 |
 | Core/adapter 交叉驗證 | 30 場、1,917 動作，27 正常終局、3 刻意截斷；另 3 場 ai_v2 adapter 對照、251 動作全部一致 |
