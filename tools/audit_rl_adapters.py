@@ -24,7 +24,7 @@ def _compare(view, expected):
 
 
 def audit_aec(config, max_steps=500, policy="heuristic"):
-    from src.rl.numpy_observation import as_arrays
+    from src.agent_api.numpy_observation import as_arrays
     from src.rl.pettingzoo_env import env
     if type(config.seed) is not int:
         raise ValueError("Explicit seed required")
@@ -74,7 +74,7 @@ def audit_gym(config, player_id=0, max_steps=500, max_engine_steps=1000,
               learner_policy="heuristic", opponent_policy="random"):
     import numpy as np
     from src.rl.gymnasium_env import HearthstoneGymEnv
-    from src.rl.numpy_observation import as_arrays
+    from src.agent_api.numpy_observation import as_arrays
     if type(config.seed) is not int:
         raise ValueError("Explicit seed required")
     runner = PlayerGameEnv(config, max_steps=max_engine_steps)

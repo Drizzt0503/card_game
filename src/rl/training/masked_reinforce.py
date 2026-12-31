@@ -9,6 +9,7 @@ import numpy as np
 from ...cards.classic_presets import preset_decks
 from ...cards.starter_decks import CLASSES
 from ...core import GameConfig
+from ...ai_agent.policies import POLICIES
 from ..gymnasium_env import HearthstoneGymEnv
 from ...ai_agent.rl_based.masked_linear import (
     MaskedLinearPolicy as InferencePolicy, Decision, FEATURE_VERSION, features,
@@ -86,7 +87,7 @@ def main():
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--max-steps", type=int, default=500)
     parser.add_argument("--classes", nargs=2, choices=CLASSES, default=("DRUID", "ROGUE"))
-    parser.add_argument("--opponent", choices=("random", "heuristic"), default="random")
+    parser.add_argument("--opponent", choices=POLICIES, default="random")
     args = parser.parse_args()
     result = train_smoke(episodes=args.episodes, seed=args.seed,
                          classes=tuple(args.classes), max_steps=args.max_steps, opponent_policy=args.opponent)

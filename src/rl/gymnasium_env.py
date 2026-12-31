@@ -10,7 +10,8 @@ import numpy as np
 from ..core import GameConfig
 from ..agent_api.action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
 from ..agent_api.observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
-from .numpy_observation import as_arrays,observation_space
+from ..agent_api.numpy_observation import as_arrays
+from .spaces import observation_space
 from ..agent_api.player_environment import PlayerGameEnv
 from ..ai_agent.policies import POLICIES
 
@@ -26,7 +27,7 @@ class HearthstoneGymEnv(gym.Env):
     metadata={"render_modes":["ansi"]}
 
     def __init__(self,config=None,player_id=0,max_steps=500,max_engine_steps=2000,
-                 opponent_policy=None,render_mode=None):
+                 opponent_policy=None,render_mode=None,*,public_opponent_policy=None):
         super().__init__()
         if type(player_id) is not int or player_id not in (0,1):
             raise ValueError("player_id must be 0 or 1")
@@ -42,7 +43,12 @@ class HearthstoneGymEnv(gym.Env):
         self._runner=PlayerGameEnv(self.config,max_steps=max_engine_steps)
         if isinstance(opponent_policy,str) and opponent_policy not in POLICIES:
             raise ValueError("Unknown named opponent policy")
-        self._named_opponent=POLICIES.get(opponent_policy) if isinstance(opponent_policy,str) else None
+        if public_opponent_policy is not None:
+            if opponent_policy is not None or not callable(public_opponent_policy):
+                raise ValueError("Specify either opponent_policy or one callable public_opponent_policy")
+            self._public_opponent=public_opponent_policy
+        else:
+            self._public_opponent=POLICIES.get(opponent_policy) if isinstance(opponent_policy,str) else None
         self._opponent=opponent_policy or random_opponent
         self.observation_space=observation_space()
         self.action_space=spaces.Discrete(ACTION_SPACE_SIZE)
@@ -66,8 +72,8 @@ class HearthstoneGymEnv(gym.Env):
     def _advance_opponent(self,acting,last=None):
         n=0
         while acting!=self.player_id and (last is None or not last.done):
-            if self._named_opponent is not None:
-                action=self._named_opponent(self._runner.observe(acting),self._runner.get_legal_action_ids(acting),self.np_random)
+            if self._public_opponent is not None:
+                action=self._public_opponent(self._runner.observe(acting),self._runner.get_legal_action_ids(acting),self.np_random)
             else:
                 observed=as_arrays(self._runner.encode_observation(acting))
                 action=self._opponent(observed,self.np_random)

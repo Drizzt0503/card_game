@@ -13,7 +13,8 @@ from ..agent_api.observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSIO
 from ..agent_api.player_environment import PlayerGameEnv
 
 
-from .numpy_observation import FLAT_FIELDS,FLAT_OFFSETS,FLAT_OBSERVATION_SIZE,as_arrays,observation_space
+from ..agent_api.numpy_observation import FLAT_FIELDS,FLAT_OFFSETS,FLAT_OBSERVATION_SIZE,as_arrays
+from .spaces import observation_space
 
 
 class HearthstoneAECEnv(AECEnv):

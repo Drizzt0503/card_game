@@ -1,7 +1,7 @@
 import unittest
 from src.actions.action import EndTurnAction,PlayCardAction
 from src.core import GameConfig,GameCore
-from src.rl import PlayerGameEnv
+from src.agent_api import PlayerGameEnv
 from src.agent_api.player_environment import InvalidPlayerAction
 
 

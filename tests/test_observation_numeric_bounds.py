@@ -37,7 +37,8 @@ class NumericObservationBoundsTests(unittest.TestCase):
                          "optional requirements-rl.txt not installed")
     def test_standard_flatten_accepts_extreme_features(self):
         import numpy as np
-        from src.rl.numpy_observation import as_arrays, observation_space
+        from src.agent_api.numpy_observation import as_arrays
+        from src.rl.spaces import observation_space
         state = fixture("wisp", "chillwind_yeti")
         resolver = EffectResolver()
         for _ in range(70):

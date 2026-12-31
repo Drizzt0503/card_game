@@ -1,4 +1,4 @@
-# Optional dependencies for the PettingZoo adapter; the core uses stdlib.
+# Optional dependencies for numeric inference/data and RL training adapters; Core and rule-based play use stdlib.
 numpy>=1.24,<3
 gymnasium==1.1.1
 pettingzoo==1.25.0

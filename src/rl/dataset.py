@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from ..agent_api.action_codec import ACTION_SPACE_SIZE, ACTION_SPACE_VERSION
-from .numpy_observation import as_arrays, FLAT_OBSERVATION_SIZE
+from ..agent_api.numpy_observation import as_arrays, FLAT_OBSERVATION_SIZE
 from ..agent_api.observation_codec import OBSERVATION_VERSION, VOCABULARY_REVISION
 from ..agent_api.replay import catalog_fingerprint
 from .trajectory import collect_episode

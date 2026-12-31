@@ -5,7 +5,7 @@ from src.cards.card_registry import CARD_REGISTRY
 from src.cards.tokens import TOKEN_DEFINITIONS
 from src.core import GameConfig
 from src.core.snapshot import state_snapshot
-from src.rl import PlayerGameEnv,ObservationCodec,SHAPES
+from src.agent_api import PlayerGameEnv,ObservationCodec,SHAPES
 from src.agent_api.action_codec import ACTION_SPACE_SIZE
 from src.agent_api.observation import ObservationBuilder
 from src.agent_api.observation_codec import CARD_INDEX,MINION_FIELDS
