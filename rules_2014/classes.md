@@ -7,10 +7,10 @@
 | 職業 | 英雄技能 | 效果 |
 |---|---|---|
 | Druid | Shapeshift | 本回合英雄獲得 +1 攻擊力，並獲得 1 護甲。 |
-| Hunter | Steady Shot | 對敵方英雄造成 2 點傷害。 |
+| Hunter | Steady Shot | 固定對敵方英雄造成 2 點傷害，不需指定目標。 |
 | Mage | Fireblast | 對一個角色造成 1 點傷害。 |
 | Paladin | Reinforce | 召喚一個 1/1 Silver Hand Recruit。 |
-| Priest | Lesser Heal | 恢復一個友方角色 2 點生命。 |
+| Priest | Lesser Heal | 恢復任一角色 2 點生命。 |
 | Rogue | Dagger Mastery | 裝備一把 1/2 Dagger。 |
 | Shaman | Totemic Call | 隨機召喚四種基礎圖騰之一。 |
 | Warlock | Life Tap | 抽一張牌，並使自己的英雄受到 2 點傷害。 |
@@ -33,3 +33,5 @@ Shaman 的四種基礎圖騰是 Healing Totem、Stoneclaw Totem、Searing Totem 
 - 一副牌可以混合職業卡與中立卡，但不能加入其他職業卡。
 - 英雄技能代表職業的固定能力，不會占用牌組卡位。
 
+
+參考：[Blizzard Hunter](https://hearthstone.blizzard.com/en-us/heroes/hunter)、[Blizzard Priest](https://hearthstone.blizzard.com/en-gb/heroes/priest) 的基本英雄技能說明。

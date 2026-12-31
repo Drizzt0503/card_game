@@ -9,7 +9,7 @@
 - 牌組由中立卡與該職業卡組成。
 - 先手起手 3 張牌。
 - 後手起手 4 張牌，並額外取得 1 張幸運幣。
-- 遊戲開始時先手玩家開始第一回合。
+- 雙方各自完成一次起手換牌後，後手取得幸運幣，先手開始第一回合；被換掉的卡在替換牌抽完後才洗回牌庫。
 
 ## 回合
 
@@ -32,6 +32,20 @@
 - 每回合開始時增加 1 點最大 Mana，並補滿當前 Mana。
 - 出牌與英雄技能會消耗 Mana。
 - 幸運幣會在本回合增加 1 點 Mana。
+- 初代 Innervate 在本回合增加 2 點 Mana；可用 Mana 最多 10。
+- Wild Growth 增加一個空水晶而不補充可用 Mana。在最大 Mana 已為 10 時，改為獲得 0 費、抽一張牌的 Excess Mana。
+- 參考 [Blizzard 2017 更新](https://hearthstone.blizzard.com/en-gb/news/21029448/upcoming-balance-changes-update-91-9-5-2017)、[Wild Growth](https://hearthstone.blizzard.com/en-gb/cards/1124-wild-growth?set=wild)、[Excess Mana](https://hearthstone.blizzard.com/en-us/cards/1725-excess-mana/)。
+
+## 手牌
+
+- 每位玩家最多 10 張手牌，抽牌或生成卡牌時若已滿，該牌不會加入手牌。
+- 抽牌溢出仍消耗牌庫的一張牌；回手時若已滿，手下死亡並交由正常死亡流程結算。
+
+## 疲勞
+
+- 嘗試從空牌庫抽牌時，英雄受到疲勞傷害；第一次 1 點，之後每次增加 1 點。
+- 每位玩家獨立累計疲勞次數。護甲依正常傷害規則抵銷傷害。
+- 抽牌溢出不是疲勞；一次抽多張牌時，每次空牌庫抽牌分別累計疲勞。
 
 ## 場地
 
@@ -52,10 +66,13 @@
 
 - 英雄生命值降至 0 時死亡。
 - 任一英雄死亡後，牌局進入 `GAME_OVER`。
-- 存活玩家為勝者。
+- 存活玩家為勝者；同一次 Action 結算後雙方英雄均死亡時為平局（GAME_OVER，winner_id 為 None）。
 
 ## 目前缺少的全域規則
 
-- 手牌上限常數為 10，但抽牌時尚未完整執行超出上限的處理。
-- 牌庫抽空後的疲勞傷害尚未實作。
 - 更完整的死亡同時發生、排序與優先權規則尚未獨立整理。
+
+## 回合限定攻擊力
+
+- 暫時攻擊力與永久 Buff、Aura 分開累計，回合結束時只移除暫時攻擊力。
+- Bloodlust 與 Savage Roar 在本回合內有效。參考 [Bloodlust](https://hearthstone.blizzard.com/en-us/cards/1171)、[Savage Roar](https://hearthstone.blizzard.com/en-gb/cards/742-savage-roar/)。

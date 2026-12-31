@@ -2,6 +2,12 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class ChoiceMode:
+    label: str
+    target_rule: str
+
+
+@dataclass(frozen=True)
 class CardDefinition:
     card_id: str
     name: str
@@ -22,12 +28,16 @@ class CardDefinition:
     aura_ids: tuple[str, ...] = ()
     trigger_ids: tuple[str, ...] = ()
     attack_trigger_ids: tuple[str, ...] = ()
+    overload: int = 0
+    durability: int = 0
+    choice_modes: tuple[ChoiceMode, ...] = ()
 
 
 @dataclass
 class CardInstance:
     instance_id: int
     definition: CardDefinition
+    cost_delta: int = 0
 
     @property
     def card_id(self) -> str:
@@ -39,4 +49,4 @@ class CardInstance:
 
     @property
     def cost(self) -> int:
-        return self.definition.cost
+        return max(0, self.definition.cost + self.cost_delta)

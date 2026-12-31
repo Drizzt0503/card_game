@@ -6,12 +6,14 @@ state, or define an action space yet.  An agent receives the complete
 """
 
 from dataclasses import dataclass
+from collections.abc import Sequence
 import random
 from typing import Any
 
 from ..actions.action import Action
 from ..domain.game_state import GameState
 from ..engine.game_engine import GameEngine
+from ..engine.legal_actions import LegalActionGenerator
 from ..session.game_session import new_game
 
 
@@ -44,11 +46,14 @@ class CardGameEnv:
         seed: int | None = None,
         player_classes: tuple[str, str] = ("MAGE", "MAGE"),
         reward_player_id: int = 0,
+        *,
+        deck_lists: tuple[Sequence[str], Sequence[str]] | None = None,
     ) -> None:
         if reward_player_id not in (0, 1):
             raise ValueError("reward_player_id must be 0 or 1")
         self.seed = seed
         self.player_classes = player_classes
+        self.deck_lists = tuple(tuple(cards) for cards in deck_lists) if deck_lists is not None else None
         self.reward_player_id = reward_player_id
         self.state: GameState | None = None
         self.engine: GameEngine | None = None
@@ -60,6 +65,7 @@ class CardGameEnv:
         *,
         state: GameState | None = None,
         engine: GameEngine | None = None,
+        defer_mulligan: bool = False,
     ) -> GameState:
         """Start an episode and return the complete initial ``GameState``.
 
@@ -76,10 +82,22 @@ class CardGameEnv:
             self.state, self.engine = new_game(
                 seed=episode_seed,
                 player_classes=self.player_classes,
+                deck_lists=self.deck_lists,
+                defer_mulligan=defer_mulligan,
             )
 
         self.done = self.state.game_over
         return self.state
+
+    def get_legal_actions(self, player_id: int | None = None) -> list[Action]:
+        """List legal actions for the acting player (or the specified player)."""
+        if self.state is None or self.engine is None:
+            raise RuntimeError("Call reset() before get_legal_actions()")
+        if player_id is None:
+            player_id = self.state.current_player_id
+        return LegalActionGenerator(self.engine.validate_action).get_legal_actions(
+            self.state, player_id,
+        )
 
     def step(self, action: Action) -> EnvStep:
         """Apply one existing game ``Action`` and return the updated state.
@@ -110,6 +128,8 @@ class CardGameEnv:
 
     def _reward(self) -> float:
         if not self.done or self.state is None:
+            return 0.0
+        if self.state.winner_id is None:
             return 0.0
         if self.state.winner_id == self.reward_player_id:
             return 1.0

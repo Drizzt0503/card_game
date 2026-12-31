@@ -1,29 +1,72 @@
+import argparse
 import random
 
-from ..actions.action import AttackAction, EndTurnAction, PlayCardAction
-from ..ai_agent import RuleBasedAgent
+from ..actions.action import AttackAction, ChoiceAction, EndTurnAction, MulliganAction, PlayCardAction
+from ..core.snapshot import state_snapshot
+from ..engine.legal_actions import LegalActionGenerator
+from ..rl.observation import ObservationBuilder
+from ..rl.action_codec import ActionCodec
+from ..rl.policies import POLICIES
 from ..cards.starter_decks import CLASSES
+from ..cards.classic_presets import PRESET_NAMES, preset_decks
 from ..actions.hero_attack import HeroAttackAction
 from ..actions.hero_power import HeroPowerAction
 from .game_mode import read_player2_control
-from .input_handler import read_action, read_class
+from .input_handler import read_action, read_class, read_mulligan
 from .renderer import clear_screen, render
+from .turn_clock import TurnClock,TurnTimeout
 from ..engine.game_engine import InvalidAction
 from ..session.game_session import new_game
 
 
-def main() -> None:
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Classic Terminal Card Game")
+    parser.add_argument("--seed", type=int, help="Reproducible game and AI random seed")
+    parser.add_argument("--preset-decks", action="store_true", help="Use fixed Classic deck for each chosen class")
+    parser.add_argument("--ai-policy", choices=POLICIES, default="heuristic", help="Policy for player 2")
+    return parser.parse_args(argv)
+
+
+def new_cli_match(player_classes, *, seed=None, use_presets=False):
+    return new_game(seed=seed, player_classes=player_classes,
+                    deck_lists=preset_decks(player_classes) if use_presets else None,
+                    defer_mulligan=True)
+
+
+def main(argv=None) -> None:
+    args = parse_args(argv)
+    selection_rng = random.Random(args.seed)
     clear_screen()
     player1_class = read_class("Player 1")
     player2_is_ai = read_player2_control()
     if player2_is_ai:
-        player2_class = random.choice(CLASSES)
+        player2_class = selection_rng.choice(CLASSES)
         print(f"AI 職業已隨機選定：{player2_class}")
     else:
         player2_class = read_class("Player 2")
+    player_classes = (player1_class, player2_class)
+    if args.preset_decks:
+        print("固定牌組：" + " vs ".join(PRESET_NAMES[c] for c in player_classes))
     input("職業選擇完成。按 Enter 開始遊戲...")
-    state, engine = new_game(player_classes=(player1_class, player2_class))
-    agent = RuleBasedAgent() if player2_is_ai else None
+    state, engine = new_cli_match(player_classes, seed=args.seed, use_presets=args.preset_decks)
+    policy_rng = random.Random(args.seed)
+    while state.phase == "MULLIGAN":
+        player = state.current_player
+        clear_screen()
+        if player2_is_ai and player.player_id == 1 and args.ai_policy == "heuristic":
+            action = MulliganAction()
+        elif player2_is_ai and player.player_id == 1:
+            observation = ObservationBuilder.build(state_snapshot(state), player.player_id)
+            codec = ActionCodec()
+            legal = LegalActionGenerator(engine.validate_action).get_legal_actions(state,player.player_id)
+            action = codec.decode(POLICIES[args.ai_policy](observation,codec.legal_ids(legal,observation),policy_rng),observation)
+        else:
+            input(f"請將畫面交給 {player.name}，按 Enter 查看起手牌...")
+            action = read_mulligan(player)
+        engine.apply_action(state, action)
+    clear_screen()
+    input("換牌完成，請將畫面交給先手。按 Enter 開始...")
+    turn_clock = TurnClock()
     first_player = state.player(state.current_player_id)
     second_player = state.player(1 - state.current_player_id)
     pending_logs = [
@@ -34,7 +77,10 @@ def main() -> None:
         if player2_is_ai and state.current_player_id == 1:
             ai_logs = ["AI 回合開始。"]
             while not state.game_over and state.current_player_id == 1:
-                action = agent.choose_action(state)
+                observation=ObservationBuilder.build(state_snapshot(state),state.current_player_id)
+                codec=ActionCodec()
+                legal=LegalActionGenerator(engine.validate_action).get_legal_actions(state,state.current_player_id)
+                action=codec.decode(POLICIES[args.ai_policy](observation,codec.legal_ids(legal,observation),policy_rng),observation)
                 target_text = describe_ai_target(state, action)
                 try:
                     action_logs = engine.apply_action(state, action)
@@ -44,6 +90,7 @@ def main() -> None:
                 except InvalidAction as error:
                     ai_logs.append(f"AI 行動失敗：{error}")
                     action = EndTurnAction()
+                    ai_logs.extend(engine.apply_action(state,action))
                 if isinstance(action, EndTurnAction):
                     break
             pending_logs.extend(ai_logs)
@@ -53,12 +100,22 @@ def main() -> None:
         print(render(state))
         print("\n".join(pending_logs))
         pending_logs = []
+        turn_clock.sync(state.turn_number,state.turn_time_limit_seconds)
         try:
-            action = read_action(state)
+            action = read_action(state,read=turn_clock.read)
             pending_logs.extend(engine.apply_action(state, action))
+        except TurnTimeout:
+            pending_logs.append("諾茲多姆：時間到！")
+            if state.phase == "CHOICE":
+                # A timed-out pending selection must finish before end turn.
+                pending_logs.extend(engine.apply_action(state,ChoiceAction(0)))
+            action=EndTurnAction()
+            if not state.game_over:
+                pending_logs.extend(engine.apply_action(state,action))
         except InvalidAction as error:
             pending_logs = [f"無法執行：{error}"]
-            input("按 Enter 繼續...")
+            if turn_clock.remaining() is None:
+                input("按 Enter 繼續...")
             continue
         if state.game_over:
             break
@@ -70,7 +127,10 @@ def main() -> None:
     clear_screen()
     print(render(state))
     print("\n".join(pending_logs))
-    print(f"\n遊戲結束！勝利者：{state.player(state.winner_id).name}")
+    if state.winner_id is None:
+        print("\n遊戲結束！平局")
+    else:
+        print(f"\n遊戲結束！勝利者：{state.player(state.winner_id).name}")
 
 
 def describe_ai_target(state, action) -> str | None:

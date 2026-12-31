@@ -31,6 +31,5 @@
 ## 明確尚未實作
 
 - 手牌上限雖定義為 10，但目前沒有完整執行手牌上限規則。
-- 疲勞傷害尚未實作。
 - Core 尚未提供正式的 `get_legal_actions()` 與 `validate_action()` 對外介面。
 - 目前 Action 使用手牌/場上索引與字串目標；穩定的 instance ID Action 契約仍是後續工作。

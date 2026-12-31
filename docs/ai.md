@@ -53,7 +53,9 @@ Agent 可以使用完整 `CoreState` 或外部建立的 observation，但 Agent 
 - `RuleBasedAgent`：目前可直接遊玩的基礎 AI。
 - `card_knowledge.py`：直傷、AOE、解場武器與英雄技能的簡單知識表。
 
-目前 AI 的大致優先順序：
+目前公開視角 AI 由 `src/rl/policies.py` 提供，僅使用 PlayerObservation、合法 action IDs 與策略 RNG。舊 RuleBasedAgent 保留相容性；Terminal 已改用公開視角策略。
+
+規則型策略的大致優先順序：
 
 1. 優先尋找能處理敵方手下的直傷、AOE、武器或英雄技能。
 2. 攻擊時優先擊殺敵方手下。
@@ -136,3 +138,14 @@ Core 對外提供完整 canonical State。CoreState 中的卡牌與場上手下�
 - 外部服務型 Agent。
 
 這些 Agent 都應遵守相同流程：取得可用資訊、選擇一個 `CoreAction`，再交由 `GameCore` 驗證與執行。
+
+## 目前的公開視角介面
+
+```python
+from src.rl.policies import heuristic_policy
+ids = env.get_legal_action_ids(obs.player_id)
+action_id = heuristic_policy(obs, ids, policy_rng)
+result = env.step_id(obs.player_id, action_id)
+```
+
+不需將完整 CoreState 交給策略。雙方各自使用自己的 observation 與 mask。可用 self_play 的 --policies 比較 random / heuristic，或 Gymnasium 的 opponent_policy 替換對手。

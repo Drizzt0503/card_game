@@ -10,7 +10,7 @@
 - **Charge（衝鋒）**：手下召喚的當回合可以攻擊。
 - **Windfury（風怒）**：手下每回合可以攻擊兩次。
 - **Freeze（凍結）**：角色不能攻擊；解除的當回合仍不能攻擊。
-- **Divine Shield（聖盾）**：抵消下一次傷害，之後移除。
+- **Divine Shield（聖盾）**：抵消下一次正數傷害，之後移除。零傷害不會移除聖盾，也不算實際造成傷害。
 - **Stealth（潛行）**：不能被敵方直接指定或攻擊；攻擊後失去潛行。
 - **Spell Damage（法術傷害）**：增加法術造成的傷害，不增加攻擊或一般戰吼造成的傷害。
 
@@ -18,7 +18,7 @@
 
 ### Battlecry（戰吼）
 
-手下從手牌成功打出並召喚到場上後觸發一次。若場上已滿、手下沒有成功進場，戰吼不會觸發。
+手下從手牌成功打出並召喚到場上後觸發一次。若場上已滿、手下沒有成功進場，戰吼不會觸發。 若戰吼需要目標但當前沒有合法目標，仍可召喚手下、不結算該戰吼；若存在合法目標則須選擇。此例外不適用於需要目標的法術。
 
 ### Deathrattle（死亡之聲）
 
@@ -30,7 +30,7 @@
 
 ### Overload（過載）
 
-卡牌打出後，下一個己方回合有指定數量的 Mana 水晶不能使用。多張 Overload 的數值相加；本回合仍可使用剩餘 Mana。
+卡牌打出後，下一個己方回合有指定數量的 Mana 水晶不能使用。多張 Overload 的數值相加；本回合仍可使用剩餘 Mana。 在目前卡池，Lightning Bolt 為過載 1，初代 Feral Spirit 為過載 2（2021 Core 版本後調低為 1）。待鎖與已鎖各自記錄於玩家狀態，下一次己方回合結束後解除。參考 [Blizzard 2013 Overload 說明](https://hearthstone.blizzard.com/en-gb/news/10082117)、[Lightning Bolt](https://hearthstone.blizzard.com/en-us/cards/505)、[2021 Core 更新](https://hearthstone.blizzard.com/en-us/news/23622607)。
 
 ### Enrage（激怒）
 

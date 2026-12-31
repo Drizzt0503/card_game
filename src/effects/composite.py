@@ -32,3 +32,15 @@ class AreaEffect(Effect):
         for target in list(self.selector.select(state, self.source_player_id)):
             events.extend(self.effect_factory(target).apply(state))
         return events
+
+
+class LivingSourceEffect(Effect):
+    def __init__(self, player_id, source_id, effect):
+        self.player_id = player_id
+        self.source_id = source_id
+        self.effect = effect
+
+    def apply(self, state):
+        if not any(m.alive and m.instance_id == self.source_id for m in state.player(self.player_id).board):
+            return []
+        return self.effect.apply(state)
