@@ -6,7 +6,7 @@ from ..core.snapshot import state_snapshot
 from ..engine.legal_actions import LegalActionGenerator
 from ..rl.observation import ObservationBuilder
 from ..rl.action_codec import ActionCodec
-from ..rl.policies import heuristic_policy
+from ..rl.policies import POLICIES
 from ..cards.starter_decks import CLASSES
 from ..cards.classic_presets import PRESET_NAMES, preset_decks
 from ..actions.hero_attack import HeroAttackAction
@@ -23,6 +23,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Classic Terminal Card Game")
     parser.add_argument("--seed", type=int, help="Reproducible game and AI random seed")
     parser.add_argument("--preset-decks", action="store_true", help="Use fixed Classic deck for each chosen class")
+    parser.add_argument("--ai-policy", choices=POLICIES, default="heuristic", help="Policy for player 2")
     return parser.parse_args(argv)
 
 
@@ -48,18 +49,23 @@ def main(argv=None) -> None:
         print("固定牌組：" + " vs ".join(PRESET_NAMES[c] for c in player_classes))
     input("職業選擇完成。按 Enter 開始遊戲...")
     state, engine = new_cli_match(player_classes, seed=args.seed, use_presets=args.preset_decks)
+    policy_rng = random.Random(args.seed)
     while state.phase == "MULLIGAN":
         player = state.current_player
         clear_screen()
-        if player2_is_ai and player.player_id == 1:
+        if player2_is_ai and player.player_id == 1 and args.ai_policy == "heuristic":
             action = MulliganAction()
+        elif player2_is_ai and player.player_id == 1:
+            observation = ObservationBuilder.build(state_snapshot(state), player.player_id)
+            codec = ActionCodec()
+            legal = LegalActionGenerator(engine.validate_action).get_legal_actions(state,player.player_id)
+            action = codec.decode(POLICIES[args.ai_policy](observation,codec.legal_ids(legal,observation),policy_rng),observation)
         else:
             input(f"請將畫面交給 {player.name}，按 Enter 查看起手牌...")
             action = read_mulligan(player)
         engine.apply_action(state, action)
     clear_screen()
     input("換牌完成，請將畫面交給先手。按 Enter 開始...")
-    policy_rng = random.Random(args.seed)
     turn_clock = TurnClock()
     first_player = state.player(state.current_player_id)
     second_player = state.player(1 - state.current_player_id)
@@ -74,7 +80,7 @@ def main(argv=None) -> None:
                 observation=ObservationBuilder.build(state_snapshot(state),state.current_player_id)
                 codec=ActionCodec()
                 legal=LegalActionGenerator(engine.validate_action).get_legal_actions(state,state.current_player_id)
-                action=codec.decode(heuristic_policy(observation,codec.legal_ids(legal,observation),policy_rng),observation)
+                action=codec.decode(POLICIES[args.ai_policy](observation,codec.legal_ids(legal,observation),policy_rng),observation)
                 target_text = describe_ai_target(state, action)
                 try:
                     action_logs = engine.apply_action(state, action)

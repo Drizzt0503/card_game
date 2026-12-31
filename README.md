@@ -12,10 +12,18 @@ python -m src.cli.main
 
 - 兩位真人或真人對 AI，可以選擇九個職業、起手換牌、出牌、站位、攻擊、英雄技能及結束回合。
 - `python -m src.cli.main --preset-decks --seed 7` 使用九職業固定測試牌組；可指定 Seed 重現牌局及 AI 的隨機選擇。
+- 使用非 RL 戰術 AI v2 作為玩家 2：
+
+```sh
+python -m src.cli.main --preset-decks --ai-policy ai_v2 --seed 7
+```
+
+  AI v2 只依玩家可見資訊進行有界斬殺與回合搜尋，不變更卡牌或遊戲規則。預設 heuristic 仍保留。詳見 [AI v2](docs/ai-v2.md)。
 - 單場自動對戰：
 
 ```sh
 python -m src.rl.self_play --seed 7 --classes MAGE WARRIOR --policies heuristic random --verify-codec --json
+python -m src.rl.self_play --preset-decks --seed 7 --classes MAGE WARRIOR --policies ai_v2 heuristic --verify-codec --json
 ```
 
 ## RL API

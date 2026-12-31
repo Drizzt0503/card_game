@@ -129,6 +129,10 @@ result = env.step_id(obs.player_id, ids[0])
 
 `ActionCodec.encode(action, observation)` 與 `decode(action_id, observation)` 使用公開 observation 轉換目標實體。decode 僅解碼，不代表行動合法；step_id 仍由 GameCore 重新驗證。固定長度 observation v1 已提供；特定 RL 框架 adapter 可基於此介面實作。
 
+## AI v2（非 RL）
+
+透過 `src.rl.policies.POLICIES["ai_v2"]` 取得既有 masked policy 介面；只使用 PlayerObservation、合法 Action ID 和獨立 RNG，不依賴訓練。CLI、headless self-play、Gymnasium 的 opponent_policy 都可以指定 ai_v2。詳見 [AI v2](../../docs/ai-v2.md)。
+
 ## Terminal 自我對戰
 
 不需要額外套件、圖形介面或模型：
