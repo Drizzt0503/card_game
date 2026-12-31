@@ -1,7 +1,7 @@
 import unittest
 
 from src.core import GameConfig
-from src.rl.self_play import run_random_match
+from src.agent_api.self_play import run_random_match
 from src.rl.trajectory import collect_episode
 
 

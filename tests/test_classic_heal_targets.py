@@ -1,7 +1,7 @@
 import unittest
 
 from src.actions.action import PlayCardAction
-from src.ai_agent.rule_based_agent import RuleBasedAgent
+from src.ai_agent.rule_based.rule_based_agent import RuleBasedAgent
 from src.cards.card_registry import CARD_REGISTRY
 from src.domain.card import CardInstance
 from src.domain.deck import Deck

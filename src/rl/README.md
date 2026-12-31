@@ -1,6 +1,6 @@
-# RL
+# RL 訓練
 
-這個資料夾負責將目前的卡牌遊戲核心引擎整理成適合 RL 使用的介面。
+這個資料夾專責訓練環境、資料收集與訓練演算法。實際 AI 推論放在 `src/ai_agent/`，共享玩家介面、編碼及 headless 對戰放在 `src/agent_api/`；原 import 仍可使用。
 
 目前已提供 PlayerGameEnv、固定 Observation v1、ActionCodec v4 及 PettingZoo/Gymnasium adapter。先使用無需訓練的 baseline 驗證規則，模型訓練另外進行。
 
@@ -65,7 +65,7 @@ result = env.step(actions[0])
 
 ```python
 from src.core import GameCore, GameConfig
-from src.rl.observation import ObservationBuilder
+from src.agent_api.observation import ObservationBuilder
 
 core = GameCore()
 state = core.reset(GameConfig(seed=7))
@@ -79,7 +79,7 @@ observation = ObservationBuilder.build(state, state.current_player_id)
 ```python
 import random
 from src.core import GameConfig
-from src.rl import PlayerGameEnv
+from src.agent_api import PlayerGameEnv
 
 env = PlayerGameEnv(GameConfig(seed=7), max_steps=500)
 rng = random.Random(7)
@@ -131,16 +131,16 @@ result = env.step_id(obs.player_id, ids[0])
 
 ## AI v2（非 RL）
 
-透過 `src.rl.policies.POLICIES["ai_v2"]` 取得既有 masked policy 介面；只使用 PlayerObservation、合法 Action ID 和獨立 RNG，不依賴訓練。CLI、headless self-play、Gymnasium 的 opponent_policy 都可以指定 ai_v2。詳見 [AI v2](../../docs/ai-v2.md)。
+透過 `src.ai_agent.policies.POLICIES["ai_v2"]` 取得既有 masked policy 介面；只使用 PlayerObservation、合法 Action ID 和獨立 RNG，不依賴訓練。CLI、headless self-play、Gymnasium 的 opponent_policy 都可以指定 ai_v2。詳見 [AI v2](../../docs/ai-v2.md)。
 
 ## Terminal 自我對戰
 
 不需要額外套件、圖形介面或模型：
 
 ```sh
-python -m src.rl.self_play --seed 7 --classes MAGE WARRIOR --max-steps 500
-python -m src.rl.self_play --seed 7 --json
-python -m src.rl.self_play --seed 7 --verbose
+python -m src.agent_api.self_play --seed 7 --classes MAGE WARRIOR --max-steps 500
+python -m src.agent_api.self_play --seed 7 --json
+python -m src.agent_api.self_play --seed 7 --verbose
 python -m unittest discover -s tests -v
 ```
 
@@ -257,14 +257,14 @@ PlayerObservation.secrets 只包含當前觀察玩家自己的未揭露秘密。
 python -B -m tools.smoke_classic --games 36 --seed 1 --max-steps 500
 ```
 
-每場以不同 seed、輪替職業執行合法 Action ID，預設逐步核對 legal list、bool mask 與 decode round-trip。輸出 JSON 各別統計完賽、步數截斷及異常；有截斷或異常時 exit code 為 1。重現單場可使用 `python -B -m src.rl.self_play --seed N --classes CLASS1 CLASS2 --verify-codec --verbose`。這是快速規則/API regression，不是學習品質或勝率評估。
+每場以不同 seed、輪替職業執行合法 Action ID，預設逐步核對 legal list、bool mask 與 decode round-trip。輸出 JSON 各別統計完賽、步數截斷及異常；有截斷或異常時 exit code 為 1。重現單場可使用 `python -B -m src.agent_api.self_play --seed N --classes CLASS1 CLASS2 --verify-codec --verbose`。這是快速規則/API regression，不是學習品質或勝率評估。
 
 ## 固定形狀 Observation（v1）
 
 ```python
 from dataclasses import asdict
 from src.core import GameConfig
-from src.rl import PlayerGameEnv, OBSERVATION_VERSION, SHAPES
+from src.agent_api import PlayerGameEnv, OBSERVATION_VERSION, SHAPES
 
 env = PlayerGameEnv(GameConfig(seed=7), max_steps=500)
 obs = env.reset()
@@ -369,7 +369,7 @@ Replay 用於離線問題重現；即使不儲存原始隱藏手牌，seed 和�
 ## 公開視角規則型對手
 
 ```sh
-python -m src.rl.self_play --seed 7 --policies heuristic random --verify-codec
+python -m src.agent_api.self_play --seed 7 --policies heuristic random --verify-codec
 ```
 
 Policy 介面為 `policy(PlayerObservation, legal_action_ids, rng) -> action_id`，提供 random 與 heuristic。規則型對手只根據公開場面、自己的牌和合法動作挑選攻擊、解場、出牌或結束回合；不依賴 Engine 私有狀態。Gymnasium 可設定 `opponent_policy="heuristic"`。真人 CLI 的 AI 同樣由公開視角 policy 選擇動作。
@@ -379,7 +379,7 @@ Policy 介面為 `policy(PlayerObservation, legal_action_ids, rng) -> action_id`
 ### 九職業固定測試牌組
 
 ```sh
-python -m src.rl.self_play --classes DRUID ROGUE --policies heuristic heuristic --preset-decks --verify-codec
+python -m src.agent_api.self_play --classes DRUID ROGUE --policies heuristic heuristic --preset-decks --verify-codec
 ```
 
 ```python
@@ -406,7 +406,7 @@ python -B -m tools.evaluate_policies --policy-a heuristic --policy-b random --pa
 ```python
 from src.core import GameConfig
 from src.rl.trajectory import collect_episode
-from src.rl.policies import heuristic_policy, random_policy
+from src.ai_agent.policies import heuristic_policy, random_policy
 
 p0, p1 = collect_episode(GameConfig(seed=7, player_classes=("MAGE", "WARRIOR")),
                          policies=(heuristic_policy, random_policy), max_steps=500)
@@ -452,7 +452,7 @@ Observation 與 Action schema 版本。每筆均以相同玩家的決策為起�
 ### CPU 訓練連通性驗證（不是正式模型）
 
 ```sh
-python -B -m tools.smoke_train_masked --episodes 20 --seed 501 --classes DRUID ROGUE --opponent random
+python -B -m src.rl.training.masked_reinforce --episodes 20 --seed 501 --classes DRUID ROGUE --opponent random
 ```
 
 範例僅用 NumPy 線性策略與 REINFORCE 進行小量 CPU 測試，經標準

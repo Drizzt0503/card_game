@@ -2,7 +2,7 @@ import random
 import unittest
 
 from src.core import EndTurnAction, GameConfig, MulliganAction
-from src.rl.player_environment import InvalidPlayerAction, PlayerGameEnv
+from src.agent_api.player_environment import InvalidPlayerAction, PlayerGameEnv
 
 
 class PlayerEnvironmentTests(unittest.TestCase):

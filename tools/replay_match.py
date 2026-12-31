@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.cards.starter_decks import CLASSES
 from src.core import GameConfig
-from src.rl.replay import record_random_match,record_to_json,record_from_json,verify_replay,ReplayMismatch
+from src.agent_api.replay import record_random_match,record_to_json,record_from_json,verify_replay,ReplayMismatch
 
 
 def main():

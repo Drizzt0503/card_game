@@ -22,17 +22,17 @@ python -m src.cli.main --preset-decks --ai-policy ai_v2 --seed 7
 - 單場自動對戰：
 
 ```sh
-python -m src.rl.self_play --seed 7 --classes MAGE WARRIOR --policies heuristic random --verify-codec --json
-python -m src.rl.self_play --preset-decks --seed 7 --classes MAGE WARRIOR --policies ai_v2 heuristic --verify-codec --json
+python -m src.agent_api.self_play --seed 7 --classes MAGE WARRIOR --policies heuristic random --verify-codec --json
+python -m src.agent_api.self_play --preset-decks --seed 7 --classes MAGE WARRIOR --policies ai_v2 heuristic --verify-codec --json
 ```
 
-## RL API
+## 共用玩家 API / RL 訓練
 
 ### 核心（不需額外套件）
 
 ```python
 from src.core import GameConfig
-from src.rl import PlayerGameEnv
+from src.agent_api import PlayerGameEnv
 
 env = PlayerGameEnv(GameConfig(seed=7, player_classes=("MAGE", "WARRIOR")), max_steps=500)
 obs = env.reset()
@@ -61,7 +61,7 @@ python -m pip install -r requirements-rl.txt
 |---|---|
 | `src.rl.pettingzoo_env.env()` | PettingZoo AEC，兩個 Agent 自我對戰 |
 | `src.rl.gymnasium_env.HearthstoneGymEnv()` | Gymnasium，單一 learner 對自訂／規則型／隨機對手 |
-| `src.rl.PlayerGameEnv` | 自己寫演算法、無套件依賴 |
+| `src.agent_api.PlayerGameEnv` | 自己寫演算法、無套件依賴 |
 
 兩種標準 adapter 使用 int32[2238] Observation 與 int8[3671] Action Mask。Gymnasium 提供 `action_masks()`，不接受不合法的動作。官方 PettingZoo API test 已通過。
 
@@ -94,9 +94,15 @@ src/auras/        持續光環與衍生數值
 src/cards/        卡牌資料、卡牌效果組裝與 Token
 src/targeting/    共用的合法目標規則
 src/core/         統一對外 Core API、不可變快照
-src/rl/           私有資訊隔離、Action／Observation、框架 adapter、Replay
+src/agent_api/    共用玩家視角、Action／Observation、headless、Replay
+src/ai_agent/     AI 共同入口及策略註冊
+  rule_based/    非學習策略（heuristic、ai_v2）
+  rl_based/      RL 模型推論（須提供權重；不執行訓練）
+src/rl/           訓練環境、框架 adapters、資料集、trajectory、training/
 src/cli/          Terminal UI 與輸入、計時
 ```
+
+詳細分層與相容路徑見 [AI 架構](docs/ai.md)。舊 `src.agents` 與被移動的 `src.rl` 路徑僅保留轉接，不保存重複實作。
 
 ## 規則範圍
 

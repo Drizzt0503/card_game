@@ -3,7 +3,7 @@ import unittest
 from src.actions.action import AttackAction, EndTurnAction, PlayCardAction
 from src.actions.hero_attack import HeroAttackAction
 from src.actions.hero_power import HeroPowerAction
-from src.ai_agent.rule_based_agent import RuleBasedAgent
+from src.ai_agent.rule_based.rule_based_agent import RuleBasedAgent
 from src.cards.card_registry import CARD_REGISTRY
 from src.domain.card import CardInstance
 from src.domain.deck import Deck

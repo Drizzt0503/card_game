@@ -8,7 +8,7 @@ from src.effects.effect import SummonEffect,DestroyEffect
 from src.effects.silence import SilenceEffect
 from src.engine.game_engine import GameEngine
 from src.engine.resolver import EffectResolver
-from src.rl.observation import ObservationBuilder
+from src.agent_api.observation import ObservationBuilder
 from test_adjacent_battlecries import card,fixture
 
 

@@ -2,7 +2,7 @@ import unittest
 from src.actions.action import EndTurnAction,PlayCardAction
 from src.core import GameConfig,GameCore
 from src.rl import PlayerGameEnv
-from src.rl.player_environment import InvalidPlayerAction
+from src.agent_api.player_environment import InvalidPlayerAction
 
 
 class RLCacheTests(unittest.TestCase):

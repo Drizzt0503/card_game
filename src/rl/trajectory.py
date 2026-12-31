@@ -8,9 +8,9 @@ from dataclasses import dataclass
 import random
 
 from ..core import GameConfig
-from .observation_codec import EncodedObservation
-from .player_environment import PlayerGameEnv
-from .policies import random_policy
+from ..agent_api.observation_codec import EncodedObservation
+from ..agent_api.player_environment import PlayerGameEnv
+from ..ai_agent.policies import random_policy
 
 
 @dataclass(frozen=True)

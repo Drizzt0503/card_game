@@ -10,8 +10,8 @@ import random
 from src.cards.classic_presets import preset_decks
 from src.cards.starter_decks import CLASSES
 from src.core import GameConfig
-from src.rl.player_environment import PlayerGameEnv
-from src.rl.policies import POLICIES
+from src.agent_api.player_environment import PlayerGameEnv
+from src.ai_agent.policies import POLICIES
 
 
 def _compare(view, expected):

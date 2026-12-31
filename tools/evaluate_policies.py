@@ -9,8 +9,8 @@ import json
 
 from src.cards.classic_presets import preset_decks
 from src.cards.starter_decks import CLASSES
-from src.rl.policies import POLICIES
-from src.rl.self_play import run_policy_match
+from src.ai_agent.policies import POLICIES
+from src.agent_api.self_play import run_policy_match
 
 
 def evaluate(policy_a="heuristic", policy_b="random", *, seed=7, pairs=81,

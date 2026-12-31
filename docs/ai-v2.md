@@ -1,6 +1,6 @@
 # AI v2：非強化學習戰術 AI
 
-這是 2014 Classic 版本的玩家側 AI，與既有 heuristic/random 策略並存。不更動遊戲規則、卡牌數值、ActionCodec 或 RL 環境協定。
+實作：`src/ai_agent/rule_based/ai_v2.py`。這是 2014 Classic 版本的玩家側 AI，與既有 heuristic/random 策略並存。不更動遊戲規則、卡牌數值、ActionCodec 或 RL 環境協定。
 
 ## 使用
 ```bash
@@ -8,13 +8,13 @@
 python -m src.cli.main --preset-decks --ai-policy ai_v2 --seed 27
 
 # Headless / API
-python -m src.rl.self_play --preset-decks --classes DRUID ROGUE --policies ai_v2 heuristic --seed 27 --verify-codec --json
+python -m src.agent_api.self_play --preset-decks --classes DRUID ROGUE --policies ai_v2 heuristic --seed 27 --verify-codec --json
 
 # 同一種子及牌組、交換 AI 所在座位的公平評估
 PYTHONPATH=. python tools/evaluate_policies.py --policy-a ai_v2 --policy-b heuristic --pairs 81 --verify-codec
 ```
 
-`src.rl.policies.POLICIES["ai_v2"]` 與其他 policy 使用相同 `(observation, legal_ids, rng) -> action_id` 介面。沒有神經網路、模型權重或訓練。原有 heuristic 仍是 CLI 預設，prototype 名稱 tactical 是 ai_v2 的相容別名。
+`src.ai_agent.policies.POLICIES["ai_v2"]` 與其他 policy 使用相同 `(observation, legal_ids, rng) -> action_id` 介面。沒有神經網路、模型權重或訓練。原有 heuristic 仍是 CLI 預設，prototype 名稱 tactical 是 ai_v2 的相容別名。
 
 ## 決策
 - 起手依曲線、職業、可見的組合技要件換牌。

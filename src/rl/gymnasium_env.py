@@ -8,11 +8,11 @@ from gymnasium import spaces
 import numpy as np
 
 from ..core import GameConfig
-from .action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
-from .observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
+from ..agent_api.action_codec import ACTION_SPACE_SIZE,ACTION_SPACE_VERSION
+from ..agent_api.observation_codec import VOCABULARY_REVISION,OBSERVATION_VERSION
 from .numpy_observation import as_arrays,observation_space
-from .player_environment import PlayerGameEnv
-from .policies import POLICIES
+from ..agent_api.player_environment import PlayerGameEnv
+from ..ai_agent.policies import POLICIES
 
 
 def random_opponent(observation,rng):

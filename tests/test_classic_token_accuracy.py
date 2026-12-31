@@ -3,7 +3,7 @@ from src.actions.action import PlayCardAction,EndTurnAction
 from src.cards.tokens import TOKEN_DEFINITIONS
 from src.cards.card_registry import CARD_REGISTRY
 from src.engine.game_engine import GameEngine
-from src.rl.vocabulary_v1 import CARD_IDS,VOCABULARY_REVISION
+from src.agent_api.vocabulary_v1 import CARD_IDS,VOCABULARY_REVISION
 from tools.audit_classic_tokens import REFERENCE_IDS
 from test_adjacent_battlecries import fixture
 

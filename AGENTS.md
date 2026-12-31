@@ -25,7 +25,11 @@ Windows 執行檔由 GitHub Actions 建立，流程設定在 `.github/workflows/
 | `src/cards/` | 卡牌註冊表、卡牌效果組裝、Token 與隨機牌組產生。 |
 | `src/heroes/` | 九個職業的英雄技能定義與效果組裝。 |
 | `src/session/` | 建立一場新遊戲，選擇職業、建立牌組、決定先後手與給後手幸運幣。 |
-| `src/ai_agent/` | AI 介面與目前的 Rule-based AI；未來可在同一介面接 RL Agent。 |
+| `src/agent_api/` | 共用 PlayerObservation、合法 ActionCodec、數值編碼、玩家對戰與 replay。 |
+| `src/ai_agent/rule_based/` | 非學習 AI（heuristic、ai_v2、有界搜尋、舊 RuleBasedAgent）。 |
+| `src/ai_agent/rl_based/` | RL 模型與推論；不依賴訓練環境、不得執行訓練。 |
+| `src/ai_agent/policies.py` | 共用策略註冊入口。 |
+| `src/rl/` | Gymnasium/PettingZoo 訓練環境、rollout、資料集、訓練演算法。 |
 | `src/cli/` | CLI 輸入、畫面渲染、真人/AI 回合流程與公開 Log。 |
 
 ## 核心資料流
@@ -54,7 +58,7 @@ CLI / AI
 
 ## RL 邊界
 
-目前 `AIAgent.choose_action` 接收完整 `GameState`，這是為了先快速完成 Rule-based AI。正式 RL 版本應新增 `ObservationBuilder`，將完整狀態轉成玩家可見的 observation，再由 Agent 回傳標準化 `Action`。CLI 的 renderer 不應直接成為 RL observation。
+新的對戰策略採用 `(PlayerObservation, legal_action_ids, rng) -> action_id`；只接受自己的私有資訊及雙方公開資訊。共用編碼與對戰 API 放在 `src/agent_api/`，不依賴 RL 框架。規則型 AI 和 RL 推論都放在 `src/ai_agent/`；訓練和參數更新只放在 `src/rl/`。舊 `AIAgent.choose_action(GameState)` 及 `src/agents/` 只保留相容性，不作新玩家 Agent 的介面。不得重新在相容模組新增實作。
 
 ## 詳細文件
 

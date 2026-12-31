@@ -29,7 +29,7 @@ class GymsTests(unittest.TestCase):
     def test_invalid_action_does_not_modify_game(self):
         import numpy as np
         from src.rl.gymnasium_env import HearthstoneGymEnv
-        from src.rl.player_environment import InvalidPlayerAction
+        from src.agent_api.player_environment import InvalidPlayerAction
         e=HearthstoneGymEnv()
         obs,_=e.reset(seed=7)
         invalid=int(np.flatnonzero(~e.action_masks())[0])
