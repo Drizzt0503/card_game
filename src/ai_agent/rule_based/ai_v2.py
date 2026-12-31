@@ -379,7 +379,9 @@ def ai_v2(obs,legal_ids,rng,*,width=3,depth=7,branch=7):
     if obs.phase=="CHOICE":return max(legal_ids,key=lambda i:action_score(obs,CODEC.decode(i,obs)))
     root=public_hypothesis(obs)
     root_actions=[CODEC.decode(i,obs) for i in legal_ids]
-    seed=rng.randrange(2**31)
+    # Native Python policies and Gymnasium's NumPy Generator supply different RNG APIs.
+    # Preserve the existing Python Random sequence for seeded replays.
+    seed = rng.randrange(2**31) if hasattr(rng, "randrange") else int(rng.integers(2**31))
     pid=obs.player_id
     lethal=_lethal_search(root,obs,root_actions,seed)
     if lethal is not None and lethal in legal_ids:return lethal

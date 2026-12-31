@@ -75,3 +75,29 @@ assert not any(n in sys.modules for n in ("numpy","gymnasium","pettingzoo"))
         np.testing.assert_array_equal(inference.weights, old)
         with self.assertRaises(ValueError):
             MaskedLinearPolicy.from_weights(weights[:, :-1])
+
+    @unittest.skipUnless(all(importlib.util.find_spec(name) for name in ("numpy", "gymnasium")),
+                         "optional Gymnasium dependencies not installed")
+    def test_ai_v2_gymnasium_named_opponent_full_match(self):
+        import numpy as np
+        from src.cards.classic_presets import preset_decks
+        from src.core import GameConfig
+        from src.rl.gymnasium_env import HearthstoneGymEnv
+
+        classes = ("DRUID", "ROGUE")
+        config = GameConfig(seed=71, player_classes=classes, deck_lists=preset_decks(classes))
+        env = HearthstoneGymEnv(config, opponent_policy="ai_v2", max_steps=100)
+        try:
+            view, info = env.reset(seed=71)
+            opponents = info["opponent_actions"]
+            while True:
+                action = int(np.flatnonzero(view["action_mask"])[0])
+                view, _, terminated, truncated, info = env.step(action)
+                opponents += info["opponent_actions"]
+                if terminated or truncated:
+                    break
+            self.assertTrue(terminated)
+            self.assertFalse(truncated)
+            self.assertGreater(opponents, 1)
+        finally:
+            env.close()
